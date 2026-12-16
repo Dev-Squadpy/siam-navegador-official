@@ -1,0 +1,277 @@
+package org.devsquadpy.siam;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.net.http.SslError;
+import android.os.Bundle;
+import android.os.Environment;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.webkit.*;
+import android.widget.*;
+import java.net.URLEncoder;
+
+public class BrowserActivity extends Activity {
+    protected boolean privateSession() { return false; }
+    protected boolean prepareSession() { return true; }
+    private WebView page;
+    private DomainFilter domainFilter;
+    private volatile boolean blockDomains;
+    private final java.util.concurrent.atomic.AtomicInteger blocked=new java.util.concurrent.atomic.AtomicInteger();
+    private WebResourceResponse filterRequest(String url) {
+        if(!blockDomains||domainFilter==null||!domainFilter.blocks(url))return null;
+        blocked.incrementAndGet();
+        return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
+    }
+    private EditText address;
+    private int foreground;
+    private int background;
+    private Button back;
+    private Button forward;
+    private ProgressBar progress;
+    private ActivityDock activityDock;
+    private void updateNavigation(){if(page==null)return;back.setEnabled(true);back.setContentDescription(page.canGoBack()?"Atrás":"Volver al inicio");forward.setEnabled(page.canGoForward());forward.setAlpha(page.canGoForward()?1f:0.35f);}
+    private void goBack(){if(page!=null && page.canGoBack())page.goBack();else returnHome("home");}
+    private void returnHome(String action){Intent result=new Intent();result.putExtra("action",action);if(!privateSession()&&page!=null&&SafeUrl.web(page.getUrl())){result.putExtra("url",page.getUrl());String title=page.getTitle();result.putExtra("title",title==null?"":title.substring(0,Math.min(title.length(),200)));}setResult(RESULT_OK,result);finish();}
+    private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
+    private int color(String value, int fallback) {
+        return value != null && value.matches("#[a-fA-F0-9]{6}") ? Color.parseColor(value) : fallback;
+    }
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        if(!prepareSession()) { finish();return; }
+        String url = getIntent().getStringExtra("url");
+        if (!SafeUrl.web(url)) { finish(); return; }
+        background = color(getIntent().getStringExtra("background"), Color.rgb(17,19,27));
+        foreground = color(getIntent().getStringExtra("foreground"), Color.WHITE);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(background);
+        root.setOnApplyWindowInsetsListener((view,insets) -> {
+            view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+            return insets;
+        });
+        LinearLayout toolbar = new LinearLayout(this);
+        toolbar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        GradientDrawable surface = new GradientDrawable();
+        surface.setColor(background);
+        boolean floating = getIntent().getBooleanExtra("floating",false);
+        boolean island="notch".equals(getIntent().getStringExtra("presentation"));
+        surface.setCornerRadius(floating ? dp(26) : 0);
+        if(island) surface.setCornerRadii(new float[]{0,0,0,0,dp(26),dp(26),dp(26),dp(26)});
+        toolbar.setBackground(surface);
+        back = button("‹", "Atrás", this::goBack);
+        forward = button("→", "Adelante", () -> { if(page.canGoForward()) page.goForward(); });
+        toolbar.addView(back);
+        forward.setEnabled(false);
+        address = new EditText(this);
+        address.setTextColor(foreground);
+        address.setHintTextColor(foreground);
+        address.setSingleLine(true);
+        address.setTextSize(14);
+        address.setHint("Buscar o escribir una dirección");
+        address.setPadding(dp(12),0,dp(6),0);
+        GradientDrawable field=new GradientDrawable();field.setColor(background);field.setStroke(dp(1),foreground & 0x40ffffff);field.setCornerRadius(dp(24));address.setBackground(field);
+        address.setSelectAllOnFocus(true);
+        address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        address.setImeOptions(EditorInfo.IME_ACTION_GO);
+        address.setContentDescription("Buscar o escribir una dirección");
+        address.setOnEditorActionListener((view,action,event) -> {
+            if(action == EditorInfo.IME_ACTION_GO) {
+                navigate(address.getText().toString());
+                ((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(address.getWindowToken(),0);
+                page.requestFocus();
+                return true;
+            }
+            return false;
+        });
+        toolbar.addView(address,new LinearLayout.LayoutParams(0,dp(52),1));
+        toolbar.addView(button("▢","Ver pestañas",()->returnHome("tabs")));
+        toolbar.addView(button("⋮","Menú",this::menu));
+        blockDomains=getIntent().getBooleanExtra("blockDomains",true);
+        try(java.io.Reader rules=new java.io.InputStreamReader(getAssets().open("adblock-domains.txt"),"UTF-8")) {domainFilter=new DomainFilter(rules);}
+        catch(Exception failure){blockDomains=false;Toast.makeText(this,"El filtro de dominios no pudo cargarse",Toast.LENGTH_LONG).show();}
+        page = new WebView(this);
+        ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {return filterRequest(request.getUrl().toString());}
+        });
+        if(privateSession()) {
+            page.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+            TextView notice=new TextView(this);
+            notice.setText("Sesión privada · Se elimina al cerrar");
+            notice.setTextColor(Color.WHITE);notice.setBackgroundColor(Color.rgb(64,33,96));notice.setPadding(dp(16),dp(9),dp(16),dp(9));
+            root.addView(notice,new LinearLayout.LayoutParams(-1,-2));
+        }
+        page.setBackgroundColor(background);
+        WebSettings settings = page.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setSafeBrowsingEnabled(true);
+        settings.setGeolocationEnabled(false);
+        settings.setSupportMultipleWindows(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setMediaPlaybackRequiresUserGesture(true);
+        if(privateSession()) { settings.setCacheMode(WebSettings.LOAD_NO_CACHE);settings.setSaveFormData(false); }
+        CookieManager.getInstance().setAcceptThirdPartyCookies(page,false);
+        page.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request) {return filterRequest(request.getUrl().toString());}
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !SafeUrl.web(request.getUrl().toString());
+            }
+            @Override public void onPageStarted(WebView view, String current, android.graphics.Bitmap icon) {
+                if(!SafeUrl.web(current)) { view.stopLoading(); return; }
+                address.setText(current);
+                updateNavigation();
+            }
+            @Override public void onPageFinished(WebView view, String current) {
+                if(SafeUrl.web(current)) address.setText(current);
+                updateNavigation();
+                if(!privateSession()) CookieManager.getInstance().flush();
+            }
+            @Override public void doUpdateVisitedHistory(WebView view,String current,boolean reload){updateNavigation();}
+            @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                handler.cancel();
+                Toast.makeText(BrowserActivity.this,"No se pudo verificar la conexión segura",Toast.LENGTH_LONG).show();
+            }
+        });
+        progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setProgressTintList(android.content.res.ColorStateList.valueOf(foreground));
+        page.setWebChromeClient(new WebChromeClient() {
+            @Override public void onProgressChanged(WebView view,int value){progress.setProgress(value);progress.setVisibility(value<100?android.view.View.VISIBLE:android.view.View.INVISIBLE);if(activityDock!=null)activityDock.setPageProgress(value);}
+            @Override public void onPermissionRequest(PermissionRequest request) { request.deny(); }
+        });
+        page.setDownloadListener((download,userAgent,disposition,mime,size)->{
+            if(privateSession()) { Toast.makeText(this,"Las descargas están desactivadas en la sesión privada",Toast.LENGTH_SHORT).show();return; }
+            if(!SafeUrl.web(download)) { Toast.makeText(this,"Esta descarga no es compatible",Toast.LENGTH_SHORT).show(); return; }
+            String guess = URLUtil.guessFileName(download,disposition,mime).replaceAll("[^a-zA-Z0-9._-]","_");
+            final String name = guess.isEmpty() || guess.startsWith(".") ? "descarga-siam" : guess.substring(0,Math.min(guess.length(),120));
+            new AlertDialog.Builder(this).setTitle("Descargar archivo").setMessage(name+"\n"+Uri.parse(download).getHost())
+                .setNegativeButton("Cancelar",null).setPositiveButton("Descargar",(dialog,which)->{
+                    try {
+                        DownloadManager.Request request = new DownloadManager.Request(Uri.parse(download));
+                        request.setTitle(name);
+                        request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,name);
+                        ((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
+                        Toast.makeText(this,"Descarga añadida",Toast.LENGTH_SHORT).show();
+                    } catch(Exception error) { Toast.makeText(this,"No se pudo iniciar la descarga",Toast.LENGTH_LONG).show(); }
+                }).show();
+        });
+        LinearLayout.LayoutParams controls = new LinearLayout.LayoutParams(-1,dp(56));
+        if(floating) controls.setMargins(dp(8),island?0:dp(6),dp(8),dp(6));
+        boolean bottom = getIntent().getBooleanExtra("bottom",false);
+        String activityPlacement = getIntent().getStringExtra("activityPlacement");
+        boolean lowerDock = "bottom".equals(activityPlacement);
+        if (!privateSession() && ("top".equals(activityPlacement) || lowerDock || "both".equals(activityPlacement))) {
+            activityDock = new ActivityDock(this, background, foreground,
+                getIntent().getLongExtra("focusDeadline",0), getIntent().getBooleanExtra("activityMotion",false),
+                () -> returnHome("activity-ai"), () -> returnHome("home"),
+                () -> returnHome("tabs"), () -> returnHome("activity-focus"), page::reload);
+            if (!lowerDock) addActivityDock(root);
+        }
+        if(!bottom) {root.addView(toolbar,controls);root.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));}
+        root.addView(page,new LinearLayout.LayoutParams(-1,0,1));
+        if(bottom) {root.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));root.addView(toolbar,controls);}
+        if (activityDock != null && lowerDock) addActivityDock(root);
+        setContentView(root);
+        if(android.os.Build.VERSION.SDK_INT >= 33)
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::goBack);
+        page.loadUrl(url);
+    }
+    private void addActivityDock(LinearLayout root) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2,-2);
+        params.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        params.setMargins(0,dp(4),0,dp(4));
+        root.addView(activityDock,params);
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if (activityDock != null) activityDock.setForeground(true);
+    }
+    @Override protected void onPause() {
+        if (activityDock != null) activityDock.setForeground(false);
+        super.onPause();
+    }
+    private Button button(String text, String label, Runnable action) {
+        Button button = new Button(this);
+        button.setText(text);
+        button.setTextColor(foreground);
+        button.setTextSize(20);
+        button.setMinWidth(0);
+        button.setMinimumWidth(0);
+        button.setPadding(0,0,0,0);
+        button.setBackgroundColor(Color.TRANSPARENT);
+        button.setContentDescription(label);
+        button.setLayoutParams(new LinearLayout.LayoutParams(dp(48),dp(52)));
+        button.setOnClickListener(view -> action.run());
+        return button;
+    }
+    private void navigate(String input) {
+        String value = input.trim();
+        if(value.isEmpty()) return;
+        if(value.matches("(?i)^[a-z][a-z0-9+.-]*:.*") && !SafeUrl.web(value)) {
+            Toast.makeText(this,"Solo se permiten direcciones HTTP y HTTPS",Toast.LENGTH_SHORT).show(); return;
+        }
+        if(!SafeUrl.web(value)) {
+            if(value.matches("[a-zA-Z0-9.-]+\\.[a-zA-Z0-9.-]+[^\\s]*")) value="https://"+value;
+            else try { value="https://duckduckgo.com/?q="+URLEncoder.encode(value,"UTF-8"); } catch(Exception error) { return; }
+        }
+        if(SafeUrl.web(value)) page.loadUrl(value);
+    }
+    private void menu() {
+        LinearLayout title=new LinearLayout(this);title.setOrientation(LinearLayout.VERTICAL);title.setPadding(dp(14),dp(14),dp(14),dp(6));
+        TextView name=new TextView(this);name.setText(privateSession()?"Siam · Privado":"Siam");name.setTextColor(foreground);name.setTextSize(18);name.setPadding(dp(8),0,0,dp(8));title.addView(name);
+        LinearLayout quick=new LinearLayout(this);quick.setGravity(android.view.Gravity.CENTER);
+        final AlertDialog[] holder=new AlertDialog[1];
+        Button previous=button("‹","Atrás",()->{holder[0].dismiss();goBack();});
+        Button next=button("›","Adelante",()->{holder[0].dismiss();if(page.canGoForward())page.goForward();});next.setEnabled(page.canGoForward());next.setAlpha(page.canGoForward()?1f:0.35f);
+        Button reload=button("↻","Recargar",()->{holder[0].dismiss();page.reload();});
+        Button tabs=button("▢","Ver pestañas",()->{holder[0].dismiss();returnHome("tabs");});
+        for(Button item:new Button[]{previous,next,reload,tabs}) quick.addView(item,new LinearLayout.LayoutParams(0,dp(48),1));
+        title.addView(quick);
+        String[] items=privateSession()?new String[]{"Volver al inicio","Cerrar sesión privada","Compartir enlace","Bloqueo de dominios"}:new String[]{"Nueva pestaña","Inicio y personalización","Añadir marcador","Compartir enlace","Abrir con otra aplicación","Borrar cookies y caché","Bloqueo de dominios"};
+        ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items) {
+            @Override public android.view.View getView(int position,android.view.View convertView,android.view.ViewGroup parent){
+                TextView row=(TextView)super.getView(position,convertView,parent);row.setTextColor(foreground);row.setTextSize(15);row.setMinHeight(dp(48));row.setPadding(dp(20),dp(12),dp(20),dp(12));return row;
+            }
+        };
+        AlertDialog dialog=new AlertDialog.Builder(this).setCustomTitle(title).setAdapter(adapter,(d,index)->{
+            String chosen=items[index],current=page.getUrl();
+            if("Nueva pestaña".equals(chosen)){returnHome("new-tab");return;}
+            if("Inicio y personalización".equals(chosen)||"Volver al inicio".equals(chosen)||"Cerrar sesión privada".equals(chosen)){returnHome("home");return;}
+            if("Bloqueo de dominios".equals(chosen)){
+                new AlertDialog.Builder(this).setTitle("Bloqueo de dominios").setMessage((blockDomains?"Activo":"Desactivado")+" · "+blocked.get()+" solicitudes bloqueadas en esta sesión.\n"+(domainFilter==null?"Lista no disponible.":domainFilter.count()+" reglas locales.")+"\nSolo dentro de Siam; no sustituye una VPN.")
+                .setNegativeButton("Cerrar",null).setPositiveButton(blockDomains?"Desactivar":"Activar",(a,b)->{if(domainFilter!=null){blockDomains=!blockDomains;page.reload();}}).show();return;
+            }
+            if("Borrar cookies y caché".equals(chosen)){
+                new AlertDialog.Builder(this).setTitle("Borrar cookies y caché").setMessage("Se cerrarán las sesiones web. Se conservan ajustes y marcadores.").setNegativeButton("Cancelar",null).setPositiveButton("Borrar",(a,b)->{CookieManager.getInstance().removeAllCookies(done->CookieManager.getInstance().flush());page.clearCache(true);Toast.makeText(this,"Cookies y caché eliminadas",Toast.LENGTH_SHORT).show();}).show();return;
+            }
+            if(!SafeUrl.web(current))return;
+            if("Añadir marcador".equals(chosen)){returnHome("bookmark");return;}
+            if("Compartir enlace".equals(chosen)){Intent share=new Intent(Intent.ACTION_SEND);share.setType("text/plain");share.putExtra(Intent.EXTRA_TEXT,current);startActivity(Intent.createChooser(share,"Compartir enlace"));return;}
+            if("Abrir con otra aplicación".equals(chosen))try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(current)));}catch(Exception error){Toast.makeText(this,"No hay una aplicación compatible",Toast.LENGTH_SHORT).show();}
+        }).create();
+        holder[0]=dialog;
+        dialog.setOnShowListener(d->{GradientDrawable shape=new GradientDrawable();shape.setColor(background);shape.setCornerRadius(dp(28));dialog.getWindow().setBackgroundDrawable(shape);dialog.getListView().setDivider(null);dialog.getListView().setPadding(dp(6),0,dp(6),dp(12));android.view.WindowManager.LayoutParams layout=dialog.getWindow().getAttributes();layout.width=Math.min(getResources().getDisplayMetrics().widthPixels-dp(24),dp(380));dialog.getWindow().setAttributes(layout);});
+        dialog.show();
+    }
+    @Override public void onBackPressed() {goBack();}
+    @Override protected void onDestroy() {
+        if(page!=null) {
+            page.stopLoading();
+            if(privateSession()) {
+                page.clearCache(true);page.clearHistory();
+                WebStorage.getInstance().deleteAllData();
+                CookieManager.getInstance().removeAllCookies(done->{});
+            }
+            page.destroy();
+        }
+        super.onDestroy();
+    }
+}

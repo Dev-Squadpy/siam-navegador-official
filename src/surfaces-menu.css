@@ -1,0 +1,611 @@
+/* Each surface paints behind its controls, so opacity and blur never affect text. */
+.dashboard-ui {
+  position: relative;
+  isolation: isolate;
+}
+.surface-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  backdrop-filter: blur(var(--skin-blur, 0px));
+}
+.surface-layer::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--skin-blur, 0px));
+  background: var(--skin-background, transparent);
+  opacity: var(--skin-opacity, 1);
+  filter: blur(var(--skin-blur, 0px));
+}
+.surface-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--panel);
+  opacity: var(--skin-tint, 0);
+}
+.surface-layer-global {
+  z-index: -2;
+}
+.dashboard-ui :is(.workspace-sidebar, .address-row, .tab-strip, .drawer) {
+  position: relative;
+  isolation: isolate;
+}
+.dashboard-ui[data-surface-global]:not([data-surface-global="theme"]) {
+  background: var(--bg);
+}
+.dashboard-ui[data-surface-page]:not([data-surface-page="theme"]) .home {
+  background: transparent !important;
+  animation: none !important;
+}
+.dashboard-ui[data-surface-page]:not([data-surface-page="theme"]) .home::before {
+  display: none;
+}
+.dashboard-ui[data-surface-sidebar]:not([data-surface-sidebar="theme"]) .workspace-sidebar,
+.dashboard-ui[data-surface-sidebar]:not([data-surface-sidebar="theme"]).layout-vertical .tab-strip,
+.dashboard-ui[data-surface-chrome]:not([data-surface-chrome="theme"]) .browser-chrome,
+.dashboard-ui[data-surface-chrome]:not([data-surface-chrome="theme"]) .address-row,
+.dashboard-ui[data-surface-chrome]:not([data-surface-chrome="theme"]).layout-horizontal .tab-strip,
+.dashboard-ui[data-surface-menu]:not([data-surface-menu="theme"]) .drawer {
+  background: transparent;
+}
+.dashboard-ui[data-surface-menu]:not([data-surface-menu="theme"]) .drawer-header {
+  background: transparent;
+}
+.dashboard-ui[data-surface-widget]:not([data-surface-widget="theme"]) .workspace-card::before {
+  background: var(--user-widget-background);
+  opacity: calc(var(--widget-opacity) * var(--user-widget-opacity));
+  filter: blur(var(--user-widget-blur));
+  box-shadow: inset 0 0 0 100vmax
+    color-mix(in srgb, var(--panel) calc(var(--user-widget-tint) * 100%), transparent);
+}
+.dashboard-ui .workspace-card {
+  backdrop-filter: blur(var(--user-widget-blur));
+}
+.dashboard-ui[data-surface-frame]:not([data-surface-frame="theme"])::after,
+.dashboard-ui[data-surface-frame]:not([data-surface-frame="theme"]) .workspace-card::after {
+  opacity: var(--user-frame-opacity);
+  filter: blur(var(--user-frame-blur));
+}
+.dashboard-ui[data-motion="on"] .surface-layer[data-animated="true"]::before {
+  background-size: 300% 300%;
+  animation: siam-surface-flow var(--skin-duration) ease-in-out infinite;
+}
+.dashboard-ui[data-motion="off"] .surface-layer::before {
+  animation: none;
+}
+.dashboard-ui[data-motion="off"] .drawer {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-ui .drawer {
+    animation: none;
+  }
+}
+
+/* A quiet start page. Backgrounds are opt-in, in both editions. */
+.dashboard-ui .home {
+  padding: 32px clamp(20px, 4vw, 68px) 40px;
+}
+.dashboard-ui .home.wallpaper-none {
+  background: var(--bg);
+}
+.dashboard-ui .home.wallpaper-none::before {
+  display: none;
+}
+.dashboard-ui .home-center {
+  max-width: 1120px;
+}
+.dashboard-ui .home-identity {
+  margin: 20px 0 6px;
+}
+.dashboard-ui .dashboard-tagline {
+  margin-bottom: 32px;
+  font-size: 14px;
+}
+.dashboard-ui .home .search-box {
+  width: min(100%, 880px);
+  height: 60px;
+  min-height: 60px;
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  box-shadow: 0 8px 28px #00000008;
+  backdrop-filter: blur(12px);
+}
+.dashboard-ui .home .shortcuts-section {
+  margin: 32px auto 24px;
+  max-width: 100%;
+}
+.dashboard-ui .favorites-heading {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+  gap: 12px;
+}
+.dashboard-ui .favorites-heading > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.dashboard-ui .favorites-heading > div {
+  display: flex;
+  gap: 8px;
+}
+.dashboard-ui .favorites-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dashboard-ui .home .shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  justify-content: start;
+  gap: max(8px, var(--shortcut-gap));
+}
+.dashboard-ui .home .shortcut {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 98px;
+  padding: 0 3px 8px;
+  gap: 10px;
+}
+.dashboard-ui .shortcut-icon,
+.dashboard-ui .home .shortcut-icon:has(.original-site-mark),
+.dashboard-ui .home .add-shortcut .shortcut-icon {
+  width: 100%;
+  max-width: 92px;
+  height: 62px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+  box-shadow: 0 4px 12px #00000005;
+  backdrop-filter: blur(8px);
+}
+.dashboard-ui .home .shortcut:hover .shortcut-icon {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+}
+.dashboard-ui .home .shortcut strong {
+  font-size: 11px;
+}
+.dashboard-ui .workspace-card {
+  border-radius: 18px;
+}
+.dashboard-ui .home-workspace {
+  opacity: 0.75;
+}
+
+/* An anchored menu with a fixed header/footer and one scrollable action list. */
+.dashboard-ui .panel-backdrop.menu-backdrop {
+  padding: 88px 14px 14px;
+  background: #080a101f;
+}
+.dashboard-ui .menu-drawer {
+  width: 390px;
+  max-width: calc(100vw - 28px);
+  height: min(820px, calc(100dvh - 102px));
+  max-height: calc(100dvh - 102px);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+  border-radius: 21px;
+  background: var(--panel);
+  box-shadow: 0 18px 70px #0004;
+  overflow: hidden;
+}
+.dashboard-ui .menu-drawer .drawer-header {
+  flex: none;
+  margin: 0 2px 8px;
+  padding: 0 4px;
+  min-height: 30px;
+}
+.dashboard-ui .menu-drawer .drawer-label {
+  font-size: 14px;
+  letter-spacing: -0.04em;
+  text-transform: none;
+  font-weight: 700;
+  color: var(--text);
+}
+.browser-menu-organized {
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+.browser-menu-organized .menu-profile {
+  display: flex;
+  gap: 11px;
+  padding: 10px 12px;
+  align-items: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  min-height: 64px;
+  flex: none;
+  text-align: left;
+}
+.menu-profile > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.menu-profile strong {
+  display: block;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.browser-menu-organized .menu-profile small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin: 4px 0 0;
+}
+.menu-avatar {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 15%, var(--panel));
+  color: var(--accent);
+}
+.menu-quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: none;
+}
+.menu-quick-actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 11px;
+}
+.menu-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  flex: none;
+}
+.menu-search svg {
+  color: var(--muted);
+  flex: none;
+}
+.menu-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  min-height: 39px;
+  padding: 9px 0;
+  font-size: 12px;
+}
+.menu-search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.menu-search input:focus-visible {
+  outline: none;
+}
+.menu-categories {
+  display: grid;
+  grid-template-columns: 0.7fr 1fr 1.25fr 1.15fr;
+  gap: 4px;
+  flex: none;
+}
+.menu-categories button {
+  min-height: 32px;
+  border-radius: 8px;
+  font-size: 10px;
+  padding: 4px;
+  color: var(--muted);
+}
+.menu-categories button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+.menu-groups {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 2px 4px;
+}
+@media (max-height: 560px) {
+  .browser-menu-organized .menu-profile,
+  .browser-menu-organized .menu-quick-actions {
+    display: none;
+  }
+}
+.menu-group + .menu-group {
+  margin-top: 14px;
+}
+.menu-group h3 {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 600;
+  margin: 10px 8px 7px;
+}
+.menu-group > div {
+  padding: 5px;
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 13px;
+}
+.menu-group button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 38px;
+  text-align: left;
+  border-radius: 8px;
+  padding: 8px 9px;
+  font-size: 12px;
+}
+.menu-group button > svg:first-child {
+  color: var(--muted);
+  flex: none;
+}
+.menu-group button > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.menu-group button kbd {
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.menu-row-arrow {
+  opacity: 0.45;
+  flex: none;
+}
+.menu-group button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 10%, var(--hover));
+}
+.menu-group button:disabled {
+  opacity: 0.45;
+}
+.menu-empty {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 28px 14px;
+}
+.menu-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  flex: none;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.menu-footer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.menu-footer button:first-child {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+.menu-footer small {
+  margin: 0;
+  font-size: 9px;
+}
+.menu-drawer :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The surface editor keeps its options together, with a small live preview. */
+.appearance-explainer {
+  padding: 16px 0 4px;
+}
+.appearance-explainer strong {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.appearance-explainer p {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 12px;
+}
+.surface-live-preview {
+  height: 108px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  padding: 18px;
+  margin: 4px 0 18px;
+  overflow: hidden;
+}
+.surface-live-preview > span {
+  display: grid;
+  place-items: center;
+  padding: 12px 26px;
+  background: color-mix(in srgb, var(--panel) 75%, transparent);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.surface-live-preview small {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin-top: 4px;
+}
+.surface-layout-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.surface-adjustments {
+  background: var(--surface);
+  padding: 6px 12px;
+  border-radius: 11px;
+  margin: 12px 0;
+}
+.surface-adjustments .field-label {
+  margin: 12px 0;
+}
+.surface-adjustments input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.surface-adjustments output {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-ui .surface-layer::before {
+    animation: none !important;
+  }
+}
+@media (max-width: 700px) {
+  .dashboard-ui .workspace-sidebar,
+  .dashboard-ui.layout-vertical .tab-strip {
+    position: absolute;
+  }
+  .dashboard-ui .panel-backdrop.menu-backdrop {
+    padding: 6px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    align-items: flex-end;
+  }
+  .dashboard-ui .menu-drawer {
+    width: 100%;
+    max-width: none;
+    height: min(780px, calc(100dvh - 16px));
+    max-height: calc(100dvh - 16px);
+    border-radius: 22px;
+    padding: 12px;
+    margin: 0;
+  }
+  .menu-group button {
+    min-height: 44px;
+  }
+  .menu-categories button {
+    min-height: 38px;
+  }
+  .menu-quick-actions button,
+  .menu-footer button {
+    min-height: 44px;
+  }
+  .dashboard-ui .home {
+    padding: 20px 16px max(28px, env(safe-area-inset-bottom));
+    min-height: 100%;
+  }
+  .dashboard-ui .home-identity {
+    margin-top: 22px;
+  }
+  .dashboard-ui .dashboard-tagline {
+    font-size: 12px;
+    margin-bottom: 24px;
+  }
+  .dashboard-ui .home .search-box {
+    width: 100%;
+    min-height: 52px;
+    height: 52px;
+    margin-bottom: 24px;
+  }
+  .dashboard-ui .home .search-box select {
+    width: 103px;
+    font-size: 11px;
+    padding-inline: 8px;
+  }
+  .dashboard-ui .home .search-box input {
+    min-width: 0;
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .dashboard-ui .home .search-box > button {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    margin-right: 5px;
+  }
+  .dashboard-ui .favorites-heading {
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .dashboard-ui .favorites-heading > span {
+    font-size: 13px;
+  }
+  .dashboard-ui .favorites-heading > div {
+    margin-left: auto;
+    gap: 0;
+  }
+  .dashboard-ui .favorites-heading button {
+    min-height: 40px;
+    padding-inline: 7px;
+    font-size: 10px;
+    gap: 5px;
+  }
+  .dashboard-ui .home .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: max(6px, var(--shortcut-gap));
+  }
+  .dashboard-ui .home .shortcut {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    flex-basis: auto;
+    min-height: 92px;
+  }
+  .dashboard-ui .home .shortcut-icon {
+    width: 100%;
+    height: 60px;
+    max-width: 92px;
+  }
+  .dashboard-ui .home .shortcut strong {
+    font-size: 10px;
+  }
+  .dashboard-ui .address-row {
+    padding-inline: 6px;
+  }
+  .dashboard-ui .address-field {
+    min-width: 0;
+  }
+  .dashboard-ui .address-row > button[aria-label="Opciones del navegador"] {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .surface-layout-controls {
+    grid-template-columns: 1fr;
+  }
+}

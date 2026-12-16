@@ -1,0 +1,39 @@
+{
+  "accent": "violet",
+  "wallpaper": "none",
+  "wallpaperImage": "",
+  "animations": true,
+  "splash": false,
+  "tabLayout": "horizontal",
+  "groupTabs": false,
+  "dialSize": "medium",
+  "dialFolder": "",
+  "hiddenDefaultLinks": [],
+  "sidebar": [],
+  "sidebarSplit": true,
+  "soundPack": "off",
+  "soundVolume": 20,
+  "cursor": "default",
+  "gestures": false,
+  "customSearchEngines": [],
+  "shortcuts": {
+    "address": "l",
+    "newTab": "t",
+    "closeTab": "w",
+    "assistant": "k",
+    "reload": "r"
+  },
+  "soundMode": "group",
+  "soundEvents": {
+    "key": true,
+    "click": true,
+    "tab": true,
+    "notification": true,
+    "window": true
+  },
+  "soundFiles": {},
+  "customCursor": "",
+  "customFont": "",
+  "fontName": "",
+  "customAppIcon": ""
+}

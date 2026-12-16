@@ -1,0 +1,6 @@
+Website marks from Simple Icons (CC0-1.0): https://github.com/simple-icons/simple-icons
+GitHub, Wikipedia, MDN Web Docs, OpenStreetMap, WhatsApp, Telegram, Discord, Messenger, Instagram, X, TikTok, Spotify, Deezer, YouTube Music and Gemini remain trademarks of their respective owners.
+Bundled brand marks and colors are not endorsements. Retrieved November 2026; no external icon service is contacted. Visited sites supply their own validated raster favicons.
+Interface icons are from lucide-react (ISC); its full license is included in THIRD_PARTY_NOTICES.txt.
+
+Gmail, Google Calendar, Google Drive, Figma, Notion, Slack and YouTube: brand SVG assets retrieved from https://github.com/homarr-labs/dashboard-icons/tree/main/svg (November 2026). These trademarks belong to their respective owners. Bundled locally without runtime requests to an icon service.

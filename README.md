@@ -1,0 +1,129 @@
+# Siam
+
+Navegador personalizable para Windows y Android. **0.22.0 · Alfa**
+
+[Descargas](#descargar-e-instalar) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.22.md) · [Publicación del código](docs/PUBLICACION.md) · [Cambios](CHANGELOG.md)
+
+![Islas animadas y barra de navegación de Siam](docs/screenshots/islas-0.21.webp)
+
+Vista de Chromium con una descarga y una sesión de audio de ejemplo. [Vista de la interfaz](docs/screenshots/islas-0.21.webp).
+
+## Novedades de 0.22
+
+- La isla está visible de forma predeterminada en perfiles nuevos y sigue disponible al abrir páginas. En Windows puedes usar ambas islas. Android muestra una cápsula nativa durante la navegación.
+- **IA** abre el asistente configurado desde la isla sin enviar la página actual. En Android, si está seleccionado Molly, aparece un selector para abrir un asistente web.
+- Abre notas, descargas, pestañas y privacidad desde la isla de Windows. En las páginas Android puedes abrir la IA, consultar el tiempo de concentración, recargar y volver al inicio o a las pestañas.
+
+## Novedades de 0.21
+
+- Las islas se expanden hacia el centro con transiciones y muestran descargas, audio, concentración y agenda. Respeta el ajuste de movimiento reducido.
+- Protección de privacidad ofrece accesos directos a la pestaña privada y a los permisos del sitio en Windows.
+- El borrado elimina el historial local y descarta las pestañas cerradas. El panel explica el alcance de la acción en cada edición.
+
+## Novedades de 0.20
+
+- Edita o quita un acceso desde su menú de tres puntos. El bloque se oculta cuando está vacío y puedes ocultarlo siempre.
+- Personaliza en secciones cortas. Elige los widgets, la columna, el color y grosor de los bordes, la tipografía y la foto de cada perfil.
+- Activa el modo simple con islas arriba y abajo. Consulta la agenda, el temporizador y las descargas. Windows admite sesiones multimedia de aplicaciones compatibles si activas la opción.
+- Elige Molly, ChatGPT, Gemini, Claude o Copilot para el botón de IA. En Windows, elige el convertidor al iniciar una descarga compatible.
+- Configura el aspecto y los servicios desde el primer inicio. En Windows, selecciona datos de perfiles, contraseñas CSV y extensiones Chromium compatibles.
+
+## Funciones conservadas
+
+- Menú compacto con navegación rápida, filas y un nivel de submenús.
+- Personalización rápida: accesos directos, tarjetas, aspecto y barras. Hoja inferior en celular.
+- Servicios: Proton Mail, Calendar, Drive, Standard Notes, redes sociales y clientes oficiales.
+- Hábitos con rachas, concentración y cálculo de fechas sin conexión. Calendario mensual en la agenda.
+- Filtrado Android con 85.555 bloqueos de dominio y cuatro excepciones de listas locales.
+- Guardado Android de ICS y copias de colecciones cifradas con el selector del sistema.
+
+El inicio viene sin imagen de fondo y con los widgets apagados. Gestiona los accesos incluidos desde **Personalizar → Accesos rápidos**.
+
+## Descargar e instalar
+
+- [Windows x64 · ZIP portable](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.22.0/Siam-0.22.0-win-x64.zip)
+- [Android 10+ · APK firmado](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.22.0/Siam-0.22.0-android.apk)
+- [Notas de versión, código y SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.22.0)
+
+| Edición     | Formato                   | Uso                                                                                       |
+| ----------- | ------------------------- | ----------------------------------------------------------------------------------------- |
+| Windows x64 | ZIP portable con Siam.exe | Extrae todo el archivo y ejecuta Siam.exe. No incluye instalador.                         |
+| Android 10+ | APK firmado               | Requiere System WebView actualizado. Usa la clave del proyecto para actualizar 0.16–0.20. |
+
+Windows no tiene firma Authenticode. El APK verifica versión, recursos, alineación y firma. No se distribuye iOS. Linux/macOS conservan el código de escritorio, pero esta entrega no incluye sus paquetes ni pruebas físicas.
+
+El estado de la validación de esta versión está en las [notas de 0.22](docs/RELEASE-0.22.md#verificación).
+
+## Personalizar
+
+**Personalizar** ofrece accesos rápidos, widgets, tema y bordes, barras e islas, columna, perfil e IA, y fuentes. Abre cada sección solo cuando la necesitas. En **Fuentes** puedes abrir los catálogos y aplicar un archivo local.
+
+Activa reloj, progreso, hábitos, concentración, clima, aplicaciones, agenda, tareas o notas desde **Widgets**. El clima se consulta al pulsar y utiliza Open-Meteo. [Fuentes de diseño y datos](docs/RELEASE-0.20.md#fuentes-de-diseño-y-datos).
+
+**Todos los ajustes** muestra ocho categorías, cada una con su pantalla y una vuelta al inicio. Buscar ofrece accesos a secciones.
+
+| Distribución | Opciones                               |
+| ------------ | -------------------------------------- |
+| Clásica      | Barra y pestañas arriba                |
+| Laterales    | Izquierda/derecha, amplias o compactas |
+| Inferior     | Barra abajo                            |
+| Alternativas | Flotante, dock y notch                 |
+
+En Android, la página nativa usa barra superior/inferior y variantes redondeadas; no replica toda la columna de Electron. El inicio conserva la personalización compartida.
+
+Fondos locales por página, columna, barra, bordes, widgets y menú, con transparencia y desenfoque; también fuentes, cursor y sonidos. Ninguna imagen se activa de fábrica. [Guía de personalización, perfiles y terminal](docs/PERSONALIZACION-PERFILES.md).
+
+## Herramientas y servicios
+
+| Función                                       | Integración                                                                         |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Notas, tareas y agenda                        | Colecciones por espacio, calendario mensual e ICS.                                  |
+| Hábitos                                       | Registro diario reversible, racha, total y últimos siete días.                      |
+| Concentración                                 | Temporizador que conserva el tiempo al cambiar de pantalla; sin avisos del sistema. |
+| Fechas                                        | Diferencia, suma/resta y opción lunes a viernes, sin festivos.                      |
+| Proton Mail, Calendar, Drive y Standard Notes | Sus webs oficiales dentro de Siam; cada servicio autentica al usuario.              |
+| Thunderbird, Proton VPN, AdAway y Streak      | Android abre el cliente instalado cuando está disponible o su web oficial.          |
+| URnetwork y demás proyectos                   | Accesos oficiales desde Servicios, sin incorporar sus motores o túneles.            |
+| Redes sociales                                | Sitios reales de Bluesky, Reddit, Mastodon e Instagram.                             |
+| Copias cifradas                               | Marcadores, agenda, notas y hábitos en AES-256-GCM/PBKDF2 con frase del usuario.    |
+
+Notas y agenda locales no están cifradas individualmente en reposo ni se sincronizan automáticamente con Proton. Android normal comparte cookies de Siam; escritorio separa perfiles por espacio. La transferencia propia no implementa el protocolo de RelayPony. [Investigación y alcance por proyecto](docs/GITHUB-INTEGRATIONS.md).
+
+## VPN y bloqueo
+
+| Edición          | Bloqueo                                                                   | VPN                                                                      |
+| ---------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Escritorio       | EasyList/EasyPrivacy: red y ocultación CSS                                | Control de WARP instalado; Proton/URnetwork mediante clientes oficiales. |
+| Android          | Subconjunto de dominios locales; contador/control en el menú de la página | Cliente externo con autorización del perfil VPN.                         |
+| Demostración web | No puede filtrar el navegador anfitrión                                   | No puede crear ni verificar un túnel del sistema.                        |
+
+El filtro Android no modifica hosts, no requiere root ni usa VpnService. No filtra otras apps, reglas cosméticas ni anuncios del mismo dominio. Las atribuciones de las listas se incluyen en el APK.
+
+Abrir una app VPN no equivale a conectar o verificar el túnel. URnetwork integrado requiere backend y credenciales de cliente; no se distribuye una credencial común. Android permite una VPN activa por perfil. [Fuentes y detalles](docs/GITHUB-INTEGRATIONS.md#urnetwork-y-vpn).
+
+## Escritorio
+
+Se conservan pestañas, árbol, grupos, mosaico, perfiles aislados, importación selectiva de varios perfiles, contraseñas CSV hacia bóveda cifrada, CLI, herramientas de página, taller multimedia, investigación y Molly con motores intercambiables. Historial y memoria están apagados por defecto; las claves API no se guardan automáticamente.
+
+[Perfiles](docs/IDENTITIES.md) · [Multimedia](docs/MEDIA.md) · [Investigación](docs/RESEARCH.md) · [Molly](docs/INTEGRATIONS.md) · [Privacidad](docs/PRIVACY.md)
+
+## Desarrollar y verificar
+
+Node.js 24. Instala con npm ci:
+
+```sh
+npm run build
+npm test
+npm run format:check
+npm run test:ui
+npm run test:customization
+npm run test:desktop
+npm run dist
+npm run test:package
+```
+
+Java comprueba URL, recursos, limpieza privada y dominios. [Compilación Android](docs/ANDROID.md) · [Distribución y firma](docs/DISTRIBUTION.md).
+
+El código, las notas y las descargas se mantienen en el [repositorio oficial de Siam](https://github.com/Dev-Squadpy/siam-navegador-official). [Historial 0.17](docs/RELEASE-0.17.md).
+
+Código bajo [MIT](LICENSE). Electron, Chromium, listas y motores multimedia conservan sus licencias; los paquetes incluyen THIRD_PARTY_NOTICES.txt. Los servicios y apps externas conservan sus propias licencias, cuentas y condiciones.

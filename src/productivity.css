@@ -1,0 +1,341 @@
+.utility-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 48px;
+  flex: none;
+  padding: 14px 5px;
+  border-right: 1px solid var(--border);
+  background: var(--chrome);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.utility-rail button {
+  width: 36px;
+  height: 38px;
+  min-height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--muted);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.utility-rail button:hover,
+.utility-rail button.selected {
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+.utility-rail button:first-child {
+  margin-bottom: 12px;
+}
+.app.sidebar-right .utility-rail {
+  order: 2;
+  border-left: 1px solid var(--border);
+  border-right: 0;
+}
+.app.sidebar-bottom .utility-rail {
+  flex-direction: row;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--border);
+  border-right: 0;
+}
+.app.sidebar-bottom .utility-rail button:first-child {
+  margin-bottom: 0;
+}
+.personal-heading {
+  margin: 16px 0 26px;
+}
+.personal-heading > svg {
+  color: var(--accent);
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 20px;
+}
+.personal-heading .eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.17em;
+  color: var(--muted);
+  font-weight: 650;
+}
+.personal-heading h2 {
+  font-size: 29px;
+  letter-spacing: -0.055em;
+  margin: 10px 0;
+}
+.personal-heading p {
+  line-height: 1.7;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 22px 0;
+}
+.tool-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 16px 12px;
+  text-align: left;
+  background: var(--panel);
+  font-size: 11px;
+  min-height: 88px;
+}
+.tool-tile svg {
+  color: var(--accent);
+}
+.tool-tile:disabled {
+  opacity: 0.55;
+}
+.find-form {
+  display: flex;
+  gap: 6px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.find-form .field-label {
+  width: 100%;
+  margin-bottom: 5px;
+}
+.personal-tools h4 {
+  margin-top: 30px;
+}
+.personal-tools details {
+  padding: 16px 0;
+  border-block: 1px solid var(--border);
+  margin: 20px 0;
+}
+.personal-tools summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 12px;
+}
+.capture-preview {
+  margin-top: 15px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.capture-preview img {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  user-select: none;
+}
+.document-preview {
+  border: 1px solid var(--border);
+  padding: 16px;
+  border-radius: 12px;
+}
+.document-preview pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 400px;
+  overflow: auto;
+  font-size: 11px;
+  line-height: 1.8;
+}
+.personal-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin: 14px 0;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.personal-card strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.personal-card small,
+.personal-card time {
+  font-size: 10px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.personal-card p {
+  line-height: 1.8;
+  font-size: 12px;
+}
+.note-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 300px;
+  overflow: auto;
+  width: 100%;
+}
+.organizer textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font: inherit;
+  resize: vertical;
+}
+.card-actions,
+.mail-providers {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.card-actions .text-button {
+  font-size: 11px;
+}
+.feed-item {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  width: 100%;
+}
+.feed-item button {
+  text-align: left;
+  font-weight: 650;
+  line-height: 1.7;
+  padding: 0;
+  color: var(--accent);
+}
+.feed-item small {
+  display: block;
+  margin-top: 7px;
+}
+.empty-personal {
+  padding: 32px 15px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.link-card > svg {
+  color: var(--accent);
+}
+.original-site-mark {
+  width: 25px;
+  height: 25px;
+  display: block;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  background: currentColor;
+}
+.home-dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 30px 0 0;
+  width: 100%;
+}
+.dashboard-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+  min-height: 138px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  padding: 18px;
+  text-align: left;
+  box-shadow: 0 5px 16px #00000003;
+}
+.dashboard-card > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+.dashboard-card > span {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dashboard-card strong {
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dashboard-card small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+.dashboard-card.time-card strong {
+  font-size: 25px;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.home .home-center {
+  padding-block: 16px;
+}
+.home .home-identity {
+  margin-top: 12px;
+}
+.home .shortcuts {
+  gap: 10px;
+}
+.home .shortcut {
+  border-radius: 15px;
+}
+.home .shortcut-icon {
+  box-shadow: 0 4px 10px #00000006;
+}
+.home.wallpaper-aurora .home-dashboard {
+  position: relative;
+  z-index: 1;
+}
+.home-hint {
+  margin-top: 24px;
+}
+.app .tab.pinned {
+  border-inline-start: 2px solid var(--accent);
+}
+.split-surface.mosaic-grid {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+}
+.split-surface.mosaic-grid .split-pane {
+  min-height: 0;
+}
+@media (max-width: 700px) {
+  .home-dashboard {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-card {
+    min-height: 100px;
+  }
+  .time-card {
+    display: none;
+  }
+  .tool-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .utility-rail {
+    width: 42px;
+    padding-inline: 3px;
+  }
+  .utility-rail button {
+    width: 32px;
+  }
+  .home {
+    padding-inline: 18px;
+  }
+}

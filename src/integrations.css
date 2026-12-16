@@ -1,0 +1,156 @@
+.drawer:has(.molly-workspace),
+.drawer:has(.browser-import) {
+  width: min(960px, 96vw);
+  max-width: 96vw;
+}
+.molly-workspace {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.molly-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.molly-heading h2 {
+  margin: 0;
+}
+.molly-heading > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.molly-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+}
+.molly-nav button {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.molly-nav button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.molly-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.molly-form-grid input,
+.molly-form-grid select {
+  width: 100%;
+  min-width: 0;
+}
+.molly-error {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.molly-messages {
+  min-height: 150px;
+  max-height: 45vh;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.molly-message {
+  padding: 14px;
+  background: var(--surface);
+  border-radius: 10px;
+  font-size: 12px;
+}
+.molly-message.user {
+  margin-left: 10%;
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+.molly-message p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 0;
+  line-height: 1.6;
+}
+.molly-page-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+}
+.molly-page-picker button {
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  border-radius: 7px;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.molly-reference,
+.molly-extracted,
+.utility-output {
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.molly-workspace pre {
+  overflow: auto;
+  max-width: 100%;
+}
+.browser-import {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.import-rows {
+  max-height: 44vh;
+  overflow: auto;
+  border-block: 1px solid var(--border);
+}
+.import-row {
+  display: flex;
+  gap: 12px;
+  padding: 10px 3px;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.import-row > span {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.import-row small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.local-utilities {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-block: 20px;
+}
+.local-utilities summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .molly-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .molly-message.user {
+    margin-left: 0;
+  }
+}

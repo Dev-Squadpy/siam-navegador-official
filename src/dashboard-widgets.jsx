@@ -1,0 +1,436 @@
+import React, { useState } from "react";
+import {
+  Sun,
+  Cloud,
+  CloudSnow,
+  CloudFog,
+  CloudLightning,
+  CloudRain,
+  RefreshCw,
+  Clock3,
+  Flame,
+  Timer,
+  Check,
+  ExternalLink,
+  CalendarDays,
+  NotebookPen,
+} from "lucide-react";
+import {
+  dayProgress,
+  taskProgress,
+  cleanPlaces,
+  cleanWeather,
+  weatherURL,
+  weatherLabel,
+} from "../core/widget-data.mjs";
+import { localDay, habitStats, addDays, toggleHabitDay } from "../core/life-tools.mjs";
+
+async function requestJSON(url) {
+  const controller = new AbortController(),
+    timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      redirect: "error",
+    });
+    if (!response.ok) throw Error("El servicio no respondió. Inténtalo más tarde.");
+    const reader = response.body.getReader();
+    let size = 0,
+      parts = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > 150000) {
+        await reader.cancel();
+        throw Error("Respuesta demasiado grande");
+      }
+      parts.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let at = 0;
+    for (const p of parts) {
+      bytes.set(p, at);
+      at += p.length;
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function WeatherMark({ code, size }) {
+  const Icon =
+    code === 0
+      ? Sun
+      : code <= 3
+        ? Cloud
+        : code <= 48
+          ? CloudFog
+          : code >= 95
+            ? CloudLightning
+            : (code >= 71 && code <= 77) || (code >= 85 && code <= 86)
+              ? CloudSnow
+              : CloudRain;
+  return <Icon size={size} aria-hidden="true" />;
+}
+export function WeatherWidget({ privateMode, networkBlocked }) {
+  const [city, setCity] = useState(""),
+    [places, setPlaces] = useState([]),
+    [result, setResult] = useState(null),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const disabled = privateMode || networkBlocked;
+  async function run(fn) {
+    setBusy(true);
+    setError("");
+    try {
+      await fn();
+    } catch (e) {
+      setError(e.name === "AbortError" ? "La conexión tardó demasiado." : e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <article className="workspace-card weather-widget">
+      <header>
+        <h3>
+          <Sun size={19} />
+          Clima
+        </h3>
+        {result && (
+          <button
+            disabled={disabled || busy}
+            aria-label="Actualizar clima"
+            onClick={() =>
+              run(async () =>
+                setResult({
+                  ...result,
+                  weather: cleanWeather(await requestJSON(weatherURL(result.place))),
+                  updated: Date.now(),
+                }),
+              )
+            }
+          >
+            <RefreshCw size={17} />
+          </button>
+        )}
+      </header>
+      {result ? (
+        <>
+          <div className="weather-now">
+            <WeatherMark code={result.weather.code} size={40} />
+            <div>
+              <strong>{Math.round(result.weather.temperature)}°</strong>
+              <span>{result.place.name}</span>
+              <small>
+                {weatherLabel(result.weather.code)}
+                {result.weather.wind !== null && ` · ${Math.round(result.weather.wind)} km/h`}
+              </small>
+            </div>
+          </div>
+          <div className="forecast-strip">
+            {result.weather.days.map((d) => (
+              <div key={d.date}>
+                <small>
+                  {new Date(d.date + "T12:00:00").toLocaleDateString("es", { weekday: "short" })}
+                </small>
+                <WeatherMark code={d.code} size={18} />
+                <strong>{Math.round(d.max)}°</strong>
+                <span>{Math.round(d.min)}°</span>
+              </div>
+            ))}
+          </div>
+          <small className="widget-caption">
+            Consulta:{" "}
+            {new Date(result.updated).toLocaleTimeString("es", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}{" "}
+            ·{" "}
+            <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+              Open-Meteo · CC BY 4.0
+            </a>
+          </small>
+          <button
+            className="text-button"
+            onClick={() => {
+              setResult(null);
+              setPlaces([]);
+            }}
+          >
+            Cambiar ciudad
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="widget-caption">
+            Consulta una ciudad cuando lo decidas. Envía la búsqueda, coordenadas de la ciudad e IP
+            a Open-Meteo. Sin GPS ni consultas automáticas.
+          </p>
+          <form
+            className="weather-search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!city.trim() || disabled) return;
+              run(async () => {
+                setPlaces(
+                  cleanPlaces(
+                    await requestJSON(
+                      "https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&name=" +
+                        encodeURIComponent(city.trim()),
+                    ),
+                  ),
+                );
+              });
+            }}
+          >
+            <label>
+              <span className="sr-only">Ciudad para el clima</span>
+              <input
+                name="weather-city"
+                placeholder="Busca una ciudad…"
+                maxLength={80}
+                autoComplete="off"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              />
+            </label>
+            <button className="secondary-button" disabled={disabled || busy || !city.trim()}>
+              {busy ? "Buscando…" : "Consultar"}
+            </button>
+          </form>
+          <div className="weather-places">
+            {places.map((p, i) => (
+              <button
+                key={i}
+                disabled={busy || disabled}
+                onClick={() =>
+                  run(async () =>
+                    setResult({
+                      place: p,
+                      weather: cleanWeather(await requestJSON(weatherURL(p))),
+                      updated: Date.now(),
+                    }),
+                  )
+                }
+              >
+                {p.name}, {p.country}
+                <ExternalLink size={14} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {disabled && (
+        <p className="widget-caption">Consulta desactivada en modo privado, Tor o por política.</p>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </article>
+  );
+}
+export function HabitHeatmap({ habit, today = localDay(), small = false }) {
+  const days = new Set(habit.days);
+  return (
+    <div
+      className={small ? "habit-heatmap mini-heatmap" : "habit-heatmap"}
+      role="img"
+      aria-label={`Últimos ${small ? 35 : 91} días de ${habit.title}: ${habit.days.length} registros totales`}
+    >
+      {Array.from({ length: small ? 35 : 91 }, (_, i) => {
+        const date = addDays(today, i - (small ? 34 : 90));
+        return (
+          <i
+            key={date}
+            data-done={days.has(date)}
+            title={date + (days.has(date) ? " · Completado" : " · Sin registro")}
+          />
+        );
+      })}
+    </div>
+  );
+}
+export function DashboardWidgets({ state, data, clock, act, open, navigate, privateMode }) {
+  const widgets = new Set(state.settings.homeWidgets),
+    today = localDay(clock),
+    progress = taskProgress(data.tasks);
+  const left = data.focus.deadline
+    ? Math.max(0, Math.ceil((data.focus.deadline - clock.getTime()) / 1000))
+    : data.focus.seconds;
+  return (
+    <>
+      {widgets.has("clock") && (
+        <article className="workspace-card clock-widget">
+          <header>
+            <h3>
+              <Clock3 size={19} />
+              Tu día
+            </h3>
+            <span>{clock.toLocaleDateString("es", { day: "numeric", month: "short" })}</span>
+          </header>
+          <time>{clock.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}</time>
+          <div
+            className="day-dots"
+            role="img"
+            aria-label={`${Math.round(dayProgress(clock))}% del día transcurrido`}
+          >
+            {Array.from({ length: 24 }, (_, i) => (
+              <i key={i} data-done={i < clock.getHours()} />
+            ))}
+          </div>
+          <small className="widget-caption">
+            {Math.round(dayProgress(clock))}% del día · Hora del dispositivo
+          </small>
+        </article>
+      )}
+      {widgets.has("progress") && (
+        <article className="workspace-card progress-widget">
+          <header>
+            <h3>
+              <Check size={19} />
+              Tu progreso
+            </h3>
+            <button onClick={() => open("tasks")}>Ver tareas</button>
+          </header>
+          <div className="progress-body">
+            <div className="progress-ring" style={{ "--progress": progress.percent + "%" }}>
+              <strong>{progress.percent}%</strong>
+            </div>
+            <div>
+              <strong>
+                {progress.done} de {progress.total}
+              </strong>
+              <span>Tareas completadas</span>
+              <small>{progress.total - progress.done} pendientes</small>
+            </div>
+          </div>
+        </article>
+      )}
+      {widgets.has("habits") && (
+        <article className="workspace-card habits-widget">
+          <header>
+            <h3>
+              <Flame size={19} />
+              Hábitos
+            </h3>
+            <button onClick={() => open("habits")}>Ver todos</button>
+          </header>
+          {data.habits.slice(0, 2).map((h) => {
+            const stats = habitStats(h, today);
+            return (
+              <div className="mini-habit" key={h.id}>
+                <div>
+                  <strong>{h.title}</strong>
+                  <small>{stats.streak} días de racha</small>
+                </div>
+                <button
+                  className="icon-button"
+                  aria-label={`Completar ${h.title} hoy`}
+                  aria-pressed={stats.done}
+                  disabled={privateMode}
+                  onClick={() =>
+                    act("organizer", {
+                      habits: data.habits.map((x) =>
+                        x.id === h.id ? toggleHabitDay(x, today) : x,
+                      ),
+                    })
+                  }
+                >
+                  <Check size={18} />
+                </button>
+                <HabitHeatmap habit={h} today={today} small />
+              </div>
+            );
+          })}
+          {!data.habits.length && (
+            <button className="widget-empty-action" onClick={() => open("habits")}>
+              Crear tu primer hábito
+            </button>
+          )}
+        </article>
+      )}
+      {widgets.has("focus") && (
+        <article className="workspace-card focus-widget">
+          <header>
+            <h3>
+              <Timer size={19} />
+              Concentración
+            </h3>
+            <button onClick={() => open("focus")}>Abrir</button>
+          </header>
+          <output className="focus-widget-time">
+            {String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}
+          </output>
+          <div className="button-pair">
+            <button
+              className="secondary-button"
+              disabled={privateMode || !left}
+              onClick={() =>
+                act("organizer", {
+                  focus: data.focus.deadline
+                    ? { deadline: 0, seconds: left }
+                    : { deadline: Date.now() + left * 1000, seconds: left },
+                })
+              }
+            >
+              {data.focus.deadline ? "Pausar" : "Empezar"}
+            </button>
+            <button
+              className="text-button"
+              disabled={privateMode}
+              onClick={() => act("organizer", { focus: { deadline: 0, seconds: 1500 } })}
+            >
+              25 min
+            </button>
+          </div>
+        </article>
+      )}
+      {widgets.has("weather") && (
+        <WeatherWidget
+          privateMode={privateMode}
+          networkBlocked={state.tor?.enabled || !!state.managed?.enabled}
+        />
+      )}
+      {widgets.has("services") && (
+        <article className="workspace-card connected-widget">
+          <header>
+            <h3>
+              <ExternalLink size={19} />
+              Tus aplicaciones
+            </h3>
+            <button onClick={() => open("services")}>Servicios</button>
+          </header>
+          <p className="widget-caption">
+            Abre tu calendario y notas oficiales. La agenda local admite archivos ICS; no se
+            sincroniza automáticamente.
+          </p>
+          <button
+            className="connected-service"
+            onClick={() => navigate("https://calendar.proton.me/")}
+          >
+            <CalendarDays size={22} />
+            <span>
+              Proton Calendar<small>Abrir calendario</small>
+            </span>
+            <ExternalLink size={15} />
+          </button>
+          <button
+            className="connected-service"
+            onClick={() => navigate("https://app.standardnotes.com/")}
+          >
+            <NotebookPen size={22} />
+            <span>
+              Standard Notes<small>Abrir notas</small>
+            </span>
+            <ExternalLink size={15} />
+          </button>
+          <button className="text-button" onClick={() => open("calendar")}>
+            Importar un calendario ICS
+          </button>
+        </article>
+      )}
+    </>
+  );
+}

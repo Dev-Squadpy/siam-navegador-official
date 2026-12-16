@@ -1,0 +1,158 @@
+[
+  {
+    "id": "proton-mail",
+    "title": "Proton Mail",
+    "category": "Correo y notas",
+    "kind": "web",
+    "url": "https://mail.proton.me/",
+    "detail": "Tu correo de Proton. Inicia sesión en su página oficial."
+  },
+  {
+    "id": "proton-calendar",
+    "title": "Proton Calendar",
+    "category": "Correo y notas",
+    "kind": "web",
+    "url": "https://calendar.proton.me/",
+    "detail": "Calendario de tu cuenta Proton; independiente de la agenda local."
+  },
+  {
+    "id": "standard-notes",
+    "title": "Standard Notes",
+    "category": "Correo y notas",
+    "kind": "web",
+    "url": "https://app.standardnotes.com/",
+    "detail": "Notas cifradas de Standard Notes. Requiere su propia cuenta para sincronizar."
+  },
+  {
+    "id": "proton-drive",
+    "title": "Proton Drive",
+    "category": "Correo y notas",
+    "kind": "web",
+    "url": "https://drive.proton.me/",
+    "detail": "Archivos y documentos de tu cuenta Proton."
+  },
+  {
+    "id": "thunderbird",
+    "title": "Thunderbird",
+    "category": "Correo y notas",
+    "kind": "app",
+    "url": "https://www.thunderbird.net/",
+    "androidPackage": "net.thunderbird.android",
+    "detail": "Cliente oficial de correo. Abre la aplicación Android instalada o su web."
+  },
+  {
+    "id": "proton-vpn",
+    "title": "Proton VPN",
+    "category": "VPN y red",
+    "kind": "app",
+    "url": "https://protonvpn.com/download",
+    "androidPackage": "ch.protonvpn.android",
+    "detail": "Usa el cliente oficial y autoriza su perfil VPN. Siam no recibe tu contraseña ni controla este túnel."
+  },
+  {
+    "id": "urnetwork",
+    "title": "URnetwork",
+    "category": "VPN y red",
+    "kind": "app",
+    "url": "https://ur.io/install",
+    "detail": "Cliente oficial de la red distribuida. El SDK integrado necesita credenciales de un backend; no se incluye un túnel interno."
+  },
+  {
+    "id": "adaway",
+    "title": "AdAway",
+    "category": "VPN y red",
+    "kind": "app",
+    "url": "https://adaway.org/",
+    "androidPackage": "org.adaway",
+    "detail": "Bloqueo del dispositivo desde su aplicación Android. El modo VPN local puede reemplazar otra VPN activa."
+  },
+  {
+    "id": "invizible",
+    "title": "InviZible Pro",
+    "category": "VPN y red",
+    "kind": "app",
+    "url": "https://invizible.net/",
+    "detail": "Cliente Android de Tor, DNSCrypt e I2P. Configúralo en su propia aplicación."
+  },
+  {
+    "id": "privacy-lock",
+    "title": "Paranoid’s Pal",
+    "category": "Privacidad",
+    "kind": "app",
+    "url": "https://github.com/hardalgorithm/ParanoidsPal-PrivacyLock",
+    "detail": "Bloqueo del dispositivo desde una aplicación Android con permisos propios."
+  },
+  {
+    "id": "relaypony",
+    "title": "RelayPony",
+    "category": "Archivos",
+    "kind": "app",
+    "url": "https://relaypony.app/",
+    "detail": "Transferencia entre dispositivos usando sus clientes oficiales. Las copias Siam cifradas se pueden enviar como archivos."
+  },
+  {
+    "id": "streak",
+    "title": "Streak",
+    "category": "Productividad",
+    "kind": "app",
+    "url": "https://github.com/InlitX/streak",
+    "androidPackage": "com.streak.app",
+    "detail": "Proyecto de referencia para los hábitos locales de Siam; también puedes usar su app independiente."
+  },
+  {
+    "id": "agenda-tech",
+    "title": "Agenda Tech",
+    "category": "Productividad",
+    "kind": "app",
+    "url": "https://github.com/gitubpatrice/AGENDA-TECH",
+    "detail": "Calendario Android independiente, local y cifrado. La agenda de Siam se guarda en su propio espacio."
+  },
+  {
+    "id": "daycalcy",
+    "title": "DayCalcy",
+    "category": "Productividad",
+    "kind": "app",
+    "url": "https://github.com/Veevek1/DayCalcy",
+    "detail": "Calculadora de fechas Android. Siam incluye su propia herramienta de fechas sin conexión."
+  },
+  {
+    "id": "nora",
+    "title": "Nora",
+    "category": "Redes sociales",
+    "kind": "app",
+    "url": "https://github.com/nonbili/Nora",
+    "detail": "Navegador social independiente. Siam incorpora accesos sociales en la misma pantalla de servicios."
+  },
+  {
+    "id": "bluesky",
+    "title": "Bluesky",
+    "category": "Redes sociales",
+    "kind": "web",
+    "url": "https://bsky.app/",
+    "detail": "Abrir Bluesky dentro de Siam."
+  },
+  {
+    "id": "reddit",
+    "title": "Reddit",
+    "category": "Redes sociales",
+    "kind": "web",
+    "url": "https://www.reddit.com/",
+    "detail": "Abrir Reddit dentro de Siam."
+  },
+  {
+    "id": "mastodon",
+    "title": "Mastodon",
+    "category": "Redes sociales",
+    "kind": "web",
+    "url": "https://mastodon.social/",
+    "detail": "Abrir Mastodon; puedes acceder a tu instancia desde su página."
+  },
+  {
+    "id": "instagram",
+    "title": "Instagram",
+    "category": "Redes sociales",
+    "kind": "web",
+    "url": "https://www.instagram.com/",
+    "detail": "Abrir la web oficial. Usa otro espacio de escritorio para separar cuentas."
+  }
+]

@@ -1,0 +1,465 @@
+.original-site-mark {
+  mask-image: none !important;
+  background: none !important;
+  object-fit: contain;
+}
+.minimal-ui .utility-rail {
+  width: 40px;
+  padding: 8px 3px;
+  gap: 2px;
+  background: var(--bg);
+  border-color: var(--border);
+}
+.minimal-ui .utility-rail button {
+  width: 30px;
+  height: 31px;
+  min-height: 31px;
+  border-radius: 7px;
+}
+.minimal-ui .utility-rail svg {
+  width: 16px;
+  height: 16px;
+}
+.minimal-ui .utility-rail button:first-child {
+  margin-bottom: 8px;
+}
+.minimal-ui .siam-sidebar {
+  background: var(--bg);
+  width: 42px;
+  padding: 8px 4px;
+}
+.minimal-ui .siam-sidebar button {
+  border: 0;
+  background: none;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+}
+.minimal-ui .siam-sidebar button:first-child {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.minimal-ui .browser-chrome,
+.minimal-ui .address-row,
+.minimal-ui .tab-strip {
+  background: var(--bg);
+}
+.minimal-ui .home {
+  padding-top: 65px;
+  align-content: start;
+}
+.minimal-ui .home-identity {
+  gap: 12px;
+  margin-top: 36px;
+}
+.minimal-ui .home-brand .siam-logo {
+  width: 48px;
+  height: 48px;
+}
+.minimal-ui .home-identity h1 {
+  font-size: 36px;
+  letter-spacing: -0.07em;
+}
+.minimal-ui .home-eyebrow {
+  display: none;
+}
+.minimal-ui .home-tagline {
+  font-size: 12px;
+  margin-top: 10px;
+  margin-bottom: 28px;
+}
+.minimal-ui .search-box {
+  max-width: 640px;
+  min-height: 48px;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px #00000004;
+}
+.minimal-ui .shortcuts {
+  justify-content: center;
+  gap: 8px;
+}
+.minimal-ui .shortcut {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  width: 110px;
+  min-height: 92px;
+  padding: 13px 8px;
+  gap: 10px;
+}
+.minimal-ui .shortcut small {
+  display: none;
+}
+.minimal-ui .shortcut strong {
+  font-size: 10px;
+  font-weight: 500;
+}
+.minimal-ui .shortcut-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--panel);
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px #00000005;
+}
+.minimal-ui .home-dashboard {
+  gap: 0;
+  border-block: 1px solid var(--border);
+  margin-top: 20px;
+}
+.minimal-ui .dashboard-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  min-height: 115px;
+  padding: 18px 14px;
+}
+.minimal-ui .dashboard-card + .dashboard-card {
+  border-left: 1px solid var(--border);
+}
+.minimal-ui .dashboard-card > svg {
+  display: none;
+}
+.minimal-ui .home-hint {
+  margin-top: 20px;
+}
+.minimal-ui .theme-options {
+  gap: 8px;
+}
+.tab-search {
+  flex: 0 0 128px;
+  min-width: 0;
+  padding: 0 4px;
+}
+.tab-search input {
+  font: inherit;
+  font-size: 11px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  outline-offset: 1px;
+}
+.layout-vertical .tab-search {
+  flex: none;
+  width: 100%;
+  margin-block: 8px;
+}
+.tab-strip .tabs {
+  flex: 1;
+  scrollbar-width: thin;
+}
+.layout-horizontal .tab-strip .tab {
+  flex: 0 0 var(--siam-tab-width);
+  min-width: var(--siam-tab-width);
+}
+.layout-horizontal .tab-strip .tab.pinned {
+  flex-basis: 42px;
+  min-width: 42px;
+  width: 42px;
+}
+.layout-horizontal .tab.pinned .tab-select > span {
+  display: none;
+}
+.layout-horizontal .tab.pinned .tab-select {
+  padding-inline: 9px;
+}
+.layout-horizontal .tab.pinned .tab-select > svg:last-child {
+  display: none;
+}
+.tab-scroll-controls {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+.tab-scroll-controls button {
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.tab-stack {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 7px;
+  background: var(--surface);
+  font-size: 10px;
+  color: var(--muted);
+  padding: 7px 9px;
+  white-space: nowrap;
+  flex: none;
+}
+.tab-stack span {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-stack small {
+  font-size: 9px;
+  border-radius: 4px;
+  padding: 2px 4px;
+  background: var(--panel);
+}
+.active-stack {
+  color: var(--accent);
+}
+.layout-vertical .tab-stack {
+  width: 100%;
+  text-align: left;
+}
+.layout-vertical .tab-stack small {
+  margin-left: auto;
+}
+.layout-vertical .tab {
+  padding-left: calc(var(--tab-depth, 0) * 12px);
+}
+.branch-toggle {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  flex: none;
+}
+.tab .tab-select {
+  min-width: 0;
+}
+.reload-countdown {
+  font-size: 8px;
+  color: var(--accent);
+  padding-inline: 4px;
+}
+.tab.suspended .tab-select {
+  opacity: 0.6;
+}
+.tabs-empty {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 12px;
+}
+.closed-tab {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+.tab-manager-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tab-manager-row > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.tab-manager-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.control-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 18px;
+}
+.control-title > svg {
+  color: var(--accent);
+  width: 22px;
+  height: 22px;
+}
+.control-title h2 {
+  font-size: 25px;
+  letter-spacing: -0.055em;
+}
+.credential-row {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+}
+.credential-row strong {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.credential-row small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.credential-row .card-actions button {
+  font-size: 10px;
+}
+.revealed-secret {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  background: var(--surface);
+  border-radius: 6px;
+}
+.fingerprint {
+  font-size: 10px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  display: block;
+}
+.agent-excerpt {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 11px;
+  line-height: 1.8;
+  max-height: 300px;
+  overflow: auto;
+  max-width: 100%;
+}
+.account-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 15px 3px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.sharing-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--accent);
+  font-size: 10px;
+  min-height: 38px;
+  flex: none;
+  flex-wrap: wrap;
+}
+.sharing-banner > span {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sharing-banner button {
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  font-size: 10px;
+}
+.sharing-banner .stop-sharing {
+  margin-left: auto;
+  color: var(--danger);
+}
+/* The session banner is a separate grid row in modular vertical layouts. */
+.layout-vertical .main-shell:has(.sharing-banner) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.layout-vertical .sharing-banner {
+  grid-row: 1;
+  grid-column: 1/-1;
+}
+.layout-vertical .main-shell:has(.sharing-banner) .tab-strip {
+  grid-row: 2/4;
+}
+.layout-vertical .main-shell:has(.sharing-banner) .address-row {
+  grid-row: 2;
+}
+.layout-vertical .main-shell:has(.sharing-banner) .content {
+  grid-row: 3;
+}
+.layout-vertical.address-bottom .main-shell:has(.sharing-banner) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.layout-vertical.address-bottom .main-shell:has(.sharing-banner) .content {
+  grid-row: 2;
+}
+.layout-vertical.address-bottom .main-shell:has(.sharing-banner) .address-row {
+  grid-row: 3;
+}
+@media (max-width: 700px) {
+  .tab-search {
+    flex-basis: 94px;
+  }
+  .minimal-ui .home {
+    padding-inline: 14px;
+    padding-top: 40px;
+  }
+  .minimal-ui .shortcut {
+    width: 86px;
+  }
+  .minimal-ui .home-dashboard {
+    grid-template-columns: 1fr;
+  }
+  .minimal-ui .dashboard-card + .dashboard-card {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .sharing-banner > strong {
+    font-size: 9px;
+  }
+}
+/* Keep the consent banner visible in every horizontal dock arrangement. */
+.app.layout-horizontal:is(.address-bottom, .tabs-bottom) .main-shell:has(.sharing-banner) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.app.layout-horizontal:is(.address-bottom, .tabs-bottom) .sharing-banner {
+  grid-row: 1;
+  grid-column: 1;
+}
+.app.layout-horizontal:is(.address-bottom, .tabs-bottom) .main-shell:has(.sharing-banner) .content {
+  grid-row: 3;
+}
+.app.layout-horizontal.address-bottom .main-shell:has(.sharing-banner) .tab-strip {
+  grid-row: 2;
+}
+.app.layout-horizontal.address-bottom .main-shell:has(.sharing-banner) .address-row {
+  grid-row: 4;
+}
+.app.layout-horizontal.tabs-bottom .main-shell:has(.sharing-banner) .tab-strip {
+  grid-row: 4;
+}
+.app.layout-horizontal.tabs-bottom .main-shell:has(.sharing-banner) .address-row {
+  grid-row: 2;
+}
+.app.layout-horizontal.tabs-bottom.address-bottom .main-shell:has(.sharing-banner) {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.app.layout-horizontal.tabs-bottom.address-bottom .main-shell:has(.sharing-banner) .content {
+  grid-row: 2;
+}
+.app.layout-horizontal.tabs-bottom.address-bottom .main-shell:has(.sharing-banner) .tab-strip {
+  grid-row: 3;
+}
+.app.layout-horizontal.tabs-bottom.address-bottom .main-shell:has(.sharing-banner) .address-row {
+  grid-row: 4;
+}
+/* Preserve the original black brand marks on custom and dark themes. */
+.app .home .shortcut-icon:has(.original-site-mark) {
+  background: #ffffff;
+}
+.siam-sidebar img[src$="/service-x.svg"] {
+  background: #ffffff;
+  border-radius: 4px;
+  padding: 2px;
+}
+
+.app button,
+.app input,
+.app select,
+.app textarea {
+  font-family: inherit;
+}
+.app[style] button,
+.app[style] a {
+  cursor: var(--siam-cursor, pointer);
+}

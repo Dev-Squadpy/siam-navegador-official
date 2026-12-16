@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Preserve upstream bytes, including whitespace in comments, on every platform.
+assets/filters/easyprivacy.txt -text whitespace=-blank-at-eol
+assets/filters/easylist.txt -text whitespace=-blank-at-eol

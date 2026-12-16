@@ -1,0 +1,90 @@
+import { activeIslandPlacement } from "../core/experience.mjs";
+
+export const mobile =
+  location.origin === "https://appassets.androidplatform.net" &&
+  new URL(location.href).searchParams.get("siam-android") === "1";
+let port;
+let ready;
+const connected = new Promise((resolve) => (ready = resolve));
+if (mobile)
+  window.addEventListener("message", (event) => {
+    if (event.source && event.source !== window) return;
+    if (event.data !== "siam-native-port" || event.ports.length !== 1 || port) return;
+    port = event.ports[0];
+    port.onmessage = ({ data }) => {
+      try {
+        const message = JSON.parse(data);
+        if (
+          ["home", "bookmark", "tabs", "new-tab", "activity-ai", "activity-focus"].includes(
+            message.type,
+          )
+        )
+          window.dispatchEvent(new CustomEvent("siam-native-result", { detail: message }));
+      } catch {}
+    };
+    ready();
+  });
+export async function openMobilePage(url, settings, privateMode = false, focusDeadline = 0) {
+  if (!mobile) return;
+  const parsed = new URL(url);
+  if (!/^https?:$/.test(parsed.protocol) || parsed.username || parsed.password)
+    throw Error("Dirección no permitida.");
+  if (!port) {
+    let timeout;
+    try {
+      await Promise.race([
+        connected,
+        new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(Error("No se pudo abrir la página.")), 5000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  const colors = getComputedStyle(document.documentElement);
+  port.postMessage(
+    JSON.stringify({
+      action: "open",
+      private: privateMode === true,
+      blockDomains: settings.blockTrackers !== false,
+      url: parsed.href,
+      bottom:
+        settings.toolbarPresentation === "dock" ||
+        (settings.toolbarPresentation !== "notch" && settings.addressPosition === "bottom"),
+      presentation: settings.toolbarPresentation,
+      activityPlacement: privateMode ? "off" : activeIslandPlacement(settings),
+      activityMotion: settings.animations && !settings.reduceEffects,
+      focusDeadline: privateMode ? 0 : focusDeadline,
+      floating: settings.toolbarPresentation !== "standard",
+      background: colors.getPropertyValue("--bg").trim(),
+      foreground: colors.getPropertyValue("--text").trim(),
+    }),
+  );
+}
+async function nativeMessage(message) {
+  if (!mobile) throw Error("Esta acción requiere la aplicación Android.");
+  if (!port) {
+    let timer;
+    try {
+      await Promise.race([
+        connected,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(Error("No se pudo conectar con Android.")), 5000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  port.postMessage(JSON.stringify(message));
+}
+export async function openMobileIntegration(id) {
+  if (typeof id !== "string" || !/^[a-z-]{1,40}$/.test(id)) throw Error("Servicio no válido.");
+  return nativeMessage({ action: "integration", id });
+}
+export async function saveMobileFile(kind, text) {
+  if (!["calendar", "transfer"].includes(kind) || typeof text !== "string" || text.length > 8100000)
+    throw Error("Archivo no válido.");
+  return nativeMessage({ action: "save-file", kind, text });
+}

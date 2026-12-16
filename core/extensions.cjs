@@ -1,0 +1,294 @@
+const fs = require("node:fs/promises"),
+  path = require("node:path"),
+  crypto = require("node:crypto");
+const { zipSync } = require("fflate");
+const SAFE = /\.(js|json|css|html?|png|jpe?g|webp|gif|svg|woff2?|txt|md)$/i;
+function extensionManifest(value, files) {
+  if (
+    value?.manifest_version !== 3 ||
+    typeof value.name !== "string" ||
+    !value.name.trim() ||
+    value.name.length > 100 ||
+    typeof value.version !== "string" ||
+    !/^\d+(\.\d+){0,3}$/.test(value.version)
+  )
+    throw Error("Se requiere una extensión Manifest V3 con nombre y versión válidos.");
+  const keys = [
+    "manifest_version",
+    "name",
+    "version",
+    "description",
+    "content_scripts",
+    "permissions",
+    "icons",
+    "short_name",
+    "author",
+    "key",
+  ];
+  if (
+    Object.keys(value).some((k) => !keys.includes(k)) ||
+    (value.permissions || []).some((p) => p !== "storage")
+  )
+    throw Error(
+      "Solo se admiten scripts/CSS de contenido y storage; sin background, APIs privilegiadas ni permisos adicionales.",
+    );
+  if (
+    !Array.isArray(value.content_scripts) ||
+    !value.content_scripts.length ||
+    value.content_scripts.length > 16
+  )
+    throw Error("Se requieren scripts o CSS de contenido.");
+  const matches = [];
+  const asset = (p) =>
+    typeof p === "string" && !/(^\/|\\|(^|\/)\.\.?($|\/)|:)/.test(p) && files.has(p);
+  for (const c of value.content_scripts) {
+    if (
+      !Array.isArray(c.matches) ||
+      !c.matches.length ||
+      c.matches.length > 32 ||
+      c.matches.some(
+        (m) =>
+          typeof m !== "string" ||
+          (m !== "<all_urls>" &&
+            !/^(https?|\*):\/\/(\*|(\*\.)?[a-z0-9.-]+)(:\d+)?\/[^\s\\]*$/i.test(m)),
+      ) ||
+      c.all_frames ||
+      c.match_about_blank ||
+      c.match_origin_as_fallback ||
+      (c.world && c.world !== "ISOLATED")
+    )
+      throw Error("Coincidencias de origen o marcos no admitidos.");
+    if (
+      Object.keys(c).some(
+        (k) =>
+          !["matches", "js", "css", "run_at", "world", "all_frames", "exclude_matches"].includes(k),
+      )
+    )
+      throw Error("Opción de script no admitida.");
+    if (
+      ![...(c.js || []), ...(c.css || [])].length ||
+      [...(c.js || []), ...(c.css || [])].some((p) => !asset(p))
+    )
+      throw Error("Faltan recursos declarados.");
+    if (c.run_at && !["document_start", "document_end", "document_idle"].includes(c.run_at))
+      throw Error("Momento de ejecución no válido.");
+    matches.push(...c.matches);
+  }
+  if (value.icons && Object.values(value.icons).some((p) => !asset(p)))
+    throw Error("Iconos no válidos.");
+  return {
+    name: value.name,
+    version: value.version,
+    permissions: value.permissions || [],
+    origins: [...new Set(matches)],
+  };
+}
+async function readExtension(directory) {
+  const files = new Map(),
+    names = new Set();
+  let total = 0;
+  async function visit(dir, prefix = "", depth = 0) {
+    if (depth > 6) throw Error("Carpeta demasiado anidada.");
+    for (const e of (await fs.readdir(dir, { withFileTypes: true })).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    )) {
+      if ([".DS_Store", "Thumbs.db"].includes(e.name)) continue;
+      const name = prefix + e.name,
+        key = name.toLowerCase();
+      if (e.isSymbolicLink() || names.has(key) || /[\\:\x00-\x1f]/.test(e.name))
+        throw Error("No se admiten enlaces simbólicos ni rutas ambiguas.");
+      names.add(key);
+      if (e.isDirectory()) {
+        await visit(path.join(dir, e.name), name + "/", depth + 1);
+        continue;
+      }
+      if (
+        !e.isFile() ||
+        (!SAFE.test(name) && !/(^|\/)(LICENSE|NOTICE|README)$/i.test(name)) ||
+        files.size >= 256
+      )
+        throw Error("Tipo o cantidad de archivos no admitidos.");
+      const file = path.join(dir, e.name),
+        stat = await fs.stat(file);
+      if (stat.size > 2000000 || total + stat.size > 8000000)
+        throw Error("Extensión demasiado grande (máximo 8 MB).");
+      const bytes = await fs.readFile(file);
+      total += bytes.length;
+      if (bytes.length > 2000000 || total > 8000000) throw Error("Extensión demasiado grande.");
+      files.set(name, bytes);
+    }
+  }
+  await visit(directory);
+  const manifest = files.get("manifest.json");
+  if (!manifest || manifest.length > 128000)
+    throw Error("Falta manifest.json o es demasiado grande.");
+  const metadata = extensionManifest(JSON.parse(manifest.toString("utf8")), files);
+  const digest = crypto
+    .createHash("sha256")
+    .update(
+      JSON.stringify(
+        [...files].map(([name, b]) => [name, crypto.createHash("sha256").update(b).digest("hex")]),
+      ),
+    )
+    .digest("hex");
+  return { files, metadata, digest };
+}
+function createExtensions({ root, getSession, pickDirectory, now = Date.now }) {
+  let entries = [],
+    restricted = false,
+    revision = 0,
+    installing = null,
+    pending = null,
+    error = "",
+    readable = true;
+  const registry = path.join(root, "registry.json"),
+    folder = (id) => path.join(root, id);
+  const write = async (list) => {
+    await fs.mkdir(root, { recursive: true, mode: 0o700 });
+    await fs.writeFile(
+      registry + ".tmp",
+      JSON.stringify({ version: 1, entries: list.map(({ runtimeId, status, ...e }) => e) }),
+      { mode: 0o600 },
+    );
+    await fs.rename(registry + ".tmp", registry);
+  };
+  return {
+    async load() {
+      try {
+        const raw = await fs.readFile(registry, "utf8");
+        if (raw.length > 128000) throw Error();
+        const value = JSON.parse(raw);
+        if (
+          value.version !== 1 ||
+          !Array.isArray(value.entries) ||
+          value.entries.length > 4 ||
+          value.entries.some(
+            (e) => !/^[a-f0-9-]{36}$/.test(e.id) || !/^[a-f0-9]{64}$/.test(e.digest),
+          )
+        )
+          throw Error();
+        entries = value.entries;
+        for (const entry of entries) {
+          try {
+            const checked = await readExtension(folder(entry.id));
+            if (checked.digest !== entry.digest) throw Error();
+            if (restricted) {
+              entry.status = "blocked";
+              continue;
+            }
+            const ext = await getSession().extensions.loadExtension(folder(entry.id), {
+              allowFileAccess: false,
+            });
+            entry.runtimeId = ext.id;
+            entry.status = "enabled";
+          } catch {
+            entry.status = "blocked";
+          }
+        }
+      } catch (e) {
+        if (e.code !== "ENOENT") {
+          readable = false;
+          error = "No se pudo leer el inventario; no se cargarán nuevas extensiones.";
+        }
+      }
+    },
+    async restrict(value) {
+      revision++;
+      restricted = value === true;
+      pending = null;
+      // An in-flight native load must finish before we unload and reload pages.
+      // This also covers the disk write immediately after loadExtension.
+      if (installing) await installing;
+      for (const entry of entries) {
+        if (entry.runtimeId) getSession().extensions.removeExtension(entry.runtimeId);
+        delete entry.runtimeId;
+        entry.status = "blocked";
+      }
+      // Re-read the registry and check every file before enabling code again.
+      await this.load();
+    },
+    list: () => ({
+      entries: entries.map((e) => ({
+        id: e.id,
+        name: e.name,
+        version: e.version,
+        origins: e.origins,
+        digest: e.digest,
+        status: e.status || "blocked",
+      })),
+      error,
+    }),
+    async prepare(directory) {
+      if (restricted) throw Error("Extensiones bloqueadas por Solo software libre.");
+      if (!readable) throw Error(error);
+      if (entries.length >= 4) throw Error("Máximo cuatro extensiones locales.");
+      const selected = directory ?? (await pickDirectory());
+      if (!selected) return null;
+      const checked = await readExtension(await fs.realpath(selected));
+      if (restricted) throw Error("Extensiones bloqueadas por Solo software libre.");
+      pending = { ...checked, revision, ticket: crypto.randomUUID(), expires: now() + 60000 };
+      return { ticket: pending.ticket, ...checked.metadata, digest: checked.digest };
+    },
+    async install(ticket) {
+      if (restricted) throw Error("Extensiones bloqueadas por Solo software libre.");
+      if (!pending || pending.ticket !== ticket || pending.expires <= now())
+        throw Error("La revisión expiró.");
+      const checked = pending;
+      pending = null;
+      let finished;
+      installing = new Promise((resolve) => {
+        finished = resolve;
+      });
+      const id = crypto.randomUUID(),
+        dir = folder(id);
+      let runtimeId;
+      try {
+        for (const [name, bytes] of checked.files) {
+          const target = path.join(dir, name);
+          await fs.mkdir(path.dirname(target), { recursive: true, mode: 0o700 });
+          await fs.writeFile(target, bytes, { mode: 0o600 });
+        }
+        if (restricted || checked.revision !== revision)
+          throw Error("La política de software cambió; revisa la extensión de nuevo.");
+        const ext = await getSession().extensions.loadExtension(dir, { allowFileAccess: false });
+        runtimeId = ext.id;
+        if (restricted || checked.revision !== revision)
+          throw Error("La política de software cambió; instalación cancelada.");
+        const entry = {
+          id,
+          ...checked.metadata,
+          digest: checked.digest,
+          runtimeId,
+          status: "enabled",
+        };
+        await write([...entries, entry]);
+        entries.push(entry);
+        return id;
+      } catch (e) {
+        if (runtimeId) getSession().extensions.removeExtension(runtimeId);
+        await fs.rm(dir, { recursive: true, force: true });
+        throw e;
+      } finally {
+        finished();
+        installing = null;
+      }
+    },
+    async remove(id) {
+      const entry = entries.find((e) => e.id === id);
+      if (!entry) throw Error("Extensión desconocida.");
+      const next = entries.filter((e) => e.id !== id);
+      await write(next);
+      entries = next;
+      if (entry.runtimeId) getSession().extensions.removeExtension(entry.runtimeId);
+      await fs.rm(folder(id), { recursive: true, force: true });
+    },
+    async export(id) {
+      const entry = entries.find((e) => e.id === id);
+      if (!entry) throw Error("Extensión desconocida.");
+      const checked = await readExtension(folder(id));
+      if (checked.digest !== entry.digest) throw Error("Los archivos cambiaron; no se exportarán.");
+      return zipSync(Object.fromEntries(checked.files));
+    },
+  };
+}
+module.exports = { createExtensions, readExtension, extensionManifest };

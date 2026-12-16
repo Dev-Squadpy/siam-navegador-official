@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Siam · sesión compartida</title>
+    <link rel="stylesheet" href="/client.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Siam · sesión temporal</strong><span id="status">Conectando…</span
+      ><button id="pause">Pausar vista</button>
+    </header>
+    <main><img id="screen" alt="Vista compartida de Siam" /></main>
+    <section id="controls" hidden>
+      <p>
+        Cada acción requiere aprobación de la persona que comparte. Nunca puedes controlar ajustes,
+        contraseñas o la barra del navegador.
+      </p>
+      <label>Texto para solicitar<input id="text" maxlength="256" autocomplete="off" /></label
+      ><button id="send">Solicitar escritura</button><button id="enter">Solicitar Enter</button
+      ><button id="scroll">Solicitar desplazamiento</button>
+    </section>
+    <footer>
+      El certificado es temporal: comprueba su huella con la persona que comparte antes de confiar
+      en esta conexión. No desactives la verificación TLS del equipo.
+    </footer>
+    <script src="/client.js"></script>
+  </body>
+</html>

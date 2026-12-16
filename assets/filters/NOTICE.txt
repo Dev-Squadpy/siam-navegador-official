@@ -1,0 +1,22 @@
+EasyPrivacy
+Copyright: The EasyList authors (https://easylist.to/)
+
+This unmodified filter-list snapshot is distributed under Creative Commons
+Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0):
+https://creativecommons.org/licenses/by-sa/3.0/legalcode
+
+Original source: https://github.com/easylist/easylist (gh-pages/easyprivacy.txt).
+The exact commit, upstream version and SHA-256 are recorded in manifest.json.
+The list is maintained by the EasyList authors, not by Bruma.
+
+The upstream licence declaration permits either GPL-3.0-or-later or
+CC-BY-SA-3.0-or-later; Bruma chooses CC-BY-SA-3.0 for this separate data file.
+Declaration source:
+https://github.com/easylist/easylist.github.io/blob/f10a5d3773c95864280e2c1d832b30e681031595/content/pages/COPYING.rst
+
+Bruma's application code remains MIT. Ghostery's filtering engine and its
+third-party dependencies retain their respective licences. The engine source is
+available at https://github.com/ghostery/adblocker (see pinned npm version and
+gitHead in its package.json); Bruma does not modify or inject its scriptlets.
+
+EasyList is also bundled under CC BY-SA 3.0 by The EasyList authors (https://easylist.to/). The exact source, commit and SHA-256 are in manifest-easylist.json. Both rule lists are compiled locally; only CSS hiding and network blocking are enabled, not scriptlets.

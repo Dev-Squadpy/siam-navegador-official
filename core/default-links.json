@@ -1,0 +1,13 @@
+[
+  { "title": "Wikipedia", "url": "https://wikipedia.org" },
+  { "title": "GitHub", "url": "https://github.com" },
+  { "title": "MDN Web Docs", "url": "https://developer.mozilla.org" },
+  { "title": "OpenStreetMap", "url": "https://openstreetmap.org" },
+  { "title": "YouTube", "url": "https://youtube.com" },
+  { "title": "Figma", "url": "https://www.figma.com" },
+  { "title": "Notion", "url": "https://www.notion.so" },
+  { "title": "Drive", "url": "https://drive.google.com" },
+  { "title": "Slack", "url": "https://slack.com" },
+  { "title": "Gmail", "url": "https://mail.google.com" },
+  { "title": "Calendar", "url": "https://calendar.google.com" }
+]

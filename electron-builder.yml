@@ -1,0 +1,58 @@
+appId: org.devsquadpy.bruma
+productName: Siam
+icon: public/brand/siam.png
+artifactName: "${productName}-${version}-${os}-${arch}.${ext}"
+asar: true
+npmRebuild: false
+asarUnpack:
+  - core/scrapling-worker.py
+  - node_modules/ffmpeg-static/ffmpeg*
+  - node_modules/@napi-rs/**
+  - node_modules/@img/**
+directories:
+  output: release
+files:
+  - dist/**
+  - electron/**
+  - core/**
+  - requirements-extraction.txt
+  - assets/filters/**
+  - cli/**
+  - package.json
+  - LICENSE
+extraResources:
+  - from: artifacts/THIRD_PARTY_NOTICES.txt
+    to: THIRD_PARTY_NOTICES.txt
+  - from: LICENSE
+    to: SIAM_LICENSE.txt
+linux:
+  syncDesktopName: true
+  category: Network;WebBrowser
+  target:
+    - AppImage
+    - deb
+    - tar.gz
+  desktop:
+    entry:
+      Name: Siam
+      Comment: Navegador independiente con controles de privacidad
+mac:
+  category: public.app-category.productivity
+  target:
+    - dmg
+    - zip
+  hardenedRuntime: true
+  extendInfo:
+    NSCameraUsageDescription: Siam permite usar la cámara solo en los sitios que autorices.
+    NSMicrophoneUsageDescription: Siam permite usar el micrófono solo en los sitios que autorices.
+    NSLocationWhenInUseUsageDescription: Siam permite ubicación solo en los sitios que autorices.
+win:
+  target:
+    - nsis
+    - zip
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+publish: null

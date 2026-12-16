@@ -1,0 +1,98 @@
+name: Build signed installers
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installers:
+    # Configure this environment with required reviewers and signing credentials.
+    environment: distribution-signing
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CSC_LINK: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_LINK || secrets.WIN_CSC_LINK }}
+      CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_KEY_PASSWORD || secrets.WIN_CSC_KEY_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      RELEASE_GPG_PRIVATE_KEY: ${{ secrets.RELEASE_GPG_PRIVATE_KEY }}
+      RELEASE_GPG_PASSPHRASE: ${{ secrets.RELEASE_GPG_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Require signing credentials
+        shell: bash
+        run: |
+          test -n "$RELEASE_GPG_PRIVATE_KEY" || { echo 'Missing release signing key'; exit 1; }
+          if [ "$RUNNER_OS" != Linux ]; then
+            test -n "$CSC_LINK" && test -n "$CSC_KEY_PASSWORD" || { echo 'Missing platform signing identity'; exit 1; }
+          fi
+          if [ "$RUNNER_OS" = macOS ]; then
+            test -n "$APPLE_ID" && test -n "$APPLE_APP_SPECIFIC_PASSWORD" && test -n "$APPLE_TEAM_ID" || { echo 'Missing Apple notarization credentials'; exit 1; }
+          fi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install optional extraction engine for validation
+        run: python -m pip install -r requirements-extraction.txt
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          SIAM_PYTHON: python
+      - run: npm run format:check
+      - run: npm run build
+      - name: Desktop tests (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:desktop
+      - name: Desktop tests (Windows and macOS)
+        if: runner.os != 'Linux'
+        run: npm run test:desktop
+      - run: node scripts/test-ui.mjs
+      - name: Customization and local integrations (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a npm run test:desktop:integrations
+          npm run test:customization
+          npm run test:research
+        env:
+          SIAM_PYTHON: python
+      - run: npm run licenses
+      - name: Build Linux installers
+        if: runner.os == 'Linux'
+        run: npx electron-builder --publish never
+      - name: Build signed Windows or macOS installers
+        if: runner.os != 'Linux'
+        run: npx electron-builder --publish never --config.forceCodeSigning=true
+      - run: node scripts/checksums.mjs
+      - name: Sign artifact checksums
+        shell: bash
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/bruma-signing"
+          mkdir -p "$GNUPGHOME"
+          chmod 700 "$GNUPGHOME"
+          printf '%s' "$RELEASE_GPG_PRIVATE_KEY" | gpg --batch --import
+          printf '%s' "$RELEASE_GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign release/SHA256SUMS
+          gpg --verify release/SHA256SUMS.asc release/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-bruma-${{ matrix.os }}
+          path: |
+            release/*.AppImage
+            release/*.deb
+            release/*.tar.gz
+            release/*.dmg
+            release/*.zip
+            release/*.exe
+            release/SHA256SUMS*
+      - name: Remove signing material
+        if: always()
+        shell: bash
+        run: rm -rf "$RUNNER_TEMP/bruma-signing"

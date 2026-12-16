@@ -1,0 +1,10 @@
+{
+  "name": "EasyList",
+  "version": "202610302117",
+  "license": "CC-BY-SA-3.0",
+  "attribution": "The EasyList authors (https://easylist.to/)",
+  "modified": "30 Oct 2026 21:17 UTC",
+  "commit": "11c9f4f4897514af6cd10e2c028c32e23b7467b7",
+  "source": "https://raw.githubusercontent.com/easylist/easylist/11c9f4f4897514af6cd10e2c028c32e23b7467b7/easylist.txt",
+  "sha256": "9185eac6e61a1803b09277458deddbfa097060e75bfc2fdc0d9d7860c2ca7e03"
+}

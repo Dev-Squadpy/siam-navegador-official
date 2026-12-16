@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.bruma-profile/
+artifacts/
+*.log
+.env
+.env.*
+!.env.example
+release/

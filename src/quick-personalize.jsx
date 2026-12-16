@@ -1,0 +1,503 @@
+import React, { useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Bookmark,
+  ChevronRight,
+  CircleUserRound,
+  Image,
+  LayoutGrid,
+  PanelsTopLeft,
+  Sparkles,
+  Type,
+} from "lucide-react";
+import { WIDGETS } from "../core/appearance.mjs";
+import { AI_SERVICES, ECOSYSTEMS } from "../core/experience.mjs";
+import { cleanFont, cleanImage } from "../core/personalization.mjs";
+import { services } from "./personalization";
+
+const pages = [
+  ["shortcuts", "Accesos rápidos", Bookmark],
+  ["cards", "Widgets", LayoutGrid],
+  ["look", "Tema, fondo y bordes", Image],
+  ["bars", "Barras e islas", PanelsTopLeft],
+  ["column", "Columna lateral", PanelsTopLeft],
+  ["profile", "Perfil e IA", CircleUserRound],
+  ["fonts", "Fuentes", Type],
+];
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(Error("No se pudo leer el archivo."));
+    reader.readAsDataURL(file);
+  });
+}
+export async function profilePhoto(file) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8000000)
+    throw Error("Usa JPG, PNG o WebP de hasta 8 MB.");
+  const image = await createImageBitmap(file);
+  try {
+    if (image.width * image.height > 32000000) throw Error("La imagen supera 32 megapíxeles.");
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 192;
+    const size = Math.min(image.width, image.height);
+    canvas
+      .getContext("2d")
+      .drawImage(
+        image,
+        (image.width - size) / 2,
+        (image.height - size) / 2,
+        size,
+        size,
+        0,
+        0,
+        192,
+        192,
+      );
+    const result = cleanImage(canvas.toDataURL("image/webp", 0.86));
+    if (!result) throw Error("No se pudo preparar la foto.");
+    return result;
+  } finally {
+    image.close();
+  }
+}
+export function ProfilePhoto({ value, update, notify }) {
+  return (
+    <div className="profile-config">
+      {value ? (
+        <img src={value} alt="Foto del perfil" width="56" height="56" />
+      ) : (
+        <CircleUserRound size={45} aria-hidden="true" />
+      )}
+      <label className="field-label">
+        Foto del perfil
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            try {
+              await update({ profilePhoto: await profilePhoto(file) });
+            } catch (error) {
+              notify(error.message);
+            }
+          }}
+        />
+      </label>
+      {value && (
+        <button className="text-button" onClick={() => update({ profilePhoto: "" })}>
+          Quitar foto
+        </button>
+      )}
+    </div>
+  );
+}
+const Row = ({ children, ...props }) => (
+  <button className="customize-row" {...props}>
+    {children}
+    <ChevronRight size={16} aria-hidden="true" />
+  </button>
+);
+export function QuickPersonalize({
+  settings,
+  update,
+  open,
+  notify,
+  addShortcut,
+  navigate,
+  desktop,
+  themes,
+  initialPage = "root",
+}) {
+  const [page, setPage] = useState(initialPage);
+  const [target, setTarget] = useState("page");
+  const [busy, setBusy] = useState(false);
+  const heading = useRef(null);
+  function choose(id) {
+    setPage(id);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+  const surface = settings.surfaceStyles?.[target] || {};
+  const patch = (values) =>
+    update({ surfaceStyles: { ...settings.surfaceStyles, [target]: { ...surface, ...values } } });
+  async function upload(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    try {
+      if (
+        file.size > 2000000 ||
+        !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)
+      )
+        throw Error("Usa una imagen de hasta 2 MB.");
+      const bitmap = await createImageBitmap(file);
+      const valid =
+        bitmap.width <= 8192 && bitmap.height <= 8192 && bitmap.width * bitmap.height <= 32000000;
+      bitmap.close();
+      if (!valid) throw Error("La imagen es demasiado grande.");
+      const data = cleanImage(await readFile(file));
+      if (!data) throw Error("Imagen no válida.");
+      await patch({ mode: "image", image: data });
+    } catch (error) {
+      notify(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="quick-personalize customize-compact">
+      <header>
+        {page !== "root" && (
+          <button
+            className="icon-button"
+            aria-label="Volver a personalizar inicio"
+            onClick={() => choose("root")}
+          >
+            <ArrowLeft size={20} />
+          </button>
+        )}
+        <h2 ref={heading} tabIndex={-1}>
+          {pages.find((row) => row[0] === page)?.[1] || "Personalizar Siam"}
+        </h2>
+      </header>
+      {page === "root" && (
+        <>
+          <div className="customize-preview" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <span />
+          </div>
+          <div className="quick-options">
+            {pages.map(([id, title, Icon]) => (
+              <Row key={id} onClick={() => choose(id)}>
+                <Icon size={20} aria-hidden="true" />
+                <span>{title}</span>
+              </Row>
+            ))}
+          </div>
+          <button className="text-button full" onClick={() => open("settings")}>
+            Todos los ajustes
+          </button>
+        </>
+      )}
+      {page === "shortcuts" && (
+        <>
+          <label className="field-label">
+            Mostrar accesos
+            <select
+              value={settings.shortcutsMode}
+              onChange={(e) => update({ shortcutsMode: e.target.value })}
+            >
+              <option value="auto">Solo cuando haya accesos</option>
+              <option value="show">Siempre</option>
+              <option value="hide">Ocultos</option>
+            </select>
+          </label>
+          <Row onClick={addShortcut}>Añadir acceso</Row>
+          <Row onClick={() => open("bookmarks")}>Administrar marcadores</Row>
+          <p className="fineprint">Edita o quita un acceso con sus tres puntos.</p>
+          {settings.hiddenHomeBookmarks.length > 0 && (
+            <button className="text-button" onClick={() => update({ hiddenHomeBookmarks: [] })}>
+              Mostrar los marcadores ocultos
+            </button>
+          )}
+        </>
+      )}
+      {page === "cards" && (
+        <div className="widget-options">
+          {Object.entries(WIDGETS).map(([id, title]) => (
+            <label className="quick-toggle" key={id}>
+              <span>{title}</span>
+              <input
+                type="checkbox"
+                checked={settings.homeWidgets.includes(id)}
+                onChange={(e) =>
+                  update({
+                    homeWidgets: e.target.checked
+                      ? [...settings.homeWidgets, id]
+                      : settings.homeWidgets.filter((value) => value !== id),
+                  })
+                }
+              />
+            </label>
+          ))}
+        </div>
+      )}
+      {page === "look" && (
+        <>
+          <div className="theme-options">
+            {themes.map((t) => (
+              <button
+                key={t.id}
+                aria-pressed={settings.theme === t.id}
+                onClick={() => update({ theme: t.id })}
+              >
+                <span style={{ background: t.color }} />
+                {t.name}
+              </button>
+            ))}
+          </div>
+          <label className="field-label">
+            Superficie
+            <select value={target} disabled={busy} onChange={(e) => setTarget(e.target.value)}>
+              <option value="page">Inicio</option>
+              <option value="sidebar">Columna</option>
+              <option value="chrome">Barra</option>
+              <option value="frame">Bordes</option>
+            </select>
+          </label>
+          <div className="button-pair">
+            <label className="field-label">
+              Color
+              <input
+                type="color"
+                value={surface.color || "#8b5cf6"}
+                disabled={busy}
+                onChange={(e) => patch({ mode: "solid", color: e.target.value })}
+              />
+            </label>
+            <button
+              className="secondary-button"
+              disabled={busy}
+              onClick={() => {
+                const surfaceStyles = { ...settings.surfaceStyles, [target]: { mode: "theme" } };
+                update(
+                  target === "page"
+                    ? { surfaceStyles, wallpaper: "none", wallpaperImage: "" }
+                    : { surfaceStyles },
+                );
+              }}
+            >
+              Restablecer
+            </button>
+          </div>
+          <label className="field-label">
+            Imagen
+            <input
+              aria-label="Fondo rápido de inicio"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              disabled={busy}
+              onChange={upload}
+            />
+          </label>
+          {target === "frame" && (
+            <label className="field-label">
+              Grosor del borde <output>{settings.frameWidth} px</output>
+              <input
+                type="range"
+                min="0"
+                max="16"
+                value={settings.frameWidth}
+                onChange={(e) => update({ frameWidth: +e.target.value })}
+              />
+            </label>
+          )}
+          <label className="field-label">
+            Lectura de tarjetas
+            <select
+              value={settings.homeReadability}
+              onChange={(e) => update({ homeReadability: e.target.value })}
+            >
+              <option value="solid">Sólida</option>
+              <option value="glass">Cristal suave</option>
+            </select>
+          </label>
+          <Row onClick={() => open("settings:home")}>Más opciones de apariencia</Row>
+        </>
+      )}
+      {page === "bars" && (
+        <>
+          <label className="quick-toggle">
+            <span>Modo simple</span>
+            <input
+              type="checkbox"
+              checked={settings.simpleLayout}
+              onChange={(e) => update({ simpleLayout: e.target.checked })}
+            />
+          </label>
+          <label className="field-label">
+            Islas de actividad
+            <select
+              value={settings.activityPlacement}
+              onChange={(e) => update({ activityPlacement: e.target.value })}
+            >
+              <option value="auto">Automático</option>
+              <option value="top">Arriba</option>
+              <option value="bottom">Abajo</option>
+              <option value="both">Arriba y abajo</option>
+              <option value="hidden">Ocultas</option>
+            </select>
+          </label>
+          <label className="quick-toggle">
+            <span>Animaciones de la interfaz</span>
+            <input
+              type="checkbox"
+              checked={settings.animations}
+              onChange={(e) => update({ animations: e.target.checked })}
+            />
+          </label>
+          <label className="quick-toggle">
+            <span>Detectar música de otras apps en Windows</span>
+            <input
+              type="checkbox"
+              disabled={!desktop}
+              checked={settings.systemActivities}
+              onChange={(e) => update({ systemActivities: e.target.checked })}
+            />
+          </label>
+          <Row onClick={() => open("settings:navigation")}>Distribución de pestañas y buscador</Row>
+        </>
+      )}
+      {page === "column" && (
+        <>
+          <label className="field-label">
+            Vista
+            <select
+              value={settings.sidebarMode}
+              onChange={(e) => update({ sidebarMode: e.target.value })}
+            >
+              <option value="full">Completa</option>
+              <option value="rail">Solo iconos</option>
+              <option value="edge">Borde mínimo</option>
+            </select>
+          </label>
+          <label className="field-label">
+            Lado
+            <select
+              value={settings.sidebarPosition}
+              onChange={(e) => update({ sidebarPosition: e.target.value, tabSide: e.target.value })}
+            >
+              <option value="left">Izquierda</option>
+              <option value="right">Derecha</option>
+            </select>
+          </label>
+          <label className="field-label">
+            Ancho <output>{settings.sidebarWidth} px</output>
+            <input
+              type="range"
+              min="180"
+              max="420"
+              value={settings.sidebarWidth}
+              onChange={(e) => update({ sidebarWidth: +e.target.value })}
+            />
+          </label>
+          <details>
+            <summary>Aplicaciones en la columna</summary>
+            <div className="widget-options">
+              {services.map(([id, name]) => (
+                <label className="quick-toggle" key={id}>
+                  <span>{name}</span>
+                  <input
+                    type="checkbox"
+                    checked={settings.sidebar.includes(id)}
+                    disabled={settings.freeSoftwareOnly}
+                    onChange={(e) =>
+                      update({
+                        sidebar: e.target.checked
+                          ? [...settings.sidebar, id]
+                          : settings.sidebar.filter((key) => key !== id),
+                      })
+                    }
+                  />
+                </label>
+              ))}
+            </div>
+          </details>
+          <Row
+            onClick={() => {
+              setTarget("sidebar");
+              choose("look");
+            }}
+          >
+            Fondo de la columna
+          </Row>
+        </>
+      )}
+      {page === "profile" && (
+        <>
+          <ProfilePhoto value={settings.profilePhoto} update={update} notify={notify} />
+          <label className="field-label">
+            <span>
+              <Sparkles size={16} /> Botón de IA
+            </span>
+            <select
+              value={settings.aiService}
+              onChange={(e) => update({ aiService: e.target.value })}
+            >
+              {Object.entries(AI_SERVICES).map(([id, [name]]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field-label">
+            Ecosistema personal
+            <select
+              value={settings.ecosystem}
+              onChange={(e) => update({ ecosystem: e.target.value })}
+            >
+              {Object.entries(ECOSYSTEMS).map(([id, p]) => (
+                <option key={id} value={id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
+      {page === "fonts" && (
+        <>
+          <div className="font-stores">
+            {[
+              ["Google Fonts", "https://fonts.google.com/"],
+              ["Font Library", "https://fontlibrary.org/"],
+            ].map(([name, url]) => (
+              <button className="secondary-button" key={name} onClick={() => navigate(url)}>
+                {name}
+                <ArrowUpRight size={16} />
+              </button>
+            ))}
+          </div>
+          <label className="field-label">
+            Aplicar una fuente local
+            <input
+              type="file"
+              accept=".woff,.woff2,.ttf,.otf"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                try {
+                  if (file.size > 1000000) throw Error("La fuente debe ocupar hasta 1 MB.");
+                  const extension = file.name.split(".").at(-1).toLowerCase();
+                  const data = cleanFont(
+                    (await readFile(file)).replace(/^data:[^;]*;/, "data:font/" + extension + ";"),
+                  );
+                  if (!data) throw Error("Usa WOFF, WOFF2, TTF u OTF.");
+                  await update({ customFont: data, fontName: file.name });
+                } catch (error) {
+                  notify(error.message);
+                }
+              }}
+            />
+          </label>
+          {settings.fontName && (
+            <button
+              className="text-button"
+              onClick={() => update({ customFont: "", fontName: "" })}
+            >
+              Restablecer {settings.fontName}
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

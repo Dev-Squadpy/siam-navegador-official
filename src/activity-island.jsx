@@ -1,0 +1,307 @@
+import React, { useEffect, useId, useRef, useState } from "react";
+import {
+  Activity,
+  ArrowUpRight,
+  AudioLines,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  CloudDownload,
+  FileText,
+  Music2,
+  Layers,
+  Pause,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Timer,
+} from "lucide-react";
+
+const hour = new Intl.DateTimeFormat("es", { hour: "2-digit", minute: "2-digit" });
+const eventTime = new Intl.DateTimeFormat("es", {
+  weekday: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+export function useSystemActivity(enabled, act) {
+  const [activity, setActivity] = useState(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let closed = false,
+      pending = false;
+    setActivity(null);
+    async function refresh() {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const result = await act("system-media");
+        if (!closed) setActivity(result || null);
+      } finally {
+        pending = false;
+      }
+    }
+    refresh();
+    const timer = setInterval(refresh, 7000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      closed = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [enabled]);
+  return enabled ? activity : null;
+}
+
+function Glyph({ icon: Icon, playing, size = 16 }) {
+  return playing ? (
+    <span className="activity-signal" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
+  ) : (
+    <Icon size={size} aria-hidden="true" />
+  );
+}
+
+function ActivityCard({ item }) {
+  const Action = item.action ? "button" : "div";
+  const ActionIcon = item.actionIcon || ArrowUpRight;
+  return (
+    <div className="activity-card" data-kind={item.kind}>
+      <Action className="activity-card-body" onClick={item.action}>
+        <span className="activity-tile">
+          <Glyph icon={item.icon} playing={item.playing} />
+        </span>
+        <span className="activity-card-copy">
+          <strong>{item.title}</strong>
+          <small>{item.detail}</small>
+        </span>
+        {item.value && <span className="activity-card-value">{item.value}</span>}
+        {item.action && (
+          <ActionIcon className="activity-action-icon" size={14} aria-hidden="true" />
+        )}
+      </Action>
+      {item.progress != null && (
+        <div className="activity-progress" aria-hidden="true">
+          <i style={{ "--activity-progress": item.progress }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ActivityIsland({
+  position,
+  paired,
+  state,
+  act,
+  open,
+  askAI,
+  clock,
+  music,
+  external,
+  expanded,
+  onToggle,
+  onDismiss,
+}) {
+  const slot = useRef(null);
+  const trigger = useRef(null);
+  const regionId = useId();
+
+  useEffect(() => {
+    if (!expanded) return;
+    function dismissOutside(event) {
+      if (!slot.current?.contains(event.target)) onDismiss();
+    }
+    function dismissEscape(event) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      if (slot.current?.contains(document.activeElement)) trigger.current?.focus();
+      onDismiss();
+    }
+    document.addEventListener("click", dismissOutside, true);
+    document.addEventListener("keydown", dismissEscape);
+    return () => {
+      document.removeEventListener("click", dismissOutside, true);
+      document.removeEventListener("keydown", dismissEscape);
+    };
+  }, [expanded, onDismiss]);
+
+  const go = (panel) => () => {
+    onDismiss();
+    open(panel);
+  };
+  const audible = state.tabs.find((tab) => !tab.private && tab.audible && !tab.muted);
+  const now = clock.getTime();
+  const downloads = state.downloads?.filter((item) => !item.private) || [];
+  const download =
+    downloads.find((item) => ["progressing", "ready", "confirming"].includes(item.status)) ||
+    downloads.find((item) => item.status === "completed" && now - item.finishedAt < 9000);
+  const focus = state.organizer?.focus;
+  const remaining = Math.max(0, Math.ceil(((focus?.deadline || 0) - now) / 1000));
+  const elapsed = focus?.seconds > 0 ? Math.max(0, 1 - remaining / focus.seconds) : null;
+  const next = state.organizer?.events?.reduce((soonest, event) => {
+    const starts = Date.parse(event.start);
+    return starts >= now && (!soonest || starts < Date.parse(soonest.start)) ? event : soonest;
+  }, null);
+  const percent =
+    download?.status === "progressing" && download.total > 0
+      ? Math.min(100, Math.max(0, Math.round((download.received / download.total) * 100)))
+      : null;
+  const downloadDone = download?.status === "ready" || download?.status === "completed";
+  const downloadItem = download && {
+    id: download.id,
+    kind: "download",
+    icon: downloadDone ? Check : CloudDownload,
+    title: download.filename,
+    detail: {
+      ready: "Lista para convertir",
+      confirming: "Esperando destino",
+      progressing: "Descarga",
+      completed: "Descarga completada",
+    }[download.status],
+    motionKey: download.status,
+    value: percent == null ? "" : percent + "%",
+    progress: percent == null ? null : percent / 100,
+    action: go(download.status === "ready" ? "media" : "downloads"),
+  };
+  const browserMedia = audible && {
+    id: audible.id,
+    kind: "media",
+    icon: AudioLines,
+    title: audible.title || "Audio de la pestaña",
+    detail: "Audio en Siam",
+    playing: true,
+    action: () => {
+      onDismiss();
+      act("activate", audible.id);
+    },
+  };
+  const systemMedia = external?.title && {
+    id: "system-" + external.title,
+    kind: "media",
+    icon: external.playing ? Music2 : Pause,
+    title: external.title,
+    detail: [external.artist, external.app].filter(Boolean).join(" · ") || "Audio del sistema",
+    value: external.playing ? "" : "En pausa",
+    playing: external.playing,
+  };
+  const siamMedia = music.ready && {
+    id: "ambient",
+    kind: "media",
+    icon: Music2,
+    title: "Sonido ambiente",
+    detail: music.playing ? "Reproduciendo en Siam" : "Música de Siam",
+    playing: music.playing,
+    value: music.playing ? "Pausar" : "Reproducir",
+    action: music.toggle,
+    actionIcon: music.playing ? Pause : Play,
+  };
+  const focusItem = {
+    id: "focus",
+    kind: "focus",
+    icon: Timer,
+    title: "Concentración",
+    detail: remaining ? "Sesión en curso" : "Temporizador",
+    value: remaining
+      ? Math.floor(remaining / 60) + ":" + String(remaining % 60).padStart(2, "0")
+      : "",
+    progress: remaining ? elapsed : null,
+    action: go("focus"),
+  };
+  const agendaItem = {
+    id: next?.id || "agenda",
+    kind: "agenda",
+    icon: CalendarDays,
+    title: next?.title || "Agenda",
+    detail: next ? eventTime.format(Date.parse(next.start)) : "Sin próximos eventos",
+    action: go("calendar"),
+  };
+  const live = [
+    downloadItem,
+    browserMedia,
+    systemMedia?.playing && systemMedia,
+    siamMedia?.playing && siamMedia,
+    remaining > 0 && focusItem,
+  ].filter(Boolean);
+  const primary = live[0];
+  const summary = paired
+    ? position === "bottom"
+      ? live[1] || agendaItem
+      : primary
+    : primary || (next && agendaItem);
+  const items = [downloadItem, browserMedia, systemMedia, siamMedia, focusItem, agendaItem].filter(
+    Boolean,
+  );
+  const ordered = summary ? [summary, ...items.filter((item) => item !== summary)] : items;
+  const title = summary?.title || "Actividades";
+  const value = summary ? (summary === siamMedia ? "" : summary.value) : hour.format(clock);
+  const side = position === "top" ? "superior" : "inferior";
+  const visualKey = summary ? [summary.kind, summary.id, summary.motionKey].join("-") : "idle";
+
+  return (
+    <section
+      className={`activity-slot activity-${position}`}
+      aria-label={`Isla ${side}`}
+      data-kind={summary?.kind || "idle"}
+      data-expanded={expanded}
+      ref={slot}
+    >
+      <div className="activity-island">
+        <div className="activity-header">
+          <button
+            className="activity-summary"
+            ref={trigger}
+            aria-expanded={expanded}
+            aria-controls={regionId}
+            onClick={onToggle}
+          >
+            <span className="activity-tile" key={visualKey}>
+              <Glyph icon={summary?.icon || Activity} playing={summary?.playing} size={16} />
+            </span>
+            <span className="activity-title" key={"title-" + visualKey}>
+              <strong>{title}</strong>
+              {summary && <small>{summary.detail}</small>}
+            </span>
+            {value && <span className="activity-summary-value">{value}</span>}
+            <span className="sr-only"> · Isla {side}</span>
+            <ChevronDown className="activity-chevron" size={13} aria-hidden="true" />
+          </button>
+          {askAI && (
+            <button className="activity-ai" onClick={askAI} aria-label="Pedir ayuda a la IA">
+              <Sparkles size={14} aria-hidden="true" /> IA
+            </button>
+          )}
+        </div>
+        <div className="activity-collapse" id={regionId} inert={!expanded}>
+          <div className="activity-collapse-inner">
+            <div className="activity-details">
+              <div className="activity-cards">
+                {ordered.map((item) => (
+                  <ActivityCard key={item.kind + "-" + item.id} item={item} />
+                ))}
+              </div>
+              <div className="activity-actions">
+                <button onClick={go("notes")}>
+                  <FileText size={15} aria-hidden="true" /> Notas
+                </button>
+                <button onClick={go("downloads")}>
+                  <CloudDownload size={15} aria-hidden="true" /> Descargas
+                </button>
+                <button onClick={go("tabs")}>
+                  <Layers size={15} aria-hidden="true" /> Pestañas
+                </button>
+                <button onClick={go("privacy")}>
+                  <ShieldCheck size={15} aria-hidden="true" /> Privacidad
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

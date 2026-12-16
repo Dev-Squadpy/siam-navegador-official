@@ -1,0 +1,10 @@
+{
+  "name": "EasyPrivacy",
+  "version": "202610252219",
+  "modified": "25 Oct 2026 22:19 UTC",
+  "commit": "a9bbf4229d756ccece50e9909a5fd91652f54b24",
+  "source": "https://raw.githubusercontent.com/easylist/easylist/a9bbf4229d756ccece50e9909a5fd91652f54b24/easyprivacy.txt",
+  "sha256": "22e3d45cd71aafc3794b933b9c4a7c93d03dbb762a397d356f35de50cf90b44e",
+  "license": "CC-BY-SA-3.0",
+  "attribution": "The EasyList authors (https://easylist.to/)"
+}

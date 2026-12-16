@@ -1,0 +1,428 @@
+.life-tools,
+.quick-personalize,
+.service-center {
+  min-width: 0;
+}
+.life-inline {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 22px;
+}
+.life-inline label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.habit-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.habit-row > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.habit-row small {
+  display: block;
+  color: var(--muted);
+  margin: 5px 0;
+  font-size: 12px;
+}
+.habit-check {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.habit-check[aria-pressed="true"] {
+  color: var(--accent-contrast, white);
+  background: var(--accent);
+}
+.habit-week {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+.habit-week i {
+  height: 8px;
+  width: 18px;
+  border-radius: 3px;
+  background: var(--border);
+}
+.habit-week i[data-done="true"] {
+  background: var(--accent);
+}
+.life-presets {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+.life-result {
+  display: block;
+  padding: 24px;
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+.focus-clock {
+  display: block;
+  font-size: clamp(48px, 12vw, 76px);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  letter-spacing: -0.06em;
+  margin: 26px 0;
+}
+.month-calendar {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px;
+  margin: 18px 0 24px;
+}
+.month-calendar header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  text-transform: capitalize;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+.calendar-grid small {
+  padding: 8px;
+  color: var(--muted);
+}
+.calendar-grid button {
+  min-height: 44px;
+  border-radius: 12px;
+  position: relative;
+}
+.calendar-grid button:hover {
+  background: var(--hover);
+}
+.calendar-grid button[aria-current="date"] {
+  background: var(--accent);
+  color: var(--accent-contrast, white);
+}
+.calendar-grid i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  border-radius: 50%;
+}
+.quick-personalize header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.quick-personalize header h2 {
+  margin: 0;
+}
+.quick-options {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.quick-options > button,
+.quick-toggle,
+.quick-upload {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 74px;
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 18px;
+  text-align: left;
+}
+.quick-options > button:hover {
+  background: var(--hover);
+}
+.quick-options svg {
+  flex: none;
+}
+.quick-options span {
+  min-width: 0;
+  flex: 1;
+}
+.quick-options strong,
+.quick-options small {
+  display: block;
+}
+.quick-options small {
+  font-size: 12px;
+  margin-top: 7px;
+  color: var(--muted);
+}
+.quick-toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+.quick-upload input {
+  display: block;
+  max-width: 100%;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.service-local {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 8px;
+  margin: 24px 0;
+}
+.service-local button {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  min-height: 90px;
+  padding: 16px;
+  background: var(--surface);
+  border-radius: 14px;
+  text-align: left;
+}
+.service-local button:hover {
+  background: var(--hover);
+}
+.service-local span {
+  font-size: 12px;
+}
+.service-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+}
+.service-row > div {
+  min-width: 0;
+  flex: 1;
+}
+.service-row p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 6px 0;
+}
+.service-row small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.service-glyph {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.privacy-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--panel);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 30px;
+  gap: 18px;
+  text-align: center;
+}
+.privacy-screen p,
+.privacy-screen button {
+  max-width: 440px;
+}
+.privacy-screen button {
+  width: 100%;
+}
+/* A short menu: familiar rows and one level of detail. */
+.dashboard-ui .menu-drawer:has(.browser-menu-simple) {
+  height: auto;
+  max-height: calc(100dvh - 92px);
+  width: 370px;
+  padding: 10px;
+  border-radius: 22px;
+}
+.browser-menu-simple {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.menu-navigation {
+  display: flex;
+  justify-content: space-between;
+  flex: none;
+  padding: 2px 6px 8px;
+}
+.menu-navigation button {
+  height: 42px;
+  width: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.menu-navigation button:hover {
+  background: var(--hover);
+}
+.browser-menu-simple .menu-search {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  margin: 0 8px;
+  padding: 0 4px;
+}
+.browser-menu-simple .menu-groups {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 0 1 auto;
+  padding: 0 4px;
+}
+.browser-menu-simple .menu-group {
+  margin: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.browser-menu-simple .menu-group > div {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.browser-menu-simple .menu-group button {
+  min-height: 43px;
+  gap: 15px;
+  padding: 9px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.browser-menu-simple .menu-group h3 {
+  font-size: 11px;
+  padding: 9px 12px;
+  margin: 0;
+}
+.browser-menu-simple .menu-row-arrow {
+  opacity: 0.5;
+}
+.browser-menu-simple .menu-footer {
+  margin: 0;
+  padding: 8px 4px 0;
+  border: 0;
+  flex: none;
+}
+.browser-menu-simple .menu-footer button {
+  min-height: 38px;
+  background: transparent;
+  font-size: 12px;
+}
+.menu-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+}
+.preferences-results button > svg:last-child {
+  margin-left: auto;
+}
+.preferences-page-heading > .text-button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+@media (max-width: 620px) {
+  .dashboard-ui .panel-backdrop:has(.quick-personalize) {
+    padding: 0;
+    align-items: end;
+  }
+  .dashboard-ui .drawer:has(.quick-personalize) {
+    height: auto;
+    max-height: 88dvh;
+    border-radius: 26px 26px 0 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 20px 24px max(20px, env(safe-area-inset-bottom));
+  }
+  .dashboard-ui .drawer:has(.quick-personalize)::before {
+    content: "";
+    width: 38px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 5px;
+    margin: 0 auto 14px;
+    display: block;
+  }
+  .dashboard-ui .menu-drawer:has(.browser-menu-simple) {
+    max-height: calc(100dvh - 74px);
+    max-width: calc(100vw - 16px);
+  }
+  .dashboard-ui .panel-backdrop.menu-backdrop {
+    padding: 64px 8px 8px;
+  }
+  .settings-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .preferences-navigation {
+    flex: none;
+    overflow: visible;
+  }
+  .preferences-navigation nav {
+    display: none;
+  }
+  .preferences-content {
+    flex: 1;
+    min-height: 0;
+  }
+  .preferences-results button {
+    padding: 18px 14px;
+  }
+  .preferences-results strong {
+    font-size: 13px;
+  }
+  .service-row {
+    gap: 10px;
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  .service-row > div {
+    flex-basis: calc(100% - 58px);
+  }
+  .service-row > button {
+    margin-left: 52px;
+    min-height: 40px;
+  }
+  .life-inline {
+    flex-wrap: wrap;
+  }
+  .life-inline label {
+    flex-basis: 100%;
+  }
+  .calendar-grid button {
+    min-height: 40px;
+  }
+}

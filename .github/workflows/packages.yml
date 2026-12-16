@@ -1,0 +1,143 @@
+name: Publish Siam packages
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+      - electron-builder.yml
+      - requirements-extraction.txt
+      - .github/workflows/packages.yml
+      - src/**
+      - core/**
+      - electron/**
+      - tests/**
+      - scripts/**
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: alpha-packages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Prepare a draft for this exact revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/prepare-release.mjs
+  packages:
+    needs: prepare
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            arch: x64
+            artifact: linux-x64
+          - os: windows-latest
+            arch: x64
+            artifact: windows-x64
+          - os: macos-15-intel
+            arch: x64
+            artifact: macos-x64
+          - os: macos-15
+            arch: arm64
+            artifact: macos-arm64
+    name: Build and verify ${{ matrix.artifact }}
+    runs-on: ${{ matrix.os }}
+    env:
+      SIAM_TEST_SOFTWARE_GPU: "1"
+      SIAM_TEST_ALLOW_NO_WEBGL: ${{ matrix.artifact == 'macos-x64' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Verify native runner architecture
+        run: node -e "if (process.arch !== '${{ matrix.arch }}') throw new Error('Runner architecture mismatch; native package tests are required.'); console.log(process.platform, process.arch)"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install optional extraction engine for validation
+        run: python -m pip install -r requirements-extraction.txt
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          SIAM_PYTHON: python
+      - run: npm run format:check
+      - run: npm run build
+      - name: Desktop tests (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:desktop
+      - name: Desktop tests (Windows and macOS)
+        if: runner.os != 'Linux'
+        run: npm run test:desktop
+      - run: node scripts/test-ui.mjs
+      - name: Customization and local integrations (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a npm run test:desktop:integrations
+          npm run test:customization
+          npm run test:research
+        env:
+          SIAM_PYTHON: python
+      - run: npm run licenses
+      - name: Build native packages
+        run: npx electron-builder --publish never --${{ matrix.arch }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Packaged app smoke test (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:package
+      - name: Packaged app smoke test (Windows and macOS)
+        if: runner.os != 'Linux'
+        run: npm run test:package
+      - name: Packaged shaders and music (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node scripts/test-packaged-studio.mjs
+      - name: Packaged shaders and music (Windows and macOS)
+        if: runner.os != 'Linux'
+        run: node scripts/test-packaged-studio.mjs
+      - name: Packaged integrations and extraction (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:desktop:integrations
+        env:
+          SIAM_PYTHON: python
+          BRUMA_EXECUTABLE: release/linux-unpacked/siam-browser
+      - run: node scripts/checksums.mjs
+      - name: Name platform checksum manifest
+        shell: bash
+        run: mv release/SHA256SUMS "release/SHA256SUMS-${{ matrix.artifact }}.txt"
+      - name: Upload verified native packages to the draft
+        run: node scripts/publish-release.mjs --upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIAM_PACKAGE_PLATFORM: ${{ matrix.artifact }}
+  publish:
+    needs: [prepare, packages]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Verify every platform manifest and publish the complete release
+        run: node scripts/publish-release.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
