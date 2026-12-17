@@ -171,6 +171,7 @@ try {
   await app.evaluate(
     ({ Menu, dialog, webContents }, { url, imagePath }) => {
       dialog.showSaveDialog = async () => ({ canceled: false, filePath: imagePath });
+      dialog.showMessageBoxSync = (_parent, options) => options.buttons.indexOf("Guardar original");
       const original = Menu.buildFromTemplate;
       Menu.buildFromTemplate = (template) => {
         globalThis.__siamMenu = template;
@@ -217,7 +218,7 @@ try {
     })
     .toBeGreaterThan(20);
   await page.getByRole("button", { name: "Opciones del navegador", exact: true }).click();
-  await page.getByRole("button", { name: "Crear y organizar", exact: true }).click();
+  await page.getByRole("button", { name: "Herramientas", exact: true }).click();
   await page.getByRole("button", { name: "Notas", exact: true }).click();
   await page.getByLabel("Título de nota", { exact: true }).fill("Mi nota local");
   await page.getByLabel("Contenido de nota", { exact: true }).fill("Idea guardada desde Siam");

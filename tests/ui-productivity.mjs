@@ -10,6 +10,7 @@ const context = await browser.newContext({
   reducedMotion: "reduce",
 });
 const page = await context.newPage();
+page.setDefaultTimeout(10000);
 await context.addInitScript(() => {
   if (window.top !== window) return;
   if (!localStorage.getItem("bruma-preferences")) {
@@ -156,12 +157,12 @@ try {
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     .toBe(true);
-  await page.getByRole("button", { name: "Mostrar pestañas", exact: true }).click();
-  await expect(page.locator(".tab-strip")).toBeVisible();
+  await page.getByRole("button", { name: "Ver 1 pestaña", exact: true }).click();
+  await expect(page.locator(".mobile-tabs-overview")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".tab-strip")).toBeHidden();
-  await page.getByRole("button", { name: "Mostrar pestañas", exact: true }).click();
-  await page.getByRole("button", { name: "Más herramientas", exact: true }).click();
+  await expect(page.locator(".mobile-tabs-overview")).toBeHidden();
+  await page.getByRole("button", { name: "Opciones del navegador", exact: true }).click();
+  await page.getByRole("button", { name: "Herramientas", exact: true }).click();
   await page.getByRole("button", { name: "Notas", exact: true }).click();
   await expect(page.getByLabel("Contenido de nota", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
