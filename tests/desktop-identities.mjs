@@ -55,6 +55,7 @@ try {
   await primary.command("bookmark", { title: "Solo principal" });
   // Create via UI; opening uses the same validated profile argument exercised below.
   await primary.page.getByRole("button", { name: "Opciones del navegador" }).click();
+  await primary.page.getByRole("button", { name: "Tu espacio", exact: true }).click();
   await primary.page.getByRole("button", { name: "Gestionar espacios", exact: true }).click();
   await primary.page.getByLabel("Nombre del espacio").fill("Trabajo");
   await primary.page.getByRole("button", { name: "Crear espacio", exact: true }).click();

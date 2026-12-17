@@ -86,6 +86,7 @@ try {
   expect(cloned.settings.surfaceStyles.sidebar.mode).toBe("gradient");
   expect(cloned.bookmarks).toBeUndefined();
   await page.getByRole("button", { name: "Opciones del navegador", exact: true }).click();
+  await page.getByRole("button", { name: "Tu espacio", exact: true }).click();
   await page.getByRole("button", { name: "Importar datos de navegadores", exact: true }).click();
   await app.evaluate(({ dialog }, directory) => {
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [directory] });
