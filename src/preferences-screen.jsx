@@ -28,7 +28,12 @@ export function PreferencesScreen({
   initialPage,
 }) {
   return (
-    <SettingsWorkspace initialPage={initialPage}>
+    <SettingsWorkspace
+      initialPage={initialPage}
+      settings={settings}
+      update={updateSettings}
+      open={openPanel}
+    >
       <SettingsSection
         id="general"
         title="General y privacidad"

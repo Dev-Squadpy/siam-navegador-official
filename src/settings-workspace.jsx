@@ -36,7 +36,7 @@ export function SettingsSection({ title, children }) {
     </section>
   );
 }
-export function SettingsWorkspace({ children, initialPage = "overview" }) {
+export function SettingsWorkspace({ children, initialPage = "overview", settings, update, open }) {
   const [page, setPage] = useState(initialPage),
     [query, setQuery] = useState("");
   const heading = useRef(null),
@@ -110,6 +110,67 @@ export function SettingsWorkspace({ children, initialPage = "overview" }) {
             {normalized ? "Buscar una sección" : selected?.props.title || "Configuración"}
           </h2>
         </header>
+        {!normalized && !selected && settings && (
+          <section className="swift" aria-label="Ajustes rápidos">
+            <div>
+              <strong>Ajustes rápidos</strong>
+              <button onClick={() => open("personalize:bars")}>Fondos e iconos ↗</button>
+            </div>
+            <label>
+              Isla{" "}
+              <select
+                aria-label="Posición rápida de isla"
+                value={settings.activityPlacement}
+                onChange={(e) => update({ activityPlacement: e.target.value })}
+              >
+                {Object.entries({
+                  auto: "Automática",
+                  top: "Arriba",
+                  bottom: "Abajo",
+                  side: "Lateral",
+                  both: "Doble",
+                  hidden: "Oculta",
+                }).map(([v, n]) => (
+                  <option key={v} value={v}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Barra
+              <select
+                aria-label="Posición rápida de barra"
+                value={settings.toolbarPresentation}
+                onChange={(e) => update({ toolbarPresentation: e.target.value })}
+              >
+                {Object.entries({
+                  standard: "Clásica",
+                  floating: "Flotante",
+                  dock: "Inferior",
+                  notch: "Superior",
+                }).map(([v, n]) => (
+                  <option key={v} value={v}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {Object.entries({ simpleLayout: "Modo simple", animations: "Animaciones" }).map(
+              ([k, label]) => (
+                <button
+                  key={k}
+                  role="switch"
+                  aria-checked={!!settings[k]}
+                  onClick={() => update({ [k]: !settings[k] })}
+                >
+                  {label}
+                  <i />
+                </button>
+              ),
+            )}
+          </section>
+        )}
         {normalized || !selected ? (
           <div className="preferences-results">
             {matches.length ? (
@@ -120,7 +181,18 @@ export function SettingsWorkspace({ children, initialPage = "overview" }) {
                     <Icon size={22} aria-hidden="true" />
                     <span>
                       <strong>{s.props.title}</strong>
-                      <small>Abrir esta sección</small>
+                      <small>
+                        {{
+                          general: "Buscador y privacidad",
+                          appearance: "Tema, letra y bordes",
+                          navigation: "Barra y columna",
+                          home: "Accesos y widgets",
+                          studio: "Diseño avanzado",
+                          performance: "Memoria y pestañas",
+                          assistant: "Modelos y proveedor",
+                          data: "Historial y limpieza",
+                        }[s.props.id] || "Abrir esta sección"}
+                      </small>
                     </span>
                     <ChevronRight size={18} aria-hidden="true" />
                   </button>

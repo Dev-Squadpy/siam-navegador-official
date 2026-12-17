@@ -673,6 +673,7 @@ function App() {
   }
   const island = (position) => (
     <ActivityIsland
+      launch={navigate}
       position={position}
       paired={activities === "both"}
       expanded={expandedActivity === position}

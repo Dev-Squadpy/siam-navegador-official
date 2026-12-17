@@ -1,6 +1,6 @@
 # Documentación de Siam
 
-Guías de **Siam 0.24.0**. Empieza por el [README del proyecto](../README.md), las [novedades](RELEASE-0.24.md), la [guía Android](ANDROID.md) y la [guía de publicación](PUBLICACION.md).
+Guías de **Siam 0.25.0**. Empieza por el [README del proyecto](../README.md), las [novedades](RELEASE-0.25.md), la [guía Android](ANDROID.md) y la [guía de publicación](PUBLICACION.md).
 
 La versión incorpora una isla lateral, 71 herramientas y fondos de hasta 8 MB. Los formatos de los paquetes están en [Descargar e instalar](../README.md#descargar-e-instalar).
 

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import { assertEmptyPrereleaseDraft } from "../core/release-assets.mjs";
 
 const { version } = JSON.parse(await readFile("package.json", "utf8"));
@@ -14,6 +14,15 @@ const gh = (...args) =>
 const pages = JSON.parse(gh("api", `repos/${repo}/releases`, "--paginate", "--slurp"));
 const existing = pages.flat().find((release) => release.tag_name === tag);
 const notes = `docs/RELEASE-${version.split(".").slice(0, 2).join(".")}.md`;
+if (
+  existing &&
+  (!existing.draft || !existing.prerelease || existing.assets?.length) &&
+  process.env.GITHUB_OUTPUT
+) {
+  console.log("This version already has a publication or an occupied draft. Leaving it intact.");
+  await appendFile(process.env.GITHUB_OUTPUT, "occupied=true\n");
+  process.exit(0);
+}
 if (existing) {
   assertEmptyPrereleaseDraft(existing);
   gh(

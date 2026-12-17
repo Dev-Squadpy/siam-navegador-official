@@ -1,8 +1,9 @@
 import React, { useState, useRef } from "react";
+import { Pocket } from "./pocket";
 import { islandTools } from "../core/island-tools.mjs";
 import { WeatherWidget } from "./dashboard-widgets";
 import { ChevronLeft, Blocks, X } from "lucide-react";
-export function Gadgets({ go, state, children, close }) {
+export function Gadgets({ pocket, setPocket, launch, go, state, children, close }) {
   const [group, setGroup] = useState("Hoy"),
     [tool, setTool] = useState(null),
     [input, setInput] = useState(""),
@@ -30,11 +31,16 @@ export function Gadgets({ go, state, children, close }) {
         <button onClick={() => choose("Útiles")} aria-pressed={group === "Útiles"}>
           <Blocks size={14} /> Útiles
         </button>
+        <button aria-pressed={group === "Panel"} onClick={() => choose("Panel")}>
+          Panel
+        </button>
         <button onClick={close} aria-label="Contraer isla">
           <X size={17} />
         </button>
       </nav>
-      {group === "Hoy" ? (
+      {group === "Panel" ? (
+        <Pocket data={pocket} set={setPocket} launch={launch} blocked={state.tor?.enabled} />
+      ) : group === "Hoy" ? (
         children
       ) : group === "Clima" ? (
         <WeatherWidget privateMode={false} networkBlocked={state.tor?.enabled} />

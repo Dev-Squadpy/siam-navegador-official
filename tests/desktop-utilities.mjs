@@ -51,6 +51,7 @@ try {
     env: { ...process.env, BRUMA_DATA_DIR: profile },
   });
   page = await app.firstWindow();
+  page.setDefaultTimeout(15000);
   const command = (a, d) => page.evaluate(([a, d]) => window.bruma.invoke(a, d), [a, d]);
   await expect(page.getByRole("heading", { name: "siam", exact: true })).toBeVisible();
   await command("navigate", url);
@@ -156,6 +157,7 @@ try {
     await app.evaluate(({ dialog }, file) => {
       dialog.showSaveDialog = async () => ({ canceled: false, filePath: file });
     }, file);
+    console.log("Checking", type);
     await tool(type);
     const bytes = await readFile(file);
     expect(bytes.length).toBeGreaterThan(20);
@@ -214,7 +216,8 @@ try {
       }
     })
     .toBeGreaterThan(20);
-  await page.getByRole("button", { name: "Más herramientas", exact: true }).click();
+  await page.getByRole("button", { name: "Opciones del navegador", exact: true }).click();
+  await page.getByRole("button", { name: "Crear y organizar", exact: true }).click();
   await page.getByRole("button", { name: "Notas", exact: true }).click();
   await page.getByLabel("Título de nota", { exact: true }).fill("Mi nota local");
   await page.getByLabel("Contenido de nota", { exact: true }).fill("Idea guardada desde Siam");

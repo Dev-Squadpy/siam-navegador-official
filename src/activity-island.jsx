@@ -97,6 +97,7 @@ function ActivityCard({ item }) {
 }
 
 export function ActivityIsland({
+  launch,
   position,
   paired,
   state,
@@ -111,6 +112,7 @@ export function ActivityIsland({
   onDismiss,
 }) {
   const slot = useRef(null);
+  const [pocket, setPocket] = useState({});
   const trigger = useRef(null);
   const regionId = useId();
 
@@ -311,7 +313,17 @@ export function ActivityIsland({
           <div className="activity-collapse-inner">
             <div className="activity-details">
               {expanded && (
-                <Gadgets state={state} go={go} close={onDismiss}>
+                <Gadgets
+                  pocket={pocket}
+                  setPocket={setPocket}
+                  launch={(url) => {
+                    onDismiss();
+                    launch(url);
+                  }}
+                  state={state}
+                  go={go}
+                  close={onDismiss}
+                >
                   <div className="activity-cards">
                     {ordered.map((item) => (
                       <ActivityCard key={item.kind + "-" + item.id} item={item} />

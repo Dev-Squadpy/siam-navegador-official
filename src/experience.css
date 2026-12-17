@@ -1140,3 +1140,179 @@
     font-size: 16px;
   }
 }
+
+.swift {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.swift > div,
+.swift > button,
+.swift > label,
+.p-counter,
+.p-card label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.swift > div {
+  grid-column: 1/-1;
+  padding: 3px 5px;
+}
+.swift > div button {
+  color: var(--accent);
+  min-height: 40px;
+  font-size: 13px;
+}
+.swift > button,
+.swift > label {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  color: var(--text);
+  border: 1px solid var(--border);
+  min-height: 54px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  font-size: 14px;
+}
+.swift label select {
+  width: auto;
+  max-width: 70%;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 7px;
+}
+.swift i {
+  width: 34px;
+  padding: 3px;
+  border-radius: 22px;
+  background: var(--muted);
+}
+.swift i:after {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel);
+}
+.swift [aria-checked="true"] i {
+  background: var(--accent);
+}
+.swift [aria-checked="true"] i:after {
+  margin-left: auto;
+}
+.p-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 6px;
+}
+.p-grid button,
+.p-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 16px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--tone, #94b8ff) 13%, var(--panel)),
+    var(--surface)
+  );
+  padding: 10px;
+  min-height: 51px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.p-grid button:nth-child(3n) {
+  --tone: #66deb3;
+}
+.p-grid button:nth-child(3n + 1) {
+  --tone: #ffbb72;
+}
+.p-grid button svg {
+  color: var(--tone, #94b8ff);
+  flex: none;
+}
+.p-grid button:hover,
+.p-card button:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.p-card {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+.p-card button,
+.p-card input,
+.p-card select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 6px 13px;
+  color: var(--text);
+}
+.p-card input,
+.p-card select {
+  width: 100%;
+  font-size: 16px;
+}
+.p-card label input {
+  width: 45%;
+}
+.p-card output {
+  font-size: 28px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: -0.03em;
+}
+.p-counter span {
+  margin-right: auto;
+}
+.p-counter b {
+  font-size: 16px;
+}
+.p-meter {
+  display: grid;
+  gap: 6px;
+}
+.p-meter progress {
+  width: 100%;
+  accent-color: #8a87ef;
+  height: 9px;
+}
+.activity-island .g-tabs {
+  gap: 2px;
+  justify-content: space-between;
+}
+.activity-island .g-tabs button {
+  padding-inline: clamp(5px, 1.8vw, 11px);
+  font-size: 12px;
+  min-width: 0;
+}
+@media (max-width: 420px) {
+  .g-tabs button svg.lucide-blocks {
+    display: none;
+  }
+  .swift > div {
+    font-size: 13px;
+  }
+  .swift > div button {
+    font-size: 12px;
+  }
+  .swift {
+    gap: 5px;
+  }
+  .swift > button,
+  .swift > label {
+    min-height: 46px;
+  }
+}

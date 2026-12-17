@@ -21,6 +21,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   prepare:
+    outputs:
+      occupied: ${{ steps.draft.outputs.occupied }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-22.04
     permissions:
@@ -31,11 +33,13 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Prepare a draft for this exact revision
+        id: draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/prepare-release.mjs
   packages:
     needs: prepare
+    if: needs.prepare.outputs.occupied != 'true'
     permissions:
       contents: write
     strategy:

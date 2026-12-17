@@ -1,5 +1,9 @@
 ## 0.22.0
 
+## 0.25.0
+
+- Diez utilidades en la isla, ajustes rápidos y protección de publicaciones existentes en GitHub Actions.
+
 ## 0.24.0
 
 - Isla lateral, 71 herramientas locales, fondos de hasta 8 MB, calendario semanal, notas y clima.
