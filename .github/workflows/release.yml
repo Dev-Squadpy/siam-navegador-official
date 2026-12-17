@@ -36,7 +36,7 @@ jobs:
           if [ "$RUNNER_OS" = macOS ]; then
             test -n "$APPLE_ID" && test -n "$APPLE_APP_SPECIFIC_PASSWORD" && test -n "$APPLE_TEAM_ID" || { echo 'Missing Apple notarization credentials'; exit 1; }
           fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install optional extraction engine for validation
