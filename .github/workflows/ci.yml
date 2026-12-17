@@ -59,7 +59,7 @@ jobs:
       - name: Packaged app smoke test (Windows and macOS)
         if: runner.os != 'Linux'
         run: npm run test:package
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: diagnostics-${{ matrix.os }}

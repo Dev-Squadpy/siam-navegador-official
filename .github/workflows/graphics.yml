@@ -22,7 +22,7 @@ jobs:
       - run: node scripts/probe-graphics.mjs
         env:
           SIAM_PROBE_ANGLE: ${{ matrix.backend }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: graphics-${{ matrix.backend }}
           path: artifacts/graphics-probe.json
