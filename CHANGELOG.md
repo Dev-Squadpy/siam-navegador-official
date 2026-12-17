@@ -1,5 +1,13 @@
 ## 0.22.0
 
+## 0.24.0
+
+- Isla lateral, 71 herramientas locales, fondos de hasta 8 MB, calendario semanal, notas y clima.
+
+## 0.23.0
+
+- Fondos GIF nativos en Android, progreso de descarga, nuevos acabados y tipografías para la isla.
+
 - La isla se activa por defecto en perfiles nuevos y ofrece un botón de ayuda con IA.
 - Las páginas en Android tienen una cápsula nativa con carga, temporizador y acciones de navegación.
 - Preparación de un ZIP de código fuente y documentación de publicación.

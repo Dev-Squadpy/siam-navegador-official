@@ -1,12 +1,23 @@
 # Siam
 
-Navegador personalizable para Windows y Android. **0.22.0 · Alfa**
+Navegador personalizable para Windows y Android. **0.24.0 · Alfa**
 
-[Descargas](#descargar-e-instalar) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.22.md) · [Publicación del código](docs/PUBLICACION.md) · [Cambios](CHANGELOG.md)
+[Descargas](#descargar-e-instalar) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.24.md) · [Publicación del código](docs/PUBLICACION.md) · [Cambios](CHANGELOG.md)
 
 ![Islas animadas y barra de navegación de Siam](docs/screenshots/islas-0.21.webp)
 
 Vista de Chromium con una descarga y una sesión de audio de ejemplo. [Vista de la interfaz](docs/screenshots/islas-0.21.webp).
+
+## Novedades de 0.24
+
+- En **Personalizar → Barras e islas** puedes elegir **Lateral derecha** y fondos locales de hasta 8 MB.
+- Abre **Útiles** para buscar entre 71 operaciones locales. En **Apps** están las notas, la agenda y el clima.
+- Consulta una semana o un día de la agenda, busca notas y cambia entre °C y °F.
+
+## Novedades de 0.23
+
+- En **Personalizar → Barras e islas** elige Tinta, Aurora o Marfil, cambia la letra y usa imágenes o GIF independientes para la barra y la isla.
+- La cápsula de Android muestra el progreso de la última descarga de la página y alterna con el temporizador. El fondo se procesa localmente y se pausa al salir.
 
 ## Novedades de 0.22
 
@@ -41,9 +52,9 @@ El inicio viene sin imagen de fondo y con los widgets apagados. Gestiona los acc
 
 ## Descargar e instalar
 
-- [Windows x64 · ZIP portable](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.22.0/Siam-0.22.0-win-x64.zip)
-- [Android 10+ · APK firmado](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.22.0/Siam-0.22.0-android.apk)
-- [Notas de versión, código y SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.22.0)
+Los archivos de distribución son `Siam-0.24.0-win-x64.zip` y `Siam-0.24.0-android.apk`. El código base se distribuye aparte como `Siam-0.24.0-source.zip`. [Descarga la versión 0.24.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.24.0).
+
+[Hashes SHA-256 de Windows y Android](docs/RELEASE-0.24-SHA256.txt).
 
 | Edición     | Formato                   | Uso                                                                                       |
 | ----------- | ------------------------- | ----------------------------------------------------------------------------------------- |
@@ -52,7 +63,7 @@ El inicio viene sin imagen de fondo y con los widgets apagados. Gestiona los acc
 
 Windows no tiene firma Authenticode. El APK verifica versión, recursos, alineación y firma. No se distribuye iOS. Linux/macOS conservan el código de escritorio, pero esta entrega no incluye sus paquetes ni pruebas físicas.
 
-El estado de la validación de esta versión está en las [notas de 0.22](docs/RELEASE-0.22.md#verificación).
+El estado de la validación de esta versión está en las [notas de 0.24](docs/RELEASE-0.24.md#verificación).
 
 ## Personalizar
 
@@ -124,6 +135,6 @@ npm run test:package
 
 Java comprueba URL, recursos, limpieza privada y dominios. [Compilación Android](docs/ANDROID.md) · [Distribución y firma](docs/DISTRIBUTION.md).
 
-El código, las notas y las descargas se mantienen en el [repositorio oficial de Siam](https://github.com/Dev-Squadpy/siam-navegador-official). [Historial 0.17](docs/RELEASE-0.17.md).
+Código, README y capturas en [PR #19](https://github.com/Dev-Squadpy/navegador/pull/19). La publicación de GitHub Releases es independiente de estas entregas locales. [Historial 0.17](docs/RELEASE-0.17.md).
 
 Código bajo [MIT](LICENSE). Electron, Chromium, listas y motores multimedia conservan sus licencias; los paquetes incluyen THIRD_PARTY_NOTICES.txt. Los servicios y apps externas conservan sus propias licencias, cuentas y condiciones.

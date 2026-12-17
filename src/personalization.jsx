@@ -46,10 +46,10 @@ export function Personalization({ settings, update, notify }) {
     e.target.value = "";
     if (!file) return;
     if (
-      file.size > 2_000_000 ||
+      file.size > 8_000_000 ||
       !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)
     )
-      return notify("Usa PNG, JPEG, GIF o WebP de hasta 2 MB.");
+      return notify("Usa PNG, JPEG, GIF o WebP de hasta 8 MB.");
     try {
       const bitmap = await createImageBitmap(file);
       const valid = bitmap.width <= 8192 && bitmap.height <= 8192;
@@ -207,7 +207,7 @@ export function Personalization({ settings, update, notify }) {
         ["shader", "Shader programable"],
       ])}
       <label className="field-label">
-        Subir fondo (PNG, JPEG, WebP, GIF · 2 MB)
+        Subir fondo (PNG, JPEG, WebP, GIF · 8 MB)
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp,image/gif"

@@ -801,6 +801,9 @@ function App() {
     <div
       className={`app dashboard-ui ${sidebarOpen ? "sidebar-open" : ""} ${settings.compact ? "compact" : ""} layout-${settings.tabLayout} ${settings.minimalUI ? "minimal-ui" : ""} mode-${settings.tabMode} sidebar-${settings.sidebarPosition} address-${settings.addressPosition} tabside-${settings.tabSide} ${settings.tabsBottom ? "tabs-bottom" : ""} ${settings.focusTabs ? "focus-tabs" : ""} ${settings.glassChrome ? "glass-chrome" : ""} edition-${settings.edition} transition-${settings.transitionStyle}`}
       data-column={settings.sidebarMode}
+      data-island-finish={settings.islandFinish}
+      data-island-type={settings.islandTypeface}
+      data-icon-weight={settings.iconWeight}
       data-motion={settings.animations && !settings.reduceEffects ? "on" : "off"}
       data-presentation={settings.toolbarPresentation}
       data-simple={settings.simpleLayout}
@@ -947,6 +950,7 @@ function App() {
       )}
       <div className="main-shell">
         {!tab.private && ["top", "both"].includes(activities) && island("top")}
+        {!tab.private && activities === "side" && island("side")}
         <SharingBanner sharing={state.sharing} act={act} />
         <header className="browser-chrome">
           <div

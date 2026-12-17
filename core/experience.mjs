@@ -59,7 +59,7 @@ export const AI_SERVICES = {
 export function activeIslandPlacement(settings = {}) {
   const { activityPlacement, simpleLayout } = settings;
   if (activityPlacement === "hidden") return "off";
-  if (["top", "bottom", "both"].includes(activityPlacement)) return activityPlacement;
+  if (["top", "bottom", "both", "side"].includes(activityPlacement)) return activityPlacement;
   if (activityPlacement === "off" && !simpleLayout) return "off";
   return simpleLayout ? "both" : "top";
 }
@@ -95,11 +95,20 @@ export function cleanExperience(input, cleanImage, defaults) {
       ? input.shortcutsMode
       : "auto",
     simpleLayout: input.simpleLayout === true,
-    activityPlacement: ["auto", "hidden", "top", "bottom", "both"].includes(input.activityPlacement)
+    activityPlacement: ["auto", "hidden", "top", "bottom", "both", "side"].includes(
+      input.activityPlacement,
+    )
       ? input.activityPlacement
       : input.activityPlacement === "off" && !input.simpleLayout
         ? "hidden"
         : "auto",
+    islandFinish: ["ink", "aurora", "paper"].includes(input.islandFinish)
+      ? input.islandFinish
+      : "ink",
+    iconWeight: ["fine", "bold"].includes(input.iconWeight) ? input.iconWeight : "regular",
+    islandTypeface: ["rounded", "mono", "serif"].includes(input.islandTypeface)
+      ? input.islandTypeface
+      : "inherit",
     systemActivities: input.systemActivities === true,
     aiService: Object.hasOwn(AI_SERVICES, input.aiService) ? input.aiService : "molly",
     ecosystem: Object.hasOwn(ECOSYSTEMS, input.ecosystem) ? input.ecosystem : "independent",

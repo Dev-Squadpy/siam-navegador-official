@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
                 nativePort = ports[0];
                 nativePort.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
                     @Override public void onMessage(WebMessagePort port, WebMessage message) {
-                        if (message.getData() == null || message.getData().length() > 8200000) return;
+                        if (message.getData() == null || message.getData().length() > 10700000) return;
                         try {
                             JSONObject data = new JSONObject(message.getData());
                             if("integration".equals(data.optString("action"))) {openIntegration(data.optString("id"));return;}
@@ -94,7 +94,8 @@ public class MainActivity extends Activity {
                                 save.setType("calendar".equals(kind)?"text/calendar":"application/json");save.putExtra(Intent.EXTRA_TITLE,"calendar".equals(kind)?"siam-calendario.ics":"siam-transferencia.siam");
                                 try {startActivityForResult(save,21);}catch(Exception unavailable){pendingSave=null;throw unavailable;}return;
                             }
-                            if(message.getData().length()>16384)return;
+                            Object art = data.remove("islandImage");
+                            if(data.toString().length()>16384)return;
                             if (!"open".equals(data.optString("action")) || !SafeUrl.web(data.optString("url")) || pageOpen) return;
                             pageOpen = true;
                             privateOpen=data.optBoolean("private");
@@ -104,13 +105,17 @@ public class MainActivity extends Activity {
                             intent.putExtra("floating",data.optBoolean("floating"));
                             intent.putExtra("presentation",data.optString("presentation"));
                             intent.putExtra("activityPlacement",privateOpen?"off":data.optString("activityPlacement"));
+                            if (!privateOpen && art instanceof String && ((String)art).length() <= 10666700)
+                                ActivityDock.artwork = (String)art;
+                            intent.putExtra("islandFinish",data.optString("islandFinish"));
+                            intent.putExtra("islandTypeface",data.optString("islandTypeface"));
                             intent.putExtra("activityMotion",data.optBoolean("activityMotion"));
                             intent.putExtra("focusDeadline",privateOpen?0:data.optLong("focusDeadline"));
                             intent.putExtra("background",data.optString("background"));
                             intent.putExtra("foreground",data.optString("foreground"));
                             intent.putExtra("blockDomains",data.optBoolean("blockDomains",true));
                             startActivityForResult(intent, 10);
-                        } catch (Exception error) { pageOpen=false; Toast.makeText(MainActivity.this,"No se pudo abrir la página",Toast.LENGTH_SHORT).show(); }
+                        } catch (Exception error) { ActivityDock.artwork=null; pageOpen=false; Toast.makeText(MainActivity.this,"No se pudo abrir la página",Toast.LENGTH_SHORT).show(); }
                     }
                 }, new Handler(Looper.getMainLooper()));
                 home.postWebMessage(new WebMessage("siam-native-port", new WebMessagePort[]{ports[1]}), Uri.parse(ORIGIN));
@@ -153,7 +158,7 @@ public class MainActivity extends Activity {
             selectedFile=null;
         }
         if(request == 10) {
-            pageOpen=false;
+            ActivityDock.artwork=null; pageOpen=false;
             boolean wasPrivate=privateOpen;privateOpen=false;
             new Handler(Looper.getMainLooper()).postDelayed(()->new Thread(()->PrivateSessionFiles.cleanup(getDataDir(),getCacheDir())).start(),700);
             if(nativePort == null) return;

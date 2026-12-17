@@ -711,3 +711,432 @@
 .extension-candidates small {
   color: var(--muted);
 }
+/* Activity surfaces keep their own contrast even over a light wallpaper. */
+.activity-island {
+  position: relative;
+  isolation: isolate;
+  --panel: #111217;
+  --bg: #090a0d;
+  --surface: #202127;
+  --border: #ffffff19;
+  --text: #f6f7fb;
+  --muted: #b6bac6;
+  background: linear-gradient(145deg, #191b21, #08090d 74%);
+  border-color: #ffffff25;
+  box-shadow:
+    inset 0 1px #ffffff0d,
+    0 4px 12px #06071836;
+}
+[data-island-finish="aurora"] .activity-island {
+  background:
+    radial-gradient(ellipse at 0 0, #51386b, transparent 72%),
+    linear-gradient(115deg, #15101c, #132f40);
+}
+[data-island-finish="paper"] .activity-island {
+  --panel: #fcfaf6;
+  --surface: #f0ede9;
+  --bg: #fffdf9;
+  --text: #201e27;
+  --border: #1c14241a;
+  --muted: #575264;
+  background: linear-gradient(115deg, #fffdf8, #edeaf1);
+  border-color: #21173021;
+}
+.activity-island .surface-layer-island::after {
+  opacity: max(0.58, var(--skin-tint));
+}
+.activity-island button {
+  color: var(--text);
+  font-family: inherit;
+}
+[data-island-type="rounded"] .activity-island {
+  font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+}
+[data-island-type="serif"] .activity-island {
+  font-family: Georgia, serif;
+}
+[data-island-type="mono"] .activity-island {
+  font-family: ui-monospace, Consolas, monospace;
+}
+[data-icon-weight="fine"] svg.lucide {
+  stroke-width: 1.45;
+}
+[data-icon-weight="bold"] svg.lucide {
+  stroke-width: 2.55;
+}
+.activity-slot[data-kind="idle"] {
+  --island-compact: 241px;
+}
+.island-date {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 9px;
+  overflow: hidden;
+  width: 29px;
+  height: 30px;
+  background: #fafafa;
+  color: #17171b;
+  font: 700 15px/17px system-ui;
+}
+.island-date b {
+  width: 100%;
+  background: #d14351;
+  color: white;
+  text-align: center;
+  font: 750 9px/12px system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.activity-slot[data-kind="idle"] .activity-title strong {
+  font-size: 18px;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.island-day {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(12, 3.5px);
+  gap: 2px;
+}
+.island-day i {
+  height: 3.5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 19%, transparent);
+}
+.island-day [data-past="true"] {
+  background: var(--text);
+}
+.island-day [data-now="true"] {
+  background: #9880ff;
+  box-shadow: 0 0 5px #9270ff;
+}
+.activity-header .activity-ai {
+  min-width: 36px;
+  height: 36px;
+  color: white;
+  background: linear-gradient(145deg, #9765ff, #5342c7 55%, #337dcb);
+  border: 1px solid #ffffff36;
+  box-shadow: inset 0 1px 1px #ffffff35;
+}
+.activity-ai:hover {
+  filter: brightness(1.18);
+}
+.activity-tile[data-meter="true"] {
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--panel) 82%, transparent 86%),
+    conic-gradient(var(--island-tint) var(--arc), var(--surface) 0);
+}
+.activity-island .activity-actions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.activity-island .activity-actions button {
+  flex-direction: column;
+  gap: 4px;
+  min-height: 52px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  font-size: 10.5px;
+}
+.activity-actions button:nth-child(1) svg {
+  color: #eeac43;
+}
+.activity-actions button:nth-child(2) svg {
+  color: #509def;
+}
+.activity-actions button:nth-child(3) svg {
+  color: #a288ff;
+}
+.activity-actions button:nth-child(4) svg {
+  color: #31b995;
+}
+.activity-island .activity-card {
+  border-radius: 14px;
+}
+.activity-island .activity-card-body {
+  min-height: 49px;
+}
+.activity-island .activity-card-copy small {
+  font-size: 11px;
+}
+.activity-slot[data-expanded="true"] .activity-island {
+  border-radius: 24px;
+  box-shadow:
+    0 12px 32px #0306174d,
+    inset 0 1px #ffffff18;
+}
+.island-finishes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.island-finishes button {
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+}
+.island-finishes button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.island-finishes button span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  border-radius: 18px;
+  background: #111217;
+  color: #fff;
+  font-weight: 650;
+}
+.island-finishes [data-finish="aurora"] span {
+  background: linear-gradient(130deg, #593479, #14354c);
+}
+.island-finishes [data-finish="paper"] span {
+  background: #faf7f0;
+  color: #211c27;
+}
+.skin-choice input {
+  max-width: 100%;
+  width: 100%;
+}
+@media (max-width: 380px) {
+  .activity-island .activity-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .activity-island .activity-actions button {
+    flex-direction: row;
+    min-height: 40px;
+  }
+  .island-day {
+    grid-template-columns: repeat(12, 3px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .activity-slot[data-expanded="true"] .activity-actions button {
+    animation: activity-appear 0.32s var(--island-ease) both;
+  }
+  [data-motion="on"] .activity-actions button:nth-child(even) {
+    animation-delay: 50ms;
+  }
+  [data-motion="on"] .activity-island .activity-signal i {
+    animation-iteration-count: infinite;
+  }
+}
+
+.dashboard-ui.app[data-activity="side"] .main-shell {
+  position: relative;
+}
+.dashboard-ui.app[data-activity="side"][data-activity-reserve="true"] .main-shell {
+  padding-right: 62px;
+}
+.dashboard-ui.app[data-activity="side"][data-activity-reserve="true"]:has(
+    .activity-side[data-expanded="true"]
+  )
+  .main-shell {
+  padding-right: min(456px, 48vw);
+}
+.activity-slot.activity-side {
+  inset: 50% 0 auto auto;
+  transform: translateY(-50%);
+  justify-content: flex-end;
+  width: min(456px, 100%);
+  padding: 0 3px;
+}
+[data-activity-reserve="true"] .activity-side {
+  max-width: 48vw;
+}
+.activity-side[data-expanded="false"] .activity-island {
+  width: 51px;
+  border-radius: 26px 10px 10px 26px;
+}
+.activity-side[data-expanded="false"] .activity-header {
+  flex-direction: column;
+  height: auto;
+  padding-block: 5px;
+  gap: 8px;
+}
+.activity-side[data-expanded="false"] .activity-summary {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  width: 44px;
+  height: auto;
+  gap: 6px;
+}
+.activity-side[data-expanded="false"] :is(.activity-title, .island-day, .activity-chevron) {
+  display: none;
+}
+.activity-side[data-expanded="false"] .activity-summary-value {
+  font-size: 10px;
+}
+.g-tabs,
+.date-mode {
+  display: flex;
+  gap: 4px;
+  padding: 5px 0;
+  align-items: center;
+}
+.g-tabs {
+  position: sticky;
+  top: -5px;
+  z-index: 2;
+  background: var(--panel);
+  border-radius: 14px;
+  margin-bottom: 6px;
+}
+.g-tabs button,
+.g-grid button,
+.g-form button,
+.date-mode button,
+.g-tools summary {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  min-height: 38px;
+  border-radius: 12px;
+  padding: 6px 10px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.g-tabs button:last-child {
+  margin-left: auto;
+}
+.g-tabs [aria-pressed="true"],
+.date-mode [aria-pressed="true"],
+.g-form button[type="submit"] {
+  color: #171228;
+  background: #c5b3ff;
+}
+.g-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 5px;
+}
+.g-grid button:hover,
+.g-tools summary:hover {
+  background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+}
+.g-grid button:nth-child(3n + 1) {
+  border-left: 3px solid #b795ff;
+}
+.g-grid button:nth-child(3n + 2) {
+  border-left: 3px solid #73d9c3;
+}
+.g-grid button:nth-child(3n) {
+  border-left: 3px solid #f8bb7e;
+}
+.g-tools summary {
+  justify-content: start;
+  margin-block: 5px;
+}
+.g-tools summary:before {
+  content: "＋";
+}
+.g-tools details[open] summary:before {
+  content: "−";
+}
+.g-form,
+.agenda-day {
+  display: grid;
+  gap: 7px;
+}
+.g-tools input,
+.g-form textarea,
+.g-form output,
+.note-mosaic article {
+  min-width: 0;
+  width: 100%;
+  border-radius: 12px;
+  padding: 10px;
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.g-form output {
+  user-select: text;
+}
+.agenda-day {
+  padding: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  border-radius: 14px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.agenda-day div {
+  border-left: 3px solid #a692f5;
+  padding: 6px 10px;
+}
+.agenda-day time {
+  font-variant-numeric: tabular-nums;
+  margin-right: 8px;
+  color: var(--muted);
+}
+.note-mosaic {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(208px, 100%), 1fr));
+  gap: 9px;
+}
+.note-mosaic article {
+  background: color-mix(in srgb, #c68bfa 14%, var(--panel));
+  padding: 16px;
+}
+.note-mosaic article:nth-child(3n + 2) {
+  background: color-mix(in srgb, #4bcba4 14%, var(--panel));
+}
+.note-mosaic article:nth-child(3n) {
+  background: color-mix(in srgb, #e4ad50 14%, var(--panel));
+}
+.weather-now[data-sky] {
+  border-radius: 20px;
+  padding: 18px;
+  color: white;
+  background:
+    radial-gradient(ellipse at 90% 90%, #bdccdf80, transparent 52%),
+    linear-gradient(140deg, #1a385d, #536c8a);
+}
+.weather-now[data-sky="sun"] {
+  background:
+    radial-gradient(circle at 90% 5%, #ffd682, transparent 38%),
+    linear-gradient(120deg, #174d88, #4285bf);
+}
+.weather-now[data-sky="rain"] {
+  background:
+    repeating-linear-gradient(114deg, transparent 0 12px, #ffffff09 12px 13px),
+    linear-gradient(130deg, #152339, #43656f);
+}
+.weather-now[data-sky] :is(small, span, strong) {
+  color: white;
+}
+@media (max-width: 640px) {
+  .dashboard-ui.app {
+    --activity-details-max: min(43dvh, 300px);
+  }
+  .g-tabs button,
+  .g-grid button {
+    min-height: 44px;
+  }
+  .activity-slot[data-expanded="true"] .activity-island {
+    max-height: calc(100dvh - 12px);
+  }
+  .activity-details {
+    max-height: min(43dvh, 300px);
+  }
+  .g-form textarea,
+  .g-tools input {
+    font-size: 16px;
+  }
+}

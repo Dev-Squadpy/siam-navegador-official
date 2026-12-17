@@ -17,6 +17,7 @@ export const SURFACES = {
   page: "Página",
   sidebar: "Columna",
   chrome: "Barra y pestañas",
+  island: "Islas de actividad",
   frame: "Bordes",
   widget: "Widgets",
   menu: "Menú",

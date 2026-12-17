@@ -1,6 +1,6 @@
 {
   "name": "siam-browser",
-  "version": "0.22.0",
+  "version": "0.24.0",
   "private": true,
   "description": "Navegador independiente con personalización, pestañas avanzadas y controles locales.",
   "type": "module",
@@ -61,10 +61,10 @@
   "author": {
     "name": "Siam contributors"
   },
-  "homepage": "https://github.com/Dev-Squadpy/siam-navegador-official",
+  "homepage": "https://github.com/Dev-Squadpy/navegador",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Dev-Squadpy/siam-navegador-official.git"
+    "url": "https://github.com/Dev-Squadpy/navegador.git"
   },
   "desktopName": "org.devsquadpy.bruma.desktop"
 }

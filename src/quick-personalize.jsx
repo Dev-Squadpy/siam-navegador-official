@@ -123,17 +123,17 @@ export function QuickPersonalize({
   const surface = settings.surfaceStyles?.[target] || {};
   const patch = (values) =>
     update({ surfaceStyles: { ...settings.surfaceStyles, [target]: { ...surface, ...values } } });
-  async function upload(e) {
+  async function upload(e, destination = target) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     setBusy(true);
     try {
       if (
-        file.size > 2000000 ||
+        file.size > 8000000 ||
         !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)
       )
-        throw Error("Usa una imagen de hasta 2 MB.");
+        throw Error("Usa una imagen de hasta 8 MB.");
       const bitmap = await createImageBitmap(file);
       const valid =
         bitmap.width <= 8192 && bitmap.height <= 8192 && bitmap.width * bitmap.height <= 32000000;
@@ -141,7 +141,18 @@ export function QuickPersonalize({
       if (!valid) throw Error("La imagen es demasiado grande.");
       const data = cleanImage(await readFile(file));
       if (!data) throw Error("Imagen no válida.");
-      await patch({ mode: "image", image: data });
+      await update({
+        surfaceStyles: {
+          ...settings.surfaceStyles,
+          [destination]: {
+            ...settings.surfaceStyles?.[destination],
+            mode: "image",
+            image: data,
+            tint:
+              settings.surfaceStyles?.[destination]?.tint ?? (destination === "chrome" ? 68 : 0),
+          },
+        },
+      });
     } catch (error) {
       notify(error.message);
     } finally {
@@ -248,6 +259,7 @@ export function QuickPersonalize({
               <option value="page">Inicio</option>
               <option value="sidebar">Columna</option>
               <option value="chrome">Barra</option>
+              <option value="island">Islas de actividad</option>
               <option value="frame">Bordes</option>
             </select>
           </label>
@@ -279,7 +291,17 @@ export function QuickPersonalize({
           <label className="field-label">
             Imagen
             <input
-              aria-label="Fondo rápido de inicio"
+              aria-label={
+                target === "page"
+                  ? "Fondo rápido de inicio"
+                  : "Fondo de " +
+                    {
+                      sidebar: "la columna",
+                      chrome: "la barra",
+                      island: "las islas",
+                      frame: "los bordes",
+                    }[target]
+              }
               type="file"
               accept="image/png,image/jpeg,image/webp,image/gif"
               disabled={busy}
@@ -330,6 +352,7 @@ export function QuickPersonalize({
               <option value="auto">Automático</option>
               <option value="top">Arriba</option>
               <option value="bottom">Abajo</option>
+              <option value="side">Lateral derecha</option>
               <option value="both">Arriba y abajo</option>
               <option value="hidden">Ocultas</option>
             </select>
@@ -351,6 +374,73 @@ export function QuickPersonalize({
               onChange={(e) => update({ systemActivities: e.target.checked })}
             />
           </label>
+          <div className="island-finishes" role="group" aria-label="Acabado de la isla">
+            {Object.entries({ ink: "Tinta", aurora: "Aurora", paper: "Marfil" }).map(
+              ([id, label]) => (
+                <button
+                  key={id}
+                  data-finish={id}
+                  aria-pressed={settings.islandFinish === id}
+                  onClick={() => update({ islandFinish: id })}
+                >
+                  <span aria-hidden="true">
+                    <Sparkles size={16} />
+                    12:45
+                  </span>
+                  {label}
+                </button>
+              ),
+            )}
+          </div>
+          <label className="field-label">
+            Tipografía de la isla
+            <select
+              value={settings.islandTypeface}
+              onChange={(e) => update({ islandTypeface: e.target.value })}
+            >
+              <option value="inherit">Del navegador</option>
+              <option value="rounded">Redondeada</option>
+              <option value="mono">Monoespaciada</option>
+              <option value="serif">Serif</option>
+            </select>
+          </label>
+          <label className="field-label">
+            Trazo de iconos Lucide
+            <select
+              value={settings.iconWeight}
+              onChange={(e) => update({ iconWeight: e.target.value })}
+            >
+              <option value="fine">Fino</option>
+              <option value="regular">Normal</option>
+              <option value="bold">Grueso</option>
+            </select>
+          </label>
+          {["island", "chrome"].map((id) => (
+            <div className="skin-choice" key={id}>
+              <label className="field-label">
+                {id === "island" ? "Fondo de las islas" : "Fondo de la barra"} · Imagen o GIF
+                <input
+                  type="file"
+                  disabled={busy}
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={(e) => upload(e, id)}
+                />
+              </label>
+              {settings.surfaceStyles?.[id]?.mode === "image" && (
+                <button
+                  disabled={busy}
+                  className="text-button"
+                  onClick={() =>
+                    update({
+                      surfaceStyles: { ...settings.surfaceStyles, [id]: { mode: "theme" } },
+                    })
+                  }
+                >
+                  Quitar fondo {id === "island" ? "de las islas" : "de la barra"}
+                </button>
+              )}
+            </div>
+          ))}
           <Row onClick={() => open("settings:navigation")}>Distribución de pestañas y buscador</Row>
         </>
       )}

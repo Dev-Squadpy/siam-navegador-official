@@ -502,6 +502,7 @@ export function OrganizerPanel({
   desktop,
   onClose,
 }) {
+  const [findNote, filterNotes] = useState("");
   const data = cleanOrganizer(organizer),
     [title, setTitle] = useState(""),
     [body, setBody] = useState(""),
@@ -601,32 +602,47 @@ export function OrganizerPanel({
               Cancelar edición
             </button>
           )}
-          {data.notes.map((n) => (
-            <article className="personal-card" key={n.id}>
-              <strong>{n.title}</strong>
-              <p className="note-body">{n.body}</p>
-              {n.url && (
-                <button className="text-button" onClick={() => navigate(n.url)}>
-                  Abrir origen
-                </button>
-              )}
-              <div className="card-actions">
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    setTitle(n.title);
-                    setBody(n.body);
-                    setEditing(n.id);
-                  }}
-                >
-                  Editar nota
-                </button>
-                <button className="text-button" onClick={() => remove("notes", n.id)}>
-                  Eliminar nota {n.title}
-                </button>
-              </div>
-            </article>
-          ))}
+          {data.notes.length > 0 && (
+            <input
+              type="search"
+              aria-label="Buscar notas"
+              placeholder="Buscar en títulos y notas"
+              value={findNote}
+              onChange={(e) => filterNotes(e.target.value)}
+            />
+          )}
+          <div className="note-mosaic">
+            {data.notes
+              .filter((n) =>
+                (n.title + " " + n.body).toLowerCase().includes(findNote.trim().toLowerCase()),
+              )
+              .map((n) => (
+                <article className="personal-card" key={n.id}>
+                  <strong>{n.title}</strong>
+                  <p className="note-body">{n.body}</p>
+                  {n.url && (
+                    <button className="text-button" onClick={() => navigate(n.url)}>
+                      Abrir origen
+                    </button>
+                  )}
+                  <div className="card-actions">
+                    <button
+                      className="text-button"
+                      onClick={() => {
+                        setTitle(n.title);
+                        setBody(n.body);
+                        setEditing(n.id);
+                      }}
+                    >
+                      Editar nota
+                    </button>
+                    <button className="text-button" onClick={() => remove("notes", n.id)}>
+                      Eliminar nota {n.title}
+                    </button>
+                  </div>
+                </article>
+              ))}
+          </div>
           {!data.notes.length && <p className="empty-personal">Tu próxima idea empieza aquí.</p>}
         </>
       )}

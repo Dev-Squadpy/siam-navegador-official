@@ -69,7 +69,7 @@ function cleanEngines(value) {
 }
 export function cleanImage(value) {
   // Local raster data only: no SVG, remote fetches, arbitrary files or CSS.
-  if (typeof value !== "string" || value.length > 2800000) return "";
+  if (typeof value !== "string" || value.length > 10666700) return "";
   const match = /^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
   if (!match || match[2].length % 4 !== 0) return "";
   let bytes;

@@ -67,10 +67,42 @@ try {
 const requestedSpace = new URL(location.href).searchParams.get("space");
 const identity = spaces.find((i) => i.id === requestedSpace) || spaces[0];
 const storageKey = identity.id === "default" ? "bruma-preferences" : `siam-space-${identity.id}`;
+function profileStore(key, payload) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("siam-large-profiles", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("profiles");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction("profiles", payload === undefined ? "readonly" : "readwrite");
+      const store = tx.objectStore("profiles");
+      const op = payload === undefined ? store.get(key) : store.put(payload, key);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(op.result);
+      };
+      tx.onabort = () => {
+        db.close();
+        reject(tx.error);
+      };
+    };
+  });
+}
+async function saveProfile(key, data) {
+  const raw = JSON.stringify(data);
+  if (raw.length > 1800000 || localStorage.getItem(key) === "@indexed") {
+    await profileStore(key, raw);
+    localStorage.setItem(key, "@indexed");
+  } else localStorage.setItem(key, raw);
+}
 let saved = {};
 try {
-  saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
-} catch {}
+  const raw = localStorage.getItem(storageKey);
+  if (raw === "@indexed") saved = JSON.parse(await profileStore(storageKey));
+  else saved = JSON.parse(raw || "{}");
+} catch (error) {
+  if (localStorage.getItem(storageKey) === "@indexed") throw error;
+}
 let state = {
   identity,
   identities: spaces,
@@ -185,10 +217,9 @@ export async function invoke(action, data) {
       const appearance = data.sameAppearance
         ? Object.fromEntries(MOD_KEYS.map((k) => [k, state.settings[k]]))
         : {};
-      localStorage.setItem(
-        `siam-space-${item.id}`,
-        JSON.stringify({ settings: { ...appearance, theme: item.theme } }),
-      );
+      await saveProfile(`siam-space-${item.id}`, {
+        settings: { ...appearance, theme: item.theme },
+      });
       spaces = [...spaces, item];
       localStorage.setItem("siam-spaces", JSON.stringify(spaces.slice(1)));
       state.identities = spaces;
@@ -437,15 +468,12 @@ export async function invoke(action, data) {
   }
   state.history = cleanWebHistory(state.history, state.settings.historyDays);
   try {
-    localStorage.setItem(
-      storageKey,
-      JSON.stringify({
-        settings: state.settings,
-        bookmarks: state.bookmarks,
-        organizer: state.organizer,
-        history: state.history,
-      }),
-    );
+    await saveProfile(storageKey, {
+      settings: state.settings,
+      bookmarks: state.bookmarks,
+      organizer: state.organizer,
+      history: state.history,
+    });
   } catch {
     state = previous;
     throw Error("No hay espacio local suficiente; usa archivos de menor tamaño o elimina datos");

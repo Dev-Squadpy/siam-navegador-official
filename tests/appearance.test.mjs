@@ -78,3 +78,31 @@ test("surface effects are bounded, reject remote images and preserve zero values
     p.surfaceStyles,
   );
 });
+
+test("island and toolbar images stay independent when restoring a profile", () => {
+  const gif = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+  const p = cleanPersonalization({
+    islandFinish: "paper",
+    islandTypeface: "mono",
+    iconWeight: "bold",
+    surfaceStyles: {
+      island: { mode: "image", image: gif },
+      chrome: { mode: "solid", color: "#24242d" },
+    },
+  });
+  assert.equal(p.surfaceStyles.island.image, gif);
+  assert.equal(p.surfaceStyles.chrome.color, "#24242d");
+  assert.equal(p.islandFinish, "paper");
+  assert.equal(p.islandTypeface, "mono");
+  assert.equal(p.iconWeight, "bold");
+  const invalid = cleanPersonalization({
+    islandFinish: "invalid",
+    islandTypeface: "invalid",
+    iconWeight: "invalid",
+    surfaceStyles: { island: { mode: "image", image: "https://example.org/pixel.gif" } },
+  });
+  assert.equal(invalid.islandFinish, "ink");
+  assert.equal(invalid.islandTypeface, "inherit");
+  assert.equal(invalid.iconWeight, "regular");
+  assert.equal(invalid.surfaceStyles.island.image, "");
+});

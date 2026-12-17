@@ -42,6 +42,8 @@ export async function openMobilePage(url, settings, privateMode = false, focusDe
       clearTimeout(timeout);
     }
   }
+  const island = settings.surfaceStyles?.island;
+  const artwork = island?.mode === "inherit" || !island ? settings.surfaceStyles?.global : island;
   const colors = getComputedStyle(document.documentElement);
   port.postMessage(
     JSON.stringify({
@@ -54,7 +56,16 @@ export async function openMobilePage(url, settings, privateMode = false, focusDe
         (settings.toolbarPresentation !== "notch" && settings.addressPosition === "bottom"),
       presentation: settings.toolbarPresentation,
       activityPlacement: privateMode ? "off" : activeIslandPlacement(settings),
-      activityMotion: settings.animations && !settings.reduceEffects,
+      islandImage:
+        !privateMode && activeIslandPlacement(settings) !== "off" && artwork?.mode === "image"
+          ? artwork.image
+          : "",
+      islandFinish: settings.islandFinish || "ink",
+      islandTypeface: settings.islandTypeface || "inherit",
+      activityMotion:
+        settings.animations &&
+        !settings.reduceEffects &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches,
       focusDeadline: privateMode ? 0 : focusDeadline,
       floating: settings.toolbarPresentation !== "standard",
       background: colors.getPropertyValue("--bg").trim(),

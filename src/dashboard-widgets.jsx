@@ -76,6 +76,8 @@ function WeatherMark({ code, size }) {
   return <Icon size={size} aria-hidden="true" />;
 }
 export function WeatherWidget({ privateMode, networkBlocked }) {
+  const [fahrenheit, units] = useState(false);
+  const temp = (v) => Math.round(fahrenheit ? v * 1.8 + 32 : v);
   const [city, setCity] = useState(""),
     [places, setPlaces] = useState([]),
     [result, setResult] = useState(null),
@@ -120,10 +122,17 @@ export function WeatherWidget({ privateMode, networkBlocked }) {
       </header>
       {result ? (
         <>
-          <div className="weather-now">
+          <div
+            className="weather-now"
+            data-sky={
+              result.weather.code === 0 ? "sun" : result.weather.code >= 51 ? "rain" : "cloud"
+            }
+          >
             <WeatherMark code={result.weather.code} size={40} />
             <div>
-              <strong>{Math.round(result.weather.temperature)}°</strong>
+              <strong>
+                {temp(result.weather.temperature)}°{fahrenheit ? "F" : "C"}
+              </strong>
               <span>{result.place.name}</span>
               <small>
                 {weatherLabel(result.weather.code)}
@@ -131,6 +140,9 @@ export function WeatherWidget({ privateMode, networkBlocked }) {
               </small>
             </div>
           </div>
+          <button className="text-button" onClick={() => units(!fahrenheit)}>
+            Mostrar en {fahrenheit ? "°C" : "°F"}
+          </button>
           <div className="forecast-strip">
             {result.weather.days.map((d) => (
               <div key={d.date}>
@@ -138,8 +150,8 @@ export function WeatherWidget({ privateMode, networkBlocked }) {
                   {new Date(d.date + "T12:00:00").toLocaleDateString("es", { weekday: "short" })}
                 </small>
                 <WeatherMark code={d.code} size={18} />
-                <strong>{Math.round(d.max)}°</strong>
-                <span>{Math.round(d.min)}°</span>
+                <strong>{temp(d.max)}°</strong>
+                <span>{temp(d.min)}°</span>
               </div>
             ))}
           </div>

@@ -1,3 +1,5 @@
+import { Gadgets } from "./gadgets";
+import { SurfaceLayer } from "./appearance";
 import React, { useEffect, useId, useRef, useState } from "react";
 import {
   Activity,
@@ -17,6 +19,7 @@ import {
   Timer,
 } from "lucide-react";
 
+const weekday = new Intl.DateTimeFormat("es", { weekday: "short" });
 const hour = new Intl.DateTimeFormat("es", { hour: "2-digit", minute: "2-digit" });
 const eventTime = new Intl.DateTimeFormat("es", {
   weekday: "short",
@@ -122,9 +125,11 @@ export function ActivityIsland({
       if (slot.current?.contains(document.activeElement)) trigger.current?.focus();
       onDismiss();
     }
+    document.addEventListener("focusin", dismissOutside, true);
     document.addEventListener("click", dismissOutside, true);
     document.addEventListener("keydown", dismissEscape);
     return () => {
+      document.removeEventListener("focusin", dismissOutside, true);
       document.removeEventListener("click", dismissOutside, true);
       document.removeEventListener("keydown", dismissEscape);
     };
@@ -237,9 +242,9 @@ export function ActivityIsland({
     Boolean,
   );
   const ordered = summary ? [summary, ...items.filter((item) => item !== summary)] : items;
-  const title = summary?.title || "Actividades";
-  const value = summary ? (summary === siamMedia ? "" : summary.value) : hour.format(clock);
-  const side = position === "top" ? "superior" : "inferior";
+  const title = summary?.title || hour.format(clock);
+  const value = summary ? (summary === siamMedia ? "" : summary.value) : "";
+  const side = position === "side" ? "lateral" : position === "top" ? "superior" : "inferior";
   const visualKey = summary ? [summary.kind, summary.id, summary.motionKey].join("-") : "idle";
 
   return (
@@ -251,6 +256,7 @@ export function ActivityIsland({
       ref={slot}
     >
       <div className="activity-island">
+        <SurfaceLayer target="island" settings={state.settings} />
         <div className="activity-header">
           <button
             className="activity-summary"
@@ -259,45 +265,74 @@ export function ActivityIsland({
             aria-controls={regionId}
             onClick={onToggle}
           >
-            <span className="activity-tile" key={visualKey}>
-              <Glyph icon={summary?.icon || Activity} playing={summary?.playing} size={16} />
-            </span>
+            {!summary ? (
+              <span className="island-date" aria-hidden="true">
+                <b>{weekday.format(clock).replace(".", "")}</b>
+                {clock.getDate()}
+              </span>
+            ) : (
+              <span
+                className="activity-tile"
+                key={visualKey}
+                style={
+                  summary.progress == null ? undefined : { "--arc": summary.progress * 360 + "deg" }
+                }
+                data-meter={summary.progress != null}
+              >
+                <Glyph icon={summary?.icon || Activity} playing={summary?.playing} size={16} />
+              </span>
+            )}
             <span className="activity-title" key={"title-" + visualKey}>
               <strong>{title}</strong>
               {summary && <small>{summary.detail}</small>}
+              {!summary && <span className="sr-only">Actividades</span>}
             </span>
+            {!summary && (
+              <span
+                className="island-day"
+                aria-label={clock.getHours() + " horas del día transcurridas"}
+              >
+                {Array.from({ length: 24 }, (_, i) => (
+                  <i key={i} data-past={i < clock.getHours()} data-now={i === clock.getHours()} />
+                ))}
+              </span>
+            )}
             {value && <span className="activity-summary-value">{value}</span>}
             <span className="sr-only"> · Isla {side}</span>
             <ChevronDown className="activity-chevron" size={13} aria-hidden="true" />
           </button>
           {askAI && (
             <button className="activity-ai" onClick={askAI} aria-label="Pedir ayuda a la IA">
-              <Sparkles size={14} aria-hidden="true" /> IA
+              <Sparkles size={17} aria-hidden="true" />
             </button>
           )}
         </div>
         <div className="activity-collapse" id={regionId} inert={!expanded}>
           <div className="activity-collapse-inner">
             <div className="activity-details">
-              <div className="activity-cards">
-                {ordered.map((item) => (
-                  <ActivityCard key={item.kind + "-" + item.id} item={item} />
-                ))}
-              </div>
-              <div className="activity-actions">
-                <button onClick={go("notes")}>
-                  <FileText size={15} aria-hidden="true" /> Notas
-                </button>
-                <button onClick={go("downloads")}>
-                  <CloudDownload size={15} aria-hidden="true" /> Descargas
-                </button>
-                <button onClick={go("tabs")}>
-                  <Layers size={15} aria-hidden="true" /> Pestañas
-                </button>
-                <button onClick={go("privacy")}>
-                  <ShieldCheck size={15} aria-hidden="true" /> Privacidad
-                </button>
-              </div>
+              {expanded && (
+                <Gadgets state={state} go={go} close={onDismiss}>
+                  <div className="activity-cards">
+                    {ordered.map((item) => (
+                      <ActivityCard key={item.kind + "-" + item.id} item={item} />
+                    ))}
+                  </div>
+                  <div className="activity-actions">
+                    <button onClick={go("notes")}>
+                      <FileText size={15} aria-hidden="true" /> Notas
+                    </button>
+                    <button onClick={go("downloads")}>
+                      <CloudDownload size={15} aria-hidden="true" /> Descargas
+                    </button>
+                    <button onClick={go("tabs")}>
+                      <Layers size={15} aria-hidden="true" /> Pestañas
+                    </button>
+                    <button onClick={go("privacy")}>
+                      <ShieldCheck size={15} aria-hidden="true" /> Privacidad
+                    </button>
+                  </div>
+                </Gadgets>
+              )}
             </div>
           </div>
         </div>

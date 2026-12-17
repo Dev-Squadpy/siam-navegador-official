@@ -36,7 +36,7 @@ public class BrowserActivity extends Activity {
     private ProgressBar progress;
     private ActivityDock activityDock;
     private void updateNavigation(){if(page==null)return;back.setEnabled(true);back.setContentDescription(page.canGoBack()?"Atrás":"Volver al inicio");forward.setEnabled(page.canGoForward());forward.setAlpha(page.canGoForward()?1f:0.35f);}
-    private void goBack(){if(page!=null && page.canGoBack())page.goBack();else returnHome("home");}
+    private void goBack(){if(activityDock!=null && activityDock.collapse())return;if(page!=null && page.canGoBack())page.goBack();else returnHome("home");}
     private void returnHome(String action){Intent result=new Intent();result.putExtra("action",action);if(!privateSession()&&page!=null&&SafeUrl.web(page.getUrl())){result.putExtra("url",page.getUrl());String title=page.getTitle();result.putExtra("title",title==null?"":title.substring(0,Math.min(title.length(),200)));}setResult(RESULT_OK,result);finish();}
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
     private int color(String value, int fallback) {
@@ -81,6 +81,7 @@ public class BrowserActivity extends Activity {
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
         address.setImeOptions(EditorInfo.IME_ACTION_GO);
         address.setContentDescription("Buscar o escribir una dirección");
+        address.setOnFocusChangeListener((v, focused)->{if(focused && activityDock!=null)activityDock.collapse();});
         address.setOnEditorActionListener((view,action,event) -> {
             if(action == EditorInfo.IME_ACTION_GO) {
                 navigate(address.getText().toString());
@@ -158,7 +159,9 @@ public class BrowserActivity extends Activity {
                         request.setTitle(name);
                         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
                         request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,name);
-                        ((DownloadManager)getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
+                        DownloadManager manager = (DownloadManager)getSystemService(DOWNLOAD_SERVICE);
+                        long id = manager.enqueue(request);
+                        if (activityDock != null) activityDock.track(manager, id);
                         Toast.makeText(this,"Descarga añadida",Toast.LENGTH_SHORT).show();
                     } catch(Exception error) { Toast.makeText(this,"No se pudo iniciar la descarga",Toast.LENGTH_LONG).show(); }
                 }).show();
@@ -167,16 +170,25 @@ public class BrowserActivity extends Activity {
         if(floating) controls.setMargins(dp(8),island?0:dp(6),dp(8),dp(6));
         boolean bottom = getIntent().getBooleanExtra("bottom",false);
         String activityPlacement = getIntent().getStringExtra("activityPlacement");
+        boolean sideDock="side".equals(activityPlacement);
         boolean lowerDock = "bottom".equals(activityPlacement);
-        if (!privateSession() && ("top".equals(activityPlacement) || lowerDock || "both".equals(activityPlacement))) {
-            activityDock = new ActivityDock(this, background, foreground,
+        if (!privateSession() && ("top".equals(activityPlacement) || sideDock || lowerDock || "both".equals(activityPlacement))) {
+            activityDock = new ActivityDock(this, getIntent().getStringExtra("islandFinish"),
+                getIntent().getStringExtra("islandTypeface"),
                 getIntent().getLongExtra("focusDeadline",0), getIntent().getBooleanExtra("activityMotion",false),
                 () -> returnHome("activity-ai"), () -> returnHome("home"),
                 () -> returnHome("tabs"), () -> returnHome("activity-focus"), page::reload);
-            if (!lowerDock) addActivityDock(root);
+            if (!lowerDock && !sideDock) addActivityDock(root);
         }
         if(!bottom) {root.addView(toolbar,controls);root.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));}
-        root.addView(page,new LinearLayout.LayoutParams(-1,0,1));
+        if(sideDock && activityDock!=null){
+            android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
+            frame.addView(page);
+            activityDock.sideMode();
+            frame.addView(activityDock,new android.widget.FrameLayout.LayoutParams(-2,-2,android.view.Gravity.END|android.view.Gravity.CENTER_VERTICAL));
+            page.setOnTouchListener((v,event)->{if(event.getAction()==android.view.MotionEvent.ACTION_DOWN)activityDock.collapse();return false;});
+            root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
+        }else root.addView(page,new LinearLayout.LayoutParams(-1,0,1));
         if(bottom) {root.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));root.addView(toolbar,controls);}
         if (activityDock != null && lowerDock) addActivityDock(root);
         setContentView(root);

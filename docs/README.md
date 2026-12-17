@@ -1,8 +1,8 @@
 # Documentación de Siam
 
-Guías de **Siam 0.22.0**. Empieza por el [README del proyecto](../README.md), las [novedades](RELEASE-0.22.md), la [guía Android](ANDROID.md) y la [guía de publicación](PUBLICACION.md).
+Guías de **Siam 0.24.0**. Empieza por el [README del proyecto](../README.md), las [novedades](RELEASE-0.24.md), la [guía Android](ANDROID.md) y la [guía de publicación](PUBLICACION.md).
 
-La versión añade acceso directo a la IA en las islas y una cápsula nativa para las páginas en Android. Los formatos de los paquetes están en [Descargar e instalar](../README.md#descargar-e-instalar).
+La versión incorpora una isla lateral, 71 herramientas y fondos de hasta 8 MB. Los formatos de los paquetes están en [Descargar e instalar](../README.md#descargar-e-instalar).
 
 [Servicios, proyectos y límites](GITHUB-INTEGRATIONS.md).
 
@@ -31,7 +31,7 @@ La versión añade acceso directo a la IA en las islas y una cápsula nativa par
 - [Hoja de ruta y pendientes](../ROADMAP.md).
 - [Historial de cambios](../CHANGELOG.md).
 
-Las pruebas automatizadas están en [GitHub Actions](https://github.com/Dev-Squadpy/siam-navegador-official/actions). Los paquetes de Windows y Android están en [Releases](https://github.com/Dev-Squadpy/siam-navegador-official/releases).
+Las pruebas y paquetes disponibles se comprueban en [GitHub Actions](https://github.com/Dev-Squadpy/siam-navegador-official/actions). Los enlaces de descarga se sirven desde [Releases](https://github.com/Dev-Squadpy/siam-navegador-official/releases), cuando la publicación termina correctamente.
 
 ## Historial de versiones
 
