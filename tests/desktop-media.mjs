@@ -116,6 +116,19 @@ try {
   });
   page = await app.firstWindow();
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (msg) => {
+    if (msg.text().startsWith("Preview diagnostic:")) console.log(msg.text());
+  });
+  await page.evaluate(() => {
+    let last = "";
+    new MutationObserver(() => {
+      const text = document.querySelector(".toast")?.textContent;
+      if (text && text !== last) {
+        last = text;
+        console.log("Preview diagnostic:", text.slice(0, 250));
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
   await expect(page.getByRole("heading", { name: "siam", exact: true })).toBeVisible();
   await app.evaluate(({ dialog }, dir) => {
     let count = 0;

@@ -35,6 +35,7 @@ export function MediaStudio({
     [dpi, setDPI] = useState(120);
   const [page, setPage] = useState(1),
     [preview, setPreview] = useState(null),
+    [retryPreview, setRetryPreview] = useState(0),
     [loading, setLoading] = useState(false),
     [marks, setMarks] = useState([]);
   const [tool, setTool] = useState("redact"),
@@ -77,16 +78,24 @@ export function MediaStudio({
     if (!file || blocked) return;
     setLoading(true);
     setPreview(null);
-    act("media-preview", { id: file.id, page }).then((result) => {
+    let timer;
+    async function loadPreview(retry) {
+      const result = await act("media-preview", { id: file.id, page });
+      if (live && !result && retry && editable) {
+        timer = setTimeout(() => loadPreview(false), 650);
+        return;
+      }
       if (live) {
         setPreview(result || null);
         setLoading(false);
       }
-    });
+    }
+    loadPreview(true);
     return () => {
       live = false;
+      clearTimeout(timer);
     };
-  }, [selected, file?.id, page, blocked]);
+  }, [selected, file?.id, page, blocked, retryPreview]);
   const paintState = useRef(null);
   paintState.current = { marks, draft, page };
   useEffect(() => {
@@ -386,6 +395,11 @@ export function MediaStudio({
                             </label>
                           )}
                           {loading && <p role="status">Preparando vista previa local…</p>}
+                          {!loading && !preview?.image && (
+                            <button onClick={() => setRetryPreview((n) => n + 1)}>
+                              Reintentar vista previa
+                            </button>
+                          )}
                           {preview?.image && (
                             <>
                               <div className="media-mark-tools">
