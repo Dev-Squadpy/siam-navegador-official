@@ -357,6 +357,7 @@ export function QuickPersonalize({
               <option value="hidden">Ocultas</option>
             </select>
           </label>
+          <NotchEditor desktop={desktop} settings={settings} update={update} />
           <label className="quick-toggle">
             <span>Animaciones de la interfaz</span>
             <input
@@ -588,6 +589,81 @@ export function QuickPersonalize({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+import { notchOptions } from "../core/experience.mjs";
+function NotchEditor({ settings: s, update, desktop }) {
+  const chosen = s.notchWidgets ?? Object.keys(notchOptions);
+  return (
+    <div className="notch-editor">
+      <div className="n-sample" data-shape={s.notchShape} data-size={s.notchSize}>
+        <div>
+          {s.notchContent === "live" ? (
+            <>
+              <i />
+              12:48 <b>▂▆▃▅</b>
+            </>
+          ) : s.notchContent === "picture" ? (
+            "Imagen o GIF"
+          ) : null}
+        </div>
+      </div>
+      {Object.entries({
+        notchShape: ["Forma", { pill: "Isla flotante", edge: "Notch al borde" }],
+        notchSize: ["Tamaño", { mini: "Mini", normal: "Normal", wide: "Amplio" }],
+        notchContent: [
+          "Al contraer",
+          { live: "Actividad", picture: "Solo imagen", clean: "Solo barra" },
+        ],
+      }).map(([key, [label, items]]) => (
+        <div key={key} role="group" aria-label={label}>
+          <strong>{label}</strong>
+          <div className="n-picks">
+            {Object.entries(items).map(([v, n]) => (
+              <button key={v} aria-pressed={s[key] === v} onClick={() => update({ [key]: v })}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      <label className="quick-toggle">
+        Abrir al pasar el cursor
+        <input
+          type="checkbox"
+          checked={!!s.notchHover}
+          onChange={(e) => update({ notchHover: e.target.checked })}
+        />
+      </label>
+      {desktop && navigator.platform.startsWith("Win") && (
+        <label className="quick-toggle">
+          Sobre otras ventanas de Windows
+          <input
+            type="checkbox"
+            checked={!!s.notchDesktop}
+            onChange={(e) => update({ notchDesktop: e.target.checked })}
+          />
+        </label>
+      )}
+      <details>
+        <summary>Actividades visibles · {chosen.length}</summary>
+        {Object.entries(notchOptions).map(([k, n]) => (
+          <label className="quick-toggle" key={k}>
+            {n}
+            <input
+              type="checkbox"
+              checked={chosen.includes(k)}
+              onChange={(e) =>
+                update({
+                  notchWidgets: e.target.checked ? [...chosen, k] : chosen.filter((x) => x !== k),
+                })
+              }
+            />
+          </label>
+        ))}
+      </details>
     </div>
   );
 }

@@ -107,6 +107,7 @@ public class MainActivity extends Activity {
                             intent.putExtra("activityPlacement",privateOpen?"off":data.optString("activityPlacement"));
                             if (!privateOpen && art instanceof String && ((String)art).length() <= 10666700)
                                 ActivityDock.artwork = (String)art;
+                            for(String field:new String[]{"notchShape","notchSize","notchContent","notchWidgets"})intent.putExtra(field,data.optString(field,""));
                             intent.putExtra("islandFinish",data.optString("islandFinish"));
                             intent.putExtra("islandTypeface",data.optString("islandTypeface"));
                             intent.putExtra("activityMotion",data.optBoolean("activityMotion"));

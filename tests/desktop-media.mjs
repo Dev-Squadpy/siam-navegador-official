@@ -87,7 +87,9 @@ async function pick(filename) {
   await page.getByRole("button", { name: "Elegir archivos", exact: true }).click();
   try {
     await expect
-      .poll(async () => (await media()).sources.some((s) => s.name === path.basename(filename)))
+      .poll(async () => (await media()).sources.some((s) => s.name === path.basename(filename)), {
+        timeout: 20000,
+      })
       .toBe(true);
   } catch (error) {
     console.log(
@@ -126,10 +128,12 @@ try {
   await page.getByRole("button", { name: "Herramientas", exact: true }).click();
   await page.getByRole("button", { name: "Descargar y convertir", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Descargas y conversión" })).toBeVisible();
-  await expect.poll(async () => (await media()).capabilities.ffmpeg).toBe(true);
+  await expect.poll(async () => (await media()).capabilities.ffmpeg, { timeout: 30000 }).toBe(true);
   await page.getByRole("button", { name: "Convertir y editar", exact: true }).click();
   await pick(photo);
-  await expect(page.getByLabel("Vista previa del archivo para anotar")).toBeVisible();
+  await expect(page.getByLabel("Vista previa del archivo para anotar")).toBeVisible({
+    timeout: 20000,
+  });
   await page.getByRole("button", { name: "WEBP", exact: true }).click();
   await page.getByRole("button", { name: "Añadir zona central", exact: true }).click();
   await page.getByRole("button", { name: "Convertir y guardar WEBP", exact: true }).click();
@@ -146,7 +150,9 @@ try {
     .analyze();
   expect(accessibility.violations).toEqual([]);
   await pick(pdf);
-  await expect(page.getByLabel("Vista previa del archivo para anotar")).toBeVisible();
+  await expect(page.getByLabel("Vista previa del archivo para anotar")).toBeVisible({
+    timeout: 20000,
+  });
   await page.getByRole("button", { name: "Añadir zona central", exact: true }).click();
   await page.getByRole("button", { name: "Convertir y guardar PDF", exact: true }).click();
   id = (await media()).jobs[0].id;

@@ -2,6 +2,11 @@ import { Gadgets } from "./gadgets";
 import { SurfaceLayer } from "./appearance";
 import React, { useEffect, useId, useRef, useState } from "react";
 import {
+  BatteryCharging,
+  Wifi,
+  WifiOff,
+  ChevronLeft,
+  ChevronRight,
   Activity,
   ArrowUpRight,
   AudioLines,
@@ -112,6 +117,68 @@ export function ActivityIsland({
   onDismiss,
 }) {
   const slot = useRef(null);
+  const prefs = state.settings;
+  const visible = (k) => !prefs.notchWidgets || prefs.notchWidgets.includes(k);
+  const [pinned, pin] = useState("");
+  const [online, net] = useState(navigator.onLine);
+  const [energy, level] = useState(null);
+  const hover = useRef(),
+    leave = useRef(),
+    swipe = useRef(null);
+  useEffect(() => {
+    const sync = () => net(navigator.onLine);
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      clearTimeout(hover.current);
+      clearTimeout(leave.current);
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
+  useEffect(() => {
+    if (!visible("power") || !navigator.getBattery) return;
+    let cancelled = false,
+      b;
+    const sync = () => level({ value: Math.round(b.level * 100), charging: b.charging });
+    navigator
+      .getBattery()
+      .then((v) => {
+        if (cancelled) return;
+        b = v;
+        sync();
+        b.addEventListener("levelchange", sync);
+        b.addEventListener("chargingchange", sync);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      b?.removeEventListener("levelchange", sync);
+      b?.removeEventListener("chargingchange", sync);
+    };
+  }, [visible("power")]);
+  const auto = useRef(false);
+  const enter = (e) => {
+    clearTimeout(leave.current);
+    if (e.pointerType === "mouse" && prefs.notchHover && !expanded) {
+      clearTimeout(hover.current);
+      hover.current = setTimeout(() => {
+        auto.current = true;
+        onToggle();
+      }, 280);
+    }
+  };
+  const exit = () => {
+    clearTimeout(hover.current);
+    if (auto.current && expanded)
+      leave.current = setTimeout(() => {
+        if (!slot.current?.contains(document.activeElement)) {
+          auto.current = false;
+          onDismiss();
+        }
+      }, 420);
+  };
+
   const [pocket, setPocket] = useState({});
   const trigger = useRef(null);
   const regionId = useId();
@@ -227,23 +294,53 @@ export function ActivityIsland({
     detail: next ? eventTime.format(Date.parse(next.start)) : "Sin próximos eventos",
     action: go("calendar"),
   };
+  const power = energy && {
+    id: "battery",
+    kind: "power",
+    icon: BatteryCharging,
+    title: "Batería",
+    detail: energy.charging ? "Conectada" : "En uso",
+    progress: energy.value / 100,
+    value: energy.value + "%",
+  };
+  const network = {
+    id: "network",
+    kind: "network",
+    icon: online ? Wifi : WifiOff,
+    title: online ? "En línea" : "Sin conexión",
+    detail: "Estado de red del dispositivo",
+  };
   const live = [
     downloadItem,
     browserMedia,
     systemMedia?.playing && systemMedia,
     siamMedia?.playing && siamMedia,
     remaining > 0 && focusItem,
-  ].filter(Boolean);
+  ].filter((i) => i && visible(i.kind));
   const primary = live[0];
-  const summary = paired
+  const preferred = paired
     ? position === "bottom"
       ? live[1] || agendaItem
       : primary
     : primary || (next && agendaItem);
-  const items = [downloadItem, browserMedia, systemMedia, siamMedia, focusItem, agendaItem].filter(
-    Boolean,
-  );
-  const ordered = summary ? [summary, ...items.filter((item) => item !== summary)] : items;
+  const items = [
+    downloadItem,
+    browserMedia,
+    systemMedia,
+    siamMedia,
+    focusItem,
+    agendaItem,
+    power,
+    network,
+  ].filter((i) => i && visible(i.kind));
+  const selected = items.find((i) => i.id === pinned);
+  const summary = selected || (preferred && visible(preferred.kind) ? preferred : null);
+  const current = summary || items[0];
+  const cycle = (step) => {
+    if (items.length) pin(items[(items.indexOf(current) + step + items.length) % items.length].id);
+  };
+  const bare = !expanded && ["picture", "clean"].includes(prefs.notchContent);
+  const ordered = current ? [current] : [];
   const title = summary?.title || hour.format(clock);
   const value = summary ? (summary === siamMedia ? "" : summary.value) : "";
   const side = position === "side" ? "lateral" : position === "top" ? "superior" : "inferior";
@@ -253,16 +350,37 @@ export function ActivityIsland({
     <section
       className={`activity-slot activity-${position}`}
       aria-label={`Isla ${side}`}
+      data-shape={prefs.notchShape}
+      data-size={prefs.notchSize}
+      data-bare={bare}
       data-kind={summary?.kind || "idle"}
       data-expanded={expanded}
       ref={slot}
     >
-      <div className="activity-island">
-        <SurfaceLayer target="island" settings={state.settings} />
+      <div
+        className="activity-island"
+        onPointerEnter={enter}
+        onPointerLeave={exit}
+        onPointerDown={() => {
+          auto.current = false;
+          clearTimeout(hover.current);
+        }}
+        onKeyDown={(e) => {
+          if (!expanded || e.target.closest("input,textarea,select")) return;
+          if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+            e.preventDefault();
+            cycle(e.key === "ArrowLeft" ? -1 : 1);
+          }
+        }}
+      >
+        {prefs.notchContent !== "clean" && (
+          <SurfaceLayer target="island" settings={state.settings} />
+        )}
         <div className="activity-header">
           <button
             className="activity-summary"
             ref={trigger}
+            aria-label={bare ? "Abrir isla " + side : undefined}
             aria-expanded={expanded}
             aria-controls={regionId}
             onClick={onToggle}
@@ -303,7 +421,7 @@ export function ActivityIsland({
             <span className="sr-only"> · Isla {side}</span>
             <ChevronDown className="activity-chevron" size={13} aria-hidden="true" />
           </button>
-          {askAI && (
+          {askAI && visible("ai") && !bare && (
             <button className="activity-ai" onClick={askAI} aria-label="Pedir ayuda a la IA">
               <Sparkles size={17} aria-hidden="true" />
             </button>
@@ -324,10 +442,57 @@ export function ActivityIsland({
                   go={go}
                   close={onDismiss}
                 >
-                  <div className="activity-cards">
-                    {ordered.map((item) => (
-                      <ActivityCard key={item.kind + "-" + item.id} item={item} />
+                  <div
+                    className="n-deck"
+                    onTouchStart={(e) => {
+                      swipe.current = e.touches[0];
+                    }}
+                    onTouchEnd={(e) => {
+                      const a = swipe.current,
+                        b = e.changedTouches[0];
+                      if (
+                        a &&
+                        Math.abs(a.clientX - b.clientX) > 42 &&
+                        Math.abs(a.clientY - b.clientY) < 30
+                      )
+                        cycle(a.clientX > b.clientX ? 1 : -1);
+                    }}
+                  >
+                    {items.length > 1 && (
+                      <button aria-label="Actividad anterior" onClick={() => cycle(-1)}>
+                        <ChevronLeft size={16} />
+                      </button>
+                    )}
+                    <div className="activity-cards" key={current?.id}>
+                      {!current && (
+                        <button onClick={go("personalize:bars")}>Elegir actividades</button>
+                      )}
+                      {ordered.map((item) => (
+                        <ActivityCard key={item.kind + "-" + item.id} item={item} />
+                      ))}
+                    </div>
+                    {items.length > 1 && (
+                      <button aria-label="Actividad siguiente" onClick={() => cycle(1)}>
+                        <ChevronRight size={16} />
+                      </button>
+                    )}
+                  </div>
+                  <div className="n-icons">
+                    {items.map((i) => (
+                      <button
+                        key={i.id}
+                        aria-pressed={current === i}
+                        title={i.title}
+                        aria-label={i.title}
+                        onClick={() => pin(i.id)}
+                        data-kind={i.kind}
+                      >
+                        <i style={{ "--pct": (i.progress ?? (i === current ? 1 : 0)) * 100 + "%" }}>
+                          <Glyph icon={i.icon} playing={i.playing} />
+                        </i>
+                      </button>
                     ))}
+                    {selected && <button onClick={() => pin("")}>Auto</button>}
                   </div>
                   <div className="activity-actions">
                     <button onClick={go("notes")}>

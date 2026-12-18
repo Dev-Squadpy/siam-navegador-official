@@ -570,6 +570,8 @@ function App() {
   const externalActivity = useSystemActivity(
     desktop &&
       !!settings?.systemActivities &&
+      settings.notchWidgets?.includes("media") &&
+      settings.notchContent === "live" &&
       activities !== "off" &&
       !tab?.private &&
       !state?.managed &&
