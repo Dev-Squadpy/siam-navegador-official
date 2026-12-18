@@ -71,7 +71,7 @@ export function MediaStudio({
     setHeight("");
     setStart("");
     setEnd("");
-  }, [selected]);
+  }, [selected, file?.id]);
   useEffect(() => {
     let live = true;
     if (!file || blocked) return;
@@ -86,7 +86,7 @@ export function MediaStudio({
     return () => {
       live = false;
     };
-  }, [selected, page, blocked]);
+  }, [selected, file?.id, page, blocked]);
   const paintState = useRef(null);
   paintState.current = { marks, draft, page };
   useEffect(() => {
