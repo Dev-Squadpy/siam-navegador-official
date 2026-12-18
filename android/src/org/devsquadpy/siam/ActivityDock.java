@@ -32,14 +32,68 @@ final class ActivityDock extends LinearLayout {
     private final Button status;
     private LinearLayout actions, bar;
     private boolean side;
-    void sideMode() { side = true; resize(false); }
+    private boolean mini, wide, motion, paper;
+    private String content="live";
+    private final java.util.List<String> cards=new java.util.ArrayList<>();
+    private java.util.List<String> enabled=java.util.Collections.emptyList();
+    private int current;
+    private float downX;
+    private LinearLayout deck;
+    private Button ai, detail;
+    private Runnable onOpen=()->{};
+    private GradientDrawable base;
+    private boolean opened(){return actions.getVisibility()==VISIBLE;}
+    void configure(android.content.Intent i,boolean lateral,boolean lower,Runnable opening){
+        side=lateral;
+        onOpen=opening;
+        mini="mini".equals(i.getStringExtra("notchSize"));
+        wide="wide".equals(i.getStringExtra("notchSize"));
+        content=i.getStringExtra("notchContent");
+        String list=i.getStringExtra("notchWidgets");
+        enabled=java.util.Arrays.asList((list==null?"media,focus,network,power,download,ai":list).split(","));
+        cards.add("clock");
+        for(String id:new String[]{"power","network","media","focus","download"})if(enabled.contains(id))cards.add(id);
+        if(lower && "both".equals(i.getStringExtra("activityPlacement")) && cards.size()>1) current=1;
+        if("edge".equals(i.getStringExtra("notchShape"))){
+            float r=dp(20);
+            base.setCornerRadii(side?new float[]{r,r,0,0,0,0,r,r}:lower?new float[]{r,r,r,r,0,0,0,0}:new float[]{0,0,0,0,r,r,r,r});
+        }
+        if(!"clean".equals(content))loadArtwork(artwork,base,motion,paper);
+        setElevation(dp(6));
+        resize(false);
+    }
+    // Neither a decoded image nor a GIF can determine the size of the WebView overlay.
+    @Override protected void onMeasure(int w,int h){
+        int width=opened()?310:side?54:mini?118:wide?284:202;
+        int height=opened()?132:44;
+        super.onMeasure(MeasureSpec.makeMeasureSpec(Math.min(dp(width),MeasureSpec.getSize(w)),MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(Math.min(dp(height),MeasureSpec.getSize(h)),MeasureSpec.EXACTLY));
+    }
     private void resize(boolean expanded) {
-        if (!side) return;
-        bar.setOrientation(expanded ? HORIZONTAL : VERTICAL);
-        bar.getLayoutParams().width = dp(expanded ? 270 : 52);
-        status.setLayoutParams(new LayoutParams(expanded ? 0 : dp(52),dp(44),expanded ? 2 : 0));
+        deck.setVisibility(expanded?VISIBLE:GONE);
+        ai.setVisibility(enabled.contains("ai")&&(expanded||(!side&&!mini&&"live".equals(content)))?VISIBLE:GONE);
+        actions.getChildAt(2).setVisibility(enabled.contains("focus")?VISIBLE:GONE);
         renderStatus();
         requestLayout();
+        if(motion && isAttachedToWindow()){
+            animate().cancel();
+            setScaleX(.91f);setScaleY(.91f);
+            animate().scaleX(1).scaleY(1).setDuration(240).setInterpolator(new android.view.animation.OvershootInterpolator(.8f)).start();
+        }
+    }
+    private void cycle(int step){
+        current=Math.floorMod(current+step,cards.size());
+        renderStatus();
+        if(motion){detail.setAlpha(.3f);detail.setTranslationX(dp(10)*step);detail.animate().alpha(1).translationX(0).setDuration(165).start();}
+    }
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e){
+        if(e.getActionMasked()==0)downX=e.getX();
+        if(e.getActionMasked()==1 && opened() && Math.abs(e.getX()-downX)>dp(40)){
+            android.view.MotionEvent cancel=android.view.MotionEvent.obtain(e);
+            cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();
+            cycle(e.getX()<downX?1:-1);return true;
+        }
+        return super.dispatchTouchEvent(e);
     }
     boolean collapse() {
         if (actions.getVisibility()!=VISIBLE) return false;
@@ -61,8 +115,8 @@ final class ActivityDock extends LinearLayout {
         deadline = focusDeadline > now && focusDeadline - now <= 86400000L ? focusDeadline : 0;
         setOrientation(VERTICAL);
         setPadding(dp(5), 0, dp(5), 0);
-        GradientDrawable surface = new GradientDrawable();
-        boolean paper = "paper".equals(finish);
+        GradientDrawable surface = base = new GradientDrawable();
+        paper = "paper".equals(finish);
         int ink = paper ? 0xff212333 : 0xfffafaff;
         face = Typeface.create("mono".equals(typeface) ? "monospace" :
             "serif".equals(typeface) ? "serif" :
@@ -75,7 +129,7 @@ final class ActivityDock extends LinearLayout {
         surface.setCornerRadius(dp(22));
         setBackground(surface);
         setClipToOutline(true);
-        loadArtwork(artwork, surface, animate, paper);
+        motion=animate && ValueAnimator.areAnimatorsEnabled();
 
         bar = new LinearLayout(context);
         bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -85,19 +139,26 @@ final class ActivityDock extends LinearLayout {
 
         status = button("Actividad", ink, () -> {
             boolean expanded = actions.getVisibility() != VISIBLE;
-            actions.setVisibility(expanded ? VISIBLE : GONE);resize(expanded);
+            if(expanded)onOpen.run(); actions.setVisibility(expanded ? VISIBLE : GONE);resize(expanded);
             if (Build.VERSION.SDK_INT >= 30)
                 statusState(expanded);
         });
         addAction(bar, status, 2);
-        Button ai = button("✦ IA", 0xffffffff, ask);
+        ai = button("✦ IA", 0xffffffff, ask);
         GradientDrawable highlight = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{0xff7555ce, 0xff403d9d});
         highlight.setCornerRadius(dp(20));
         ai.setBackground(new android.graphics.drawable.InsetDrawable(highlight, 0, dp(5), 0, dp(5)));
         ai.setContentDescription("Pedir ayuda a la IA");
         bar.addView(ai, new LayoutParams(dp(52), dp(44)));
-        addView(bar, new LayoutParams(dp(270), LayoutParams.WRAP_CONTENT));
+        addView(bar,new LayoutParams(-1,dp(44)));
+        deck=new LinearLayout(context);
+        detail=button("",ink,()->cycle(1));
+        Button prev=button("‹",ink,()->cycle(-1)), next=button("›",ink,()->cycle(1));
+        prev.setContentDescription("Anterior");next.setContentDescription("Siguiente");
+        deck.addView(prev,new LayoutParams(dp(44),dp(44)));addAction(deck,detail,1);deck.addView(next,new LayoutParams(dp(44),dp(44)));
+        addView(deck,new LayoutParams(-1,dp(44)));
+        deck.setVisibility(GONE);
         addAction(actions, button("Inicio", ink, home), 1);
         addAction(actions, button("Pestañas", ink, tabs), 1);
         addAction(actions, button("Enfoque", ink, focus), 1);
@@ -105,7 +166,7 @@ final class ActivityDock extends LinearLayout {
         addView(actions, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
         if (animate && ValueAnimator.areAnimatorsEnabled()) {
             LayoutTransition transition = new LayoutTransition();
-            transition.setDuration(210);
+            transition.setAnimateParentHierarchy(false);transition.setDuration(185);
             setLayoutTransition(transition);
         }
     }
@@ -131,7 +192,7 @@ final class ActivityDock extends LinearLayout {
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                     if (!isAttachedToWindow() || data != artwork) return;
                     GradientDrawable shade = new GradientDrawable();
-                    shade.setColor(paper ? 0xbafffdf9 : 0xa6090a0d);
+                    shade.setColor("picture".equals(content)?0x12000000:paper ? 0xbafffdf9 : 0xa6090a0d);
                     shade.setCornerRadius(dp(22));
                     shade.setStroke(dp(1), 0x45ffffff);
                     LayerDrawable layers = new LayerDrawable(new Drawable[]{surface, image, shade});
@@ -231,29 +292,41 @@ final class ActivityDock extends LinearLayout {
         removeCallbacks(refresh);
         pollTransfer();
         renderStatus();
-        if (foreground) postDelayed(refresh, downloads != null || deadline > System.currentTimeMillis()
-            ? 1000 : 60000 - System.currentTimeMillis() % 60000);
+        if (foreground) postDelayed(refresh, opened() || downloads != null || deadline > System.currentTimeMillis()
+            ? 1000 : 5000);
     }
 
     private void renderStatus() {
-        if(side && actions.getVisibility()!=VISIBLE){
-            status.setText(transfer!=null?"↓":deadline>System.currentTimeMillis()?"◷":progress<100?progress+"%":android.text.format.DateFormat.format("HH:mm",System.currentTimeMillis()));
-            status.setContentDescription("Abrir actividades");
-            return;
+        if(cards.isEmpty())return;
+        android.media.AudioManager audio=getContext().getSystemService(android.media.AudioManager.class);
+        boolean music=enabled.contains("media") && audio!=null && audio.isMusicActive();
+        long now=System.currentTimeMillis(), left=Math.max(0,(deadline-now+999)/1000);
+        String timer=String.format(Locale.ROOT,"%d:%02d",left/60,left%60);
+        String time=android.text.format.DateFormat.format("HH:mm",now).toString();
+        String label=time;
+        if(enabled.contains("download")&&transfer!=null)label=transfer;
+        else if(enabled.contains("focus")&&left>0)label="◷ "+timer;
+        else if(progress<100)label="↓ "+progress+"%";
+        else if(music)label=mini?"♫  "+time:"♫  Audio activo";
+        else if(wide)label=android.text.format.DateFormat.format("EEE d · HH:mm",now).toString();
+        status.setContentDescription(opened()?"Contraer isla":"Abrir actividades");
+        status.setText(opened()?"⌃   "+label:!"live".equals(content)?"":side?(music?"♫":time):label+"  ⌄");
+        if(!opened())return;
+        String line=android.text.format.DateFormat.format("EEE d MMM · HH:mm:ss",now).toString();
+        switch(cards.get(current)){
+            case "power":
+                android.os.BatteryManager battery=getContext().getSystemService(android.os.BatteryManager.class);
+                int percent=battery.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                line=percent<0?"Sin datos":(battery.isCharging()?"Cargando":"Batería")+" · "+percent+"%";break;
+            case "network":
+                android.net.ConnectivityManager net=getContext().getSystemService(android.net.ConnectivityManager.class);
+                android.net.NetworkCapabilities caps=net.getNetworkCapabilities(net.getActiveNetwork());
+                line=caps==null?"Sin red":caps.hasTransport(4)?"VPN":caps.hasTransport(1)?"Wi-Fi":caps.hasTransport(0)?"Datos móviles":"Otra red";break;
+            case "media":line=music?"♫  Reproduciendo audio":"Sin audio activo";break;
+            case "focus":line=left>0?"Enfoque · "+timer:"Sin sesión activa";break;
+            case "download":line=transfer!=null?transfer:"Sin descargas activas";break;
         }
-        status.setContentDescription(null);
-        long remaining = Math.max(0, deadline - System.currentTimeMillis());
-        if (transfer != null && (remaining == 0 || (System.currentTimeMillis()/5000)%2 == 0)) {
-            status.setText(transfer);
-            return;
-        }
-        if (remaining > 0) {
-            long seconds = (remaining + 999) / 1000;
-            status.setText(String.format(Locale.ROOT, "Enfoque %d:%02d", seconds / 60, seconds % 60));
-        } else {
-            status.setText(progress < 100 ? "Cargando " + progress + "%" : android.text.format.DateFormat.format("EEE d  ·  HH:mm", System.currentTimeMillis()) + "  ⌄");
-        }
-
+        detail.setText(line);
     }
 
     @Override protected void onDetachedFromWindow() {

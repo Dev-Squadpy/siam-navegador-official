@@ -60,6 +60,10 @@ export async function openMobilePage(url, settings, privateMode = false, focusDe
         !privateMode && activeIslandPlacement(settings) !== "off" && artwork?.mode === "image"
           ? artwork.image
           : "",
+      notchShape: settings.notchShape,
+      notchSize: settings.notchSize,
+      notchContent: settings.notchContent,
+      notchWidgets: settings.notchWidgets?.join(","),
       islandFinish: settings.islandFinish || "ink",
       islandTypeface: settings.islandTypeface || "inherit",
       activityMotion:

@@ -2196,6 +2196,29 @@ app.whenReady().then(async () => {
     return media.drop(paths);
   });
   newTab();
+  require("./floating-notch.cjs")(window, () => {
+    const tab = tabs.find((t) => t.id === activeId);
+    if (
+      !settings.notchDesktop ||
+      settings.activityPlacement === "hidden" ||
+      !tab ||
+      tab.private ||
+      policy ||
+      tor.enabled
+    )
+      return null;
+    const d = downloads.list().find((x) => !x.private && x.status === "progressing");
+    return {
+      settings,
+      deadline: organizer.focus?.deadline,
+      audio: tabs.find((t) => !t.private && t.audible && !t.muted)?.title,
+      transfer: d
+        ? d.total > 0
+          ? Math.floor((d.received / d.total) * 100) + "%"
+          : "En curso"
+        : "",
+    };
+  });
   await window.loadFile(path.join(__dirname, "../dist/index.html"));
   if (savedTabs.length) {
     tabs = [];

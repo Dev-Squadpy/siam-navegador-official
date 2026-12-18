@@ -1,3 +1,12 @@
+export const notchOptions = {
+  media: "Música",
+  download: "Descargas",
+  focus: "Enfoque",
+  agenda: "Agenda",
+  power: "Batería",
+  network: "Conexión",
+  ai: "Asistente IA",
+};
 export const ECOSYSTEMS = {
   independent: { name: "Independiente", links: [] },
   google: {
@@ -102,6 +111,14 @@ export function cleanExperience(input, cleanImage, defaults) {
       : input.activityPlacement === "off" && !input.simpleLayout
         ? "hidden"
         : "auto",
+    notchShape: input.notchShape === "edge" ? "edge" : "pill",
+    notchSize: ["mini", "wide"].includes(input.notchSize) ? input.notchSize : "normal",
+    notchContent: ["clean", "picture"].includes(input.notchContent) ? input.notchContent : "live",
+    notchDesktop: input.notchDesktop === true,
+    notchHover: input.notchHover === true,
+    notchWidgets: Array.isArray(input.notchWidgets)
+      ? Object.keys(notchOptions).filter((k) => input.notchWidgets.includes(k))
+      : Object.keys(notchOptions),
     islandFinish: ["ink", "aurora", "paper"].includes(input.islandFinish)
       ? input.islandFinish
       : "ink",

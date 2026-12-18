@@ -1,12 +1,17 @@
 # Siam
 
-Navegador personalizable para Windows y Android. **0.25.0 · Alfa**
+Navegador personalizable para Windows y Android. **0.26.0 · Alfa**
 
-[Descargas](#descargar-e-instalar) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.25.md) · [Publicación del código](docs/PUBLICACION.md) · [Cambios](CHANGELOG.md)
+[Descargas](#descargar-e-instalar) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.26.md) · [Publicación del código](docs/PUBLICACION.md) · [Cambios](CHANGELOG.md)
 
 ![Islas animadas y barra de navegación de Siam](docs/screenshots/islas-0.21.webp)
 
 Vista de Chromium con una descarga y una sesión de audio de ejemplo. [Vista de la interfaz](docs/screenshots/islas-0.21.webp).
+
+## Novedades de 0.26
+
+- Elige isla o notch en **Personalizar → Barras e islas**. Configura tamaño, fondo y actividades.
+- La isla de Android flota sobre la página. En Windows puedes mostrar una barra al cambiar de ventana.
 
 ## Novedades de 0.25
 
@@ -57,9 +62,9 @@ El inicio viene sin imagen de fondo y con los widgets apagados. Gestiona los acc
 
 ## Descargar e instalar
 
-Los archivos de distribución son `Siam-0.25.0-win-x64.zip` y `Siam-0.25.0-android.apk`. El código base se distribuye aparte como `Siam-0.25.0-source.zip`. [Descarga la versión 0.25.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.25.0).
+Los archivos de distribución son `Siam-0.26.0-win-x64.zip` y `Siam-0.26.0-android.apk`. El código base se distribuye aparte como `Siam-0.26.0-source.zip`. [Descarga la versión 0.26.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.26.0).
 
-[Hashes SHA-256 de Windows y Android](docs/RELEASE-0.25-SHA256.txt).
+[Hashes SHA-256 de Windows y Android](docs/RELEASE-0.26-SHA256.txt).
 
 | Edición     | Formato                   | Uso                                                                                       |
 | ----------- | ------------------------- | ----------------------------------------------------------------------------------------- |
@@ -68,7 +73,7 @@ Los archivos de distribución son `Siam-0.25.0-win-x64.zip` y `Siam-0.25.0-andro
 
 Windows no tiene firma Authenticode. El APK verifica versión, recursos, alineación y firma. No se distribuye iOS. Linux/macOS conservan el código de escritorio, pero esta entrega no incluye sus paquetes ni pruebas físicas.
 
-El estado de la validación de esta versión está en las [notas de 0.25](docs/RELEASE-0.25.md#verificación).
+El estado de la validación de esta versión está en las [notas de 0.26](docs/RELEASE-0.26.md#verificación).
 
 ## Personalizar
 

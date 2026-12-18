@@ -34,9 +34,9 @@ public class BrowserActivity extends Activity {
     private Button back;
     private Button forward;
     private ProgressBar progress;
-    private ActivityDock activityDock;
+    private ActivityDock activityDock, secondaryDock;
     private void updateNavigation(){if(page==null)return;back.setEnabled(true);back.setContentDescription(page.canGoBack()?"Atrás":"Volver al inicio");forward.setEnabled(page.canGoForward());forward.setAlpha(page.canGoForward()?1f:0.35f);}
-    private void goBack(){if(activityDock!=null && activityDock.collapse())return;if(page!=null && page.canGoBack())page.goBack();else returnHome("home");}
+    private void goBack(){if(collapseDocks())return;if(page!=null && page.canGoBack())page.goBack();else returnHome("home");}
     private void returnHome(String action){Intent result=new Intent();result.putExtra("action",action);if(!privateSession()&&page!=null&&SafeUrl.web(page.getUrl())){result.putExtra("url",page.getUrl());String title=page.getTitle();result.putExtra("title",title==null?"":title.substring(0,Math.min(title.length(),200)));}setResult(RESULT_OK,result);finish();}
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
     private int color(String value, int fallback) {
@@ -81,7 +81,7 @@ public class BrowserActivity extends Activity {
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
         address.setImeOptions(EditorInfo.IME_ACTION_GO);
         address.setContentDescription("Buscar o escribir una dirección");
-        address.setOnFocusChangeListener((v, focused)->{if(focused && activityDock!=null)activityDock.collapse();});
+        address.setOnFocusChangeListener((v, focused)->{if(focused)collapseDocks();});
         address.setOnEditorActionListener((view,action,event) -> {
             if(action == EditorInfo.IME_ACTION_GO) {
                 navigate(address.getText().toString());
@@ -144,7 +144,7 @@ public class BrowserActivity extends Activity {
         });
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setProgressTintList(android.content.res.ColorStateList.valueOf(foreground));
         page.setWebChromeClient(new WebChromeClient() {
-            @Override public void onProgressChanged(WebView view,int value){progress.setProgress(value);progress.setVisibility(value<100?android.view.View.VISIBLE:android.view.View.INVISIBLE);if(activityDock!=null)activityDock.setPageProgress(value);}
+            @Override public void onProgressChanged(WebView view,int value){progress.setProgress(value);progress.setVisibility(value<100?android.view.View.VISIBLE:android.view.View.INVISIBLE);if(activityDock!=null)activityDock.setPageProgress(value);if(secondaryDock!=null)secondaryDock.setPageProgress(value);}
             @Override public void onPermissionRequest(PermissionRequest request) { request.deny(); }
         });
         page.setDownloadListener((download,userAgent,disposition,mime,size)->{
@@ -178,36 +178,52 @@ public class BrowserActivity extends Activity {
                 getIntent().getLongExtra("focusDeadline",0), getIntent().getBooleanExtra("activityMotion",false),
                 () -> returnHome("activity-ai"), () -> returnHome("home"),
                 () -> returnHome("tabs"), () -> returnHome("activity-focus"), page::reload);
-            if (!lowerDock && !sideDock) addActivityDock(root);
+
         }
         if(!bottom) {root.addView(toolbar,controls);root.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));}
-        if(sideDock && activityDock!=null){
-            android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
-            frame.addView(page);
-            activityDock.sideMode();
-            frame.addView(activityDock,new android.widget.FrameLayout.LayoutParams(-2,-2,android.view.Gravity.END|android.view.Gravity.CENTER_VERTICAL));
-            page.setOnTouchListener((v,event)->{if(event.getAction()==android.view.MotionEvent.ACTION_DOWN)activityDock.collapse();return false;});
-            root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
-        }else root.addView(page,new LinearLayout.LayoutParams(-1,0,1));
+        android.widget.FrameLayout frame=new android.widget.FrameLayout(this);
+        frame.addView(page,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        if(activityDock!=null){
+            addActivityDock(frame,activityDock,sideDock,lowerDock);
+            if("both".equals(activityPlacement)){
+                secondaryDock=new ActivityDock(this,getIntent().getStringExtra("islandFinish"),
+                    getIntent().getStringExtra("islandTypeface"),0,getIntent().getBooleanExtra("activityMotion",false),
+                    ()->returnHome("activity-ai"),()->returnHome("home"),()->returnHome("tabs"),()->returnHome("activity-focus"),page::reload);
+                addActivityDock(frame,secondaryDock,false,true);
+            }
+            page.setOnTouchListener((v,event)->{if(event.getActionMasked()==0)collapseDocks();return false;});
+        }
+        root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
         if(bottom) {root.addView(progress,new LinearLayout.LayoutParams(-1,dp(2)));root.addView(toolbar,controls);}
-        if (activityDock != null && lowerDock) addActivityDock(root);
+
         setContentView(root);
         if(android.os.Build.VERSION.SDK_INT >= 33)
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::goBack);
         page.loadUrl(url);
     }
-    private void addActivityDock(LinearLayout root) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2,-2);
-        params.gravity = android.view.Gravity.CENTER_HORIZONTAL;
-        params.setMargins(0,dp(4),0,dp(4));
-        root.addView(activityDock,params);
+    private boolean collapseDocks(){
+        boolean a=activityDock!=null && activityDock.collapse();
+        return (secondaryDock!=null && secondaryDock.collapse()) || a;
+    }
+    private void addActivityDock(android.widget.FrameLayout frame,ActivityDock dock,boolean side,boolean lower){
+        boolean edge="edge".equals(getIntent().getStringExtra("notchShape"));
+        int margin=edge?0:dp(6);
+        int gravity=side?android.view.Gravity.END|android.view.Gravity.CENTER_VERTICAL:
+            android.view.Gravity.CENTER_HORIZONTAL|(lower?android.view.Gravity.BOTTOM:android.view.Gravity.TOP);
+        android.widget.FrameLayout.LayoutParams p=new android.widget.FrameLayout.LayoutParams(-2,-2,gravity);
+        p.setMargins(margin,margin,margin,margin);
+        dock.configure(getIntent(),side,lower,()->{
+            ActivityDock other=dock==activityDock?secondaryDock:activityDock;
+            if(other!=null)other.collapse();
+        });
+        frame.addView(dock,p);
     }
     @Override protected void onResume() {
         super.onResume();
-        if (activityDock != null) activityDock.setForeground(true);
+        if (activityDock != null) activityDock.setForeground(true); if(secondaryDock!=null)secondaryDock.setForeground(true);
     }
     @Override protected void onPause() {
-        if (activityDock != null) activityDock.setForeground(false);
+        if (activityDock != null) activityDock.setForeground(false); if(secondaryDock!=null)secondaryDock.setForeground(false);
         super.onPause();
     }
     private Button button(String text, String label, Runnable action) {

@@ -1,5 +1,9 @@
 ## 0.22.0
 
+## 0.26.0
+
+- Notch al borde, selector de actividades, capa flotante opcional en Windows y tamaño independiente del GIF en Android.
+
 ## 0.25.0
 
 - Diez utilidades en la isla, ajustes rápidos y protección de publicaciones existentes en GitHub Actions.
