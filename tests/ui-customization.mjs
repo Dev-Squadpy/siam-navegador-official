@@ -186,7 +186,8 @@ try {
   await page.getByRole("button", { name: "Cerrar panel", exact: true }).click();
   expect(
     await page.locator(".shortcuts-section").evaluate((e) => getComputedStyle(e).borderTopWidth),
-  ).toBe("0px");
+  ).toBe("1px");
+  await expect(page.locator(".app")).toHaveAttribute("data-home-surface", "plain");
   await page.getByRole("button", { name: "Personalizar", exact: true }).click();
   await page.getByRole("button", { name: "Todos los ajustes", exact: true }).click();
   await selectSettings(page, "Inicio y personalización");
@@ -292,6 +293,7 @@ try {
     page.getByRole("button", { name: "Personal · Cambiar espacio", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Opciones del navegador", exact: true }).click();
+  await page.getByRole("button", { name: "Tu espacio", exact: true }).click();
   await page.getByRole("button", { name: "Importar datos de navegadores", exact: true }).click();
   await page.getByLabel("Exportaciones de navegadores", { exact: true }).setInputFiles({
     name: "marcadores.html",
@@ -312,6 +314,7 @@ try {
     page.getByRole("button", { name: "Uno importado example.org", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Opciones del navegador", exact: true }).click();
+  await page.getByRole("button", { name: "Herramientas", exact: true }).click();
   await page.getByRole("button", { name: "Molly", exact: true }).click();
   await page.getByRole("button", { name: "Motores", exact: true }).click();
   await page.getByLabel("Tipo de motor", { exact: true }).selectOption("ollama");
@@ -357,6 +360,7 @@ try {
   }
   await page.getByRole("button", { name: "Cerrar panel", exact: true }).click();
   await page.getByRole("button", { name: "Opciones del navegador", exact: true }).click();
+  await page.getByRole("button", { name: "Herramientas", exact: true }).click();
   await page.getByRole("button", { name: "Herramientas de página", exact: true }).click();
   await page.getByText("Utilidades locales · archivos y texto", { exact: true }).click();
   await page
@@ -369,6 +373,7 @@ try {
   await page.screenshot({ path: "artifacts/personalizable-desktop.png" });
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Opciones del navegador", exact: true }).click();
   await page.getByRole("button", { name: "Mostrar colecciones", exact: true }).click();
   await expect(page.locator(".workspace-sidebar")).toBeVisible();
   expect(
@@ -440,7 +445,7 @@ try {
   await expect(page.locator(".app")).toHaveAttribute("data-effects", "reduced");
   expect(errors).toEqual([]);
   console.log(
-    "PASS: optional widgets, unboxed shortcuts, column modes/width, GIF and sounds, independent web profiles, selective import, real Molly API + SQLite, installed Scrapling, local hashes, accessibility and mobile; Chromium sandbox enabled.",
+    "PASS: optional widgets, shortcut cards, column modes/width, GIF and sounds, independent web profiles, selective import, real Molly API + SQLite, installed Scrapling, local hashes, accessibility and mobile; Chromium sandbox enabled.",
   );
 } finally {
   await browser?.close();

@@ -101,7 +101,7 @@ const GROUPS = [
     ],
   },
 ];
-export function BrowserMenu({ state, tab, desktop, open, act, close, version }) {
+export function BrowserMenu({ collections, state, tab, desktop, open, act, close, version }) {
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState("root");
   const normalized = query.trim().toLocaleLowerCase();
@@ -217,6 +217,8 @@ export function BrowserMenu({ state, tab, desktop, open, act, close, version }) 
               <div>
                 {row("settings", Settings2, "Ajustes")}
                 {row("personalize", Palette, "Personalizar inicio")}
+                {collections &&
+                  row("collections", Layers, "Mostrar colecciones", null, collections)}
                 {row("space", UserRound, "Tu espacio", null, () => setCategory("space"))}
               </div>
             </section>
