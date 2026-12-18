@@ -1631,6 +1631,14 @@ function App() {
             )}
             {panel === "menu" && (
               <BrowserMenu
+                collections={
+                  smallScreen && settings.tabLayout !== "vertical"
+                    ? () => {
+                        setPanel(null);
+                        setSidebarOpen(true);
+                      }
+                    : null
+                }
                 state={state}
                 tab={tab}
                 desktop={desktop}
