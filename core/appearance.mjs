@@ -16,6 +16,7 @@ export const SURFACES = {
   global: "Todo el navegador",
   page: "Página",
   sidebar: "Columna",
+  search: "Buscador",
   chrome: "Barra y pestañas",
   island: "Islas de actividad",
   frame: "Bordes",
@@ -27,6 +28,7 @@ export const APPEARANCE_DEFAULTS = {
   sidebarWidth: 240,
   sidebarMode: "full",
   shortcutGap: 8,
+  typeZones: {},
   surfaceStyles: {},
   widgetOpacity: 80,
   homeReadability: "solid",
@@ -39,6 +41,12 @@ export function cleanAppearance(input = {}, image = () => "") {
     Number.isFinite(input[key])
       ? Math.max(min, Math.min(max, Math.round(input[key])))
       : APPEARANCE_DEFAULTS[key];
+  const typeZones = Object.fromEntries(
+    ["app", "sidebar", "island", "search", "calendar", "chrome"].flatMap((k) => {
+      const v = input.typeZones?.[k];
+      return typeof v === "string" && /^[a-z0-9-]{1,64}$/.test(v) ? [[k, v]] : [];
+    }),
+  );
   const surfaceStyles = {};
   for (const key of Object.keys(SURFACES)) {
     const s = input.surfaceStyles?.[key];
@@ -79,6 +87,7 @@ export function cleanAppearance(input = {}, image = () => "") {
     widgetOpacity: bounded("widgetOpacity", 0, 100),
     frameWidth: bounded("frameWidth", 0, 16),
     surfaceStyles,
+    typeZones,
   };
 }
 export function surfaceBackground(surface, fallback) {

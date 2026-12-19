@@ -1,5 +1,9 @@
 import { ECOSYSTEMS } from "../core/experience.mjs";
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { CloudSun } from "lucide-react";
+const FullWeather = lazy(() =>
+  import("./dashboard-widgets").then((m) => ({ default: m.WeatherWidget })),
+);
 const DashboardWidgets = lazy(() =>
   import("./dashboard-widgets").then((m) => ({ default: m.DashboardWidgets })),
 );
@@ -51,6 +55,7 @@ const STANDARD_ICONS = {
   tools: PanelsTopLeft,
   notes: NotebookPen,
   calendar: CalendarDays,
+  weather: CloudSun,
   feeds: Rss,
   mail: Mail,
   panels: Columns2,
@@ -85,6 +90,7 @@ export const PERSONAL_SECTIONS = [
   ["notes", "Notas"],
   ["tasks", "Tareas"],
   ["calendar", "Calendario"],
+  ["weather", "Clima"],
   ["feeds", "Fuentes"],
   ["mail", "Correo"],
   ["panels", "Paneles web"],
@@ -487,10 +493,6 @@ export function ToolsPanel({ tab, tabs, state, act, notify, desktop, onClose }) 
     </div>
   );
 }
-const localDate = (value) => {
-  const d = new Date(value);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-};
 export function OrganizerPanel({
   section,
   organizer,
@@ -508,8 +510,6 @@ export function OrganizerPanel({
     [body, setBody] = useState(""),
     [url, setURL] = useState(""),
     [editing, setEditing] = useState(null),
-    [start, setStart] = useState(() => localDate(Date.now())),
-    [end, setEnd] = useState(() => localDate(Date.now() + 3600000)),
     [pass, setPass] = useState(""),
     [pending, setPending] = useState(null),
     [chainSteps, setChainSteps] = useState(["new-tab", "theme-dark"]),
@@ -646,67 +646,11 @@ export function OrganizerPanel({
           {!data.notes.length && <p className="empty-personal">Tu próxima idea empieza aquí.</p>}
         </>
       )}
-      {section === "calendar" && (
-        <>
-          <MonthCalendar
-            events={data.events}
-            onChoose={(date) => {
-              setStart(`${date}T09:00`);
-              setEnd(`${date}T10:00`);
-            }}
-          />
-          <p className="drawer-intro">
-            Agenda local en la zona horaria del equipo. Importa y exporta eventos simples ICS; sin
-            CalDAV, invitaciones ni avisos automáticos.
-          </p>
-          <label className="field-label">
-            Título del evento
-            <input value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <label className="field-label">
-            Inicio del evento
-            <input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
-          </label>
-          <label className="field-label">
-            Fin del evento
-            <input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} />
-          </label>
-          <label className="field-label">
-            Detalles del evento
-            <textarea
-              rows={3}
-              value={body}
-              maxLength={2000}
-              onChange={(e) => setBody(e.target.value)}
-            />
-          </label>
-          <button
-            className="primary-button full"
-            disabled={!title.trim()}
-            onClick={async () => {
-              if (data.events.length >= 250) return notify("Máximo 250 eventos.");
-              if (!Number.isFinite(Date.parse(start)) || !Number.isFinite(Date.parse(end)))
-                return notify("Completa las fechas del evento.");
-              const event = {
-                id: crypto.randomUUID(),
-                title,
-                start: new Date(start).toISOString(),
-                end: new Date(end).toISOString(),
-                notes: body,
-                url: tab.private ? "" : localWebURL(tab.url),
-              };
-              if (!cleanOrganizer({ events: [event] }).events.length)
-                return notify(
-                  "Usa fechas válidas entre 2000 y 2100, con el fin después del inicio.",
-                );
-              if (Date.parse(event.end) < Date.parse(event.start))
-                return notify("El fin debe ser posterior al inicio.");
-              await patch("events", [...data.events, event]);
-              reset();
-            }}
-          >
-            Añadir evento
-          </button>
+      {section === "calendar" && tab.private && (
+        <p>El calendario y las tareas están ocultos en la sesión privada.</p>
+      )}
+      {section === "calendar" && !tab.private && (
+        <MonthCalendar data={data} patch={patch} tab={tab} notify={notify}>
           <div className="card-actions">
             <button
               className="secondary-button"
@@ -742,19 +686,16 @@ export function OrganizerPanel({
               />
             </label>
           </div>
-          {[...data.events]
-            .sort((a, b) => a.start.localeCompare(b.start))
-            .map((ev) => (
-              <article className="personal-card" key={ev.id}>
-                <time>{new Date(ev.start).toLocaleString("es")}</time>
-                <strong>{ev.title}</strong>
-                <p>{ev.notes}</p>
-                <button className="text-button" onClick={() => remove("events", ev.id)}>
-                  Eliminar evento {ev.title}
-                </button>
-              </article>
-            ))}
-        </>
+        </MonthCalendar>
+      )}
+      {section === "weather" && (
+        <Suspense fallback={<p>Clima…</p>}>
+          <FullWeather
+            full
+            privateMode={tab.private}
+            networkBlocked={state.tor?.enabled || !!state.managed?.enabled}
+          />
+        </Suspense>
       )}
       {section === "feeds" && (
         <>

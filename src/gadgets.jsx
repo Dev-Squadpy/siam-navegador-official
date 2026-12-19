@@ -2,18 +2,28 @@ import React, { useState, useRef } from "react";
 import { Pocket } from "./pocket";
 import { islandTools } from "../core/island-tools.mjs";
 import { WeatherWidget } from "./dashboard-widgets";
-import { ChevronLeft, Blocks, X } from "lucide-react";
-export function Gadgets({ pocket, setPocket, launch, go, state, children, close }) {
+import {
+  ChevronLeft,
+  X,
+  LayoutGrid,
+  Wrench,
+  CircleDot,
+  PanelsTopLeft,
+  Sparkles,
+} from "lucide-react";
+export function Gadgets({ pocket, setPocket, launch, go, state, children, close, askAI }) {
   const [group, setGroup] = useState("Hoy"),
     [tool, setTool] = useState(null),
     [input, setInput] = useState(""),
     [result, show] = useState(""),
     [query, search] = useState("");
   const request = useRef(0);
+  const [menu, showMenu] = useState(false);
   function choose(g, t = null) {
     request.current++;
     setTool(t);
     setGroup(g);
+    showMenu(g !== "Hoy");
     setInput("");
     show("");
     search("");
@@ -21,19 +31,33 @@ export function Gadgets({ pocket, setPocket, launch, go, state, children, close 
   const groups = [...new Set(islandTools.map((t) => t.group))];
   return (
     <>
-      <nav className="g-tabs">
-        <button onClick={() => choose("Hoy")} aria-pressed={group === "Hoy"}>
-          Hoy
-        </button>
-        <button onClick={() => choose("Apps")} aria-pressed={group === "Apps"}>
-          Apps
-        </button>
-        <button onClick={() => choose("Útiles")} aria-pressed={group === "Útiles"}>
-          <Blocks size={14} /> Útiles
-        </button>
-        <button aria-pressed={group === "Panel"} onClick={() => choose("Panel")}>
-          Panel
-        </button>
+      <nav data-compact={!menu} className="g-tabs" aria-label="Vistas de la isla">
+        {!menu && (
+          <button aria-label="Más vistas" onClick={() => showMenu(true)}>
+            <LayoutGrid size={17} />
+          </button>
+        )}{" "}
+        {menu && (
+          <>
+            <button onClick={() => choose("Hoy")} aria-pressed={group === "Hoy"}>
+              <CircleDot size={15} /> Hoy
+            </button>
+            <button onClick={() => choose("Apps")} aria-pressed={group === "Apps"}>
+              <LayoutGrid size={15} /> Apps
+            </button>
+            <button onClick={() => choose("Útiles")} aria-pressed={group === "Útiles"}>
+              <Wrench size={15} /> Útiles
+            </button>
+            <button aria-pressed={group === "Panel"} onClick={() => choose("Panel")}>
+              <PanelsTopLeft size={15} /> Panel
+            </button>
+          </>
+        )}
+        {askAI && menu && (
+          <button className="orbit-ai" onClick={askAI} aria-label="Pedir ayuda a la IA">
+            <Sparkles size={17} />
+          </button>
+        )}
         <button onClick={close} aria-label="Contraer isla">
           <X size={17} />
         </button>
@@ -50,6 +74,16 @@ export function Gadgets({ pocket, setPocket, launch, go, state, children, close 
           {Object.entries({
             calendar: "Agenda",
             notes: "Notas",
+            media: "Conversión",
+            weather: "Pronóstico",
+            research: "Investigación",
+            molly: "Molly AI",
+            feeds: "Fuentes",
+            mail: "Correo",
+            panels: "Paneles web",
+            chains: "Rutinas",
+            transfer: "Transferencia",
+            downloads: "Descargas",
             tasks: "Tareas",
             focus: "Enfoque",
             bookmarks: "Favoritos",

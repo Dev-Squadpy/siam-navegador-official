@@ -1,5 +1,6 @@
+import { localArt } from "./local-art.js";
 import React, { useEffect, useState } from "react";
-import { cleanImage } from "../core/personalization.mjs";
+
 import {
   WIDGETS,
   SURFACES,
@@ -289,7 +290,7 @@ export function AppearanceEditor({ settings, update, notify }) {
             <input
               aria-label={`Imagen o GIF de ${SURFACES[target]}`}
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
+              accept="image/*"
               disabled={imageBusy}
               onChange={async (e) => {
                 const file = e.target.files?.[0];
@@ -297,36 +298,7 @@ export function AppearanceEditor({ settings, update, notify }) {
                 if (!file) return;
                 setImageBusy(true);
                 try {
-                  if (file.size > 8000000) throw Error("Usa una imagen de hasta 8 MB");
-                  const bitmap = await createImageBitmap(file);
-                  const valid =
-                    bitmap.width <= 8192 &&
-                    bitmap.height <= 8192 &&
-                    bitmap.width * bitmap.height <= 32000000;
-                  let asset = file;
-                  if (valid && file.type !== "image/gif") {
-                    const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
-                    const canvas = document.createElement("canvas");
-                    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-                    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-                    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-                    asset = await new Promise((resolve) =>
-                      canvas.toBlob(resolve, "image/webp", 0.8),
-                    );
-                  }
-                  bitmap.close();
-                  if (!valid) throw Error("Máximo 8192 × 8192 píxeles y 32 megapíxeles");
-                  if (!asset || asset.size > 512000)
-                    throw Error(
-                      "El fondo optimizado debe ocupar hasta 500 KB. Elige una imagen más pequeña; los GIF se conservan sin convertir.",
-                    );
-                  const data = await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(reader.result);
-                    reader.onerror = reject;
-                    reader.readAsDataURL(asset);
-                  });
-                  if (!cleanImage(data)) throw Error("Imagen no válida");
+                  const data = await localArt(file);
                   await patch({ image: data });
                 } catch (err) {
                   notify(err.message);

@@ -36,7 +36,8 @@ export function weatherURL(place) {
   u.search = new URLSearchParams({
     latitude: String(place.latitude),
     longitude: String(place.longitude),
-    current: "temperature_2m,weather_code,wind_speed_10m",
+    current: "temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,apparent_temperature",
+    hourly: "temperature_2m,weather_code,precipitation_probability",
     daily: "temperature_2m_max,temperature_2m_min,weather_code",
     timezone: "auto",
     forecast_days: "5",
@@ -68,6 +69,30 @@ export function cleanWeather(data) {
       : [],
   );
   return {
+    humidity: Number.isFinite(c.relative_humidity_2m) ? c.relative_humidity_2m : null,
+    apparent: Number.isFinite(c.apparent_temperature) ? c.apparent_temperature : null,
+    hours: (Array.isArray(data.hourly?.time) ? data.hourly.time : [])
+      .slice(0, 120)
+      .flatMap((t, i) => {
+        const v = data.hourly.temperature_2m?.[i],
+          rain = data.hourly.precipitation_probability?.[i];
+        return typeof t === "string" &&
+          typeof c.time === "string" &&
+          t >= c.time.slice(0, 13) &&
+          Number.isFinite(v) &&
+          v >= -100 &&
+          v <= 80
+          ? [
+              {
+                time: t.slice(11, 16),
+                temperature: v,
+                rain: Number.isFinite(rain) ? rain : null,
+                code: data.hourly.weather_code?.[i],
+              },
+            ]
+          : [];
+      })
+      .slice(0, 6),
     temperature: c.temperature_2m,
     code: c.weather_code,
     wind: Number.isFinite(c.wind_speed_10m) ? c.wind_speed_10m : null,

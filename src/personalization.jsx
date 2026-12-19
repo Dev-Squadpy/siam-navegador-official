@@ -1,3 +1,4 @@
+import { localArt } from "./local-art.js";
 import React, { useEffect, useRef, useState } from "react";
 import {
   cleanPersonalization,
@@ -45,26 +46,12 @@ export function Personalization({ settings, update, notify }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (
-      file.size > 8_000_000 ||
-      !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)
-    )
-      return notify("Usa PNG, JPEG, GIF o WebP de hasta 8 MB.");
     try {
-      const bitmap = await createImageBitmap(file);
-      const valid = bitmap.width <= 8192 && bitmap.height <= 8192;
-      bitmap.close();
-      if (!valid) throw Error("Imagen demasiado grande: máximo 8192 × 8192.");
-      const data = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      const data = await localArt(file);
       const clean = cleanPersonalization({ wallpaperImage: data });
       if (!clean.wallpaperImage) throw Error("Imagen no válida.");
       await update(
-        file.type === "image/gif"
+        data.startsWith("data:image/gif")
           ? {
               wallpaper: "none",
               surfaceStyles: {
@@ -208,11 +195,7 @@ export function Personalization({ settings, update, notify }) {
       ])}
       <label className="field-label">
         Subir fondo (PNG, JPEG, WebP, GIF · 8 MB)
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          onChange={uploadImage}
-        />
+        <input type="file" accept="image/*" onChange={uploadImage} />
       </label>
       {settings.wallpaperImage && (
         <button

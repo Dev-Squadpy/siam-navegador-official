@@ -1,3 +1,4 @@
+import { TypeStyles } from "./type-library.jsx";
 import { HomeShortcut } from "./home-shortcut";
 import { ActivityIsland, useSystemActivity } from "./activity-island";
 import { AI_SERVICES, activeIslandPlacement, shortcutURL } from "../core/experience.mjs";
@@ -73,6 +74,9 @@ const QuickPersonalize = lazy(() =>
 );
 const LifePanel = lazy(() => import("./life-tools.jsx").then((m) => ({ default: m.LifePanel })));
 import "./life-tools.css";
+import "./orbit.css";
+import "./planner.css";
+import "./finish.css";
 const ServiceCenter = lazy(() =>
   import("./service-center.jsx").then((m) => ({ default: m.ServiceCenter })),
 );
@@ -456,12 +460,18 @@ function App() {
     lastMediaPending.current = pending;
   }, [state?.media?.pending]);
   useEffect(() => {
-    act("overlay", !!panel || bookmarkForm || sidebarOpen);
-  }, [panel, bookmarkForm, sidebarOpen]);
+    act("overlay", !!panel || bookmarkForm || sidebarOpen || !!expandedActivity);
+  }, [panel, bookmarkForm, sidebarOpen, expandedActivity]);
   useEffect(() => {
     if (!contentRef.current) return;
     const update = () => {
       const r = contentRef.current.getBoundingClientRect();
+      const shell = contentRef.current.closest(".main-shell");
+      if (shell) {
+        const box = shell.getBoundingClientRect();
+        shell.style.setProperty("--page-top", Math.max(0, r.top - box.top) + "px");
+        shell.style.setProperty("--page-bottom", Math.max(0, box.bottom - r.bottom) + "px");
+      }
       invoke("bounds", {
         x: r.x,
         y: r.y,
@@ -812,6 +822,7 @@ function App() {
       data-simple={settings.simpleLayout}
       data-activity={tab.private ? "off" : activities}
       data-activity-reserve={desktop && tab.url !== "bruma://inicio"}
+      data-on-start={tab.url === "bruma://inicio"}
       data-native={mobile ? "android" : desktop ? "desktop" : "web"}
       data-home-readability={settings.homeReadability}
       data-nav-bottom={
@@ -855,6 +866,7 @@ function App() {
         if (settings.gestures) e.preventDefault();
       }}
     >
+      <TypeStyles settings={settings} />
       <SurfaceLayer target="global" settings={settings} />
       {settings.customFont && (
         <style>{`@font-face {font-family: SiamCustom; src: url("${settings.customFont}"); font-display: swap;}`}</style>
@@ -986,43 +998,48 @@ function App() {
                   <span>{state.identity?.name || "Personal"}</span>
                   <ChevronDown size={13} />
                 </button>
-                <nav className="sidebar-favorites" aria-label="Accesos rápidos">
-                  {[
-                    ...state.bookmarks.map((b) => ({ ...b, favicon: faviconFor(state, b.url) })),
-                    ...shortcuts
-                      .filter((s) => !settings.hiddenDefaultLinks?.includes(`https://${s.host}`))
-                      .map((s) => ({ ...s, url: `https://${s.host}` })),
-                  ]
-                    .filter((s, i, all) => all.findIndex((other) => other.url === s.url) === i)
-                    .slice(0, 6)
-                    .map((s) => (
-                      <button
-                        key={s.url}
-                        aria-label={`Ir a ${s.title}`}
-                        title={s.title}
-                        onClick={() => {
-                          navigate(s.url);
-                          setSidebarOpen(false);
-                        }}
-                      >
-                        {s.brand && !faviconFor(state, s.url) ? (
-                          <img src={`./icons/${s.brand}.svg`} width="20" height="20" alt="" />
-                        ) : (
-                          <SiteIcon value={faviconFor(state, s.url) || s.favicon} size={20} />
-                        )}
-                      </button>
-                    ))}
-                  <button
-                    aria-label="Organizar accesos rápidos"
-                    title="Organizar accesos rápidos"
-                    onClick={() => {
-                      setSidebarOpen(false);
-                      openPanel("bookmarks");
-                    }}
-                  >
-                    <Bookmark size={17} />
-                  </button>
-                </nav>
+                {(state.bookmarks.length > 0 ||
+                  shortcuts.some(
+                    (s) => !settings.hiddenDefaultLinks?.includes(`https://${s.host}`),
+                  )) && (
+                  <nav className="sidebar-favorites" aria-label="Accesos rápidos">
+                    {[
+                      ...state.bookmarks.map((b) => ({ ...b, favicon: faviconFor(state, b.url) })),
+                      ...shortcuts
+                        .filter((s) => !settings.hiddenDefaultLinks?.includes(`https://${s.host}`))
+                        .map((s) => ({ ...s, url: `https://${s.host}` })),
+                    ]
+                      .filter((s, i, all) => all.findIndex((other) => other.url === s.url) === i)
+                      .slice(0, 6)
+                      .map((s) => (
+                        <button
+                          key={s.url}
+                          aria-label={`Ir a ${s.title}`}
+                          title={s.title}
+                          onClick={() => {
+                            navigate(s.url);
+                            setSidebarOpen(false);
+                          }}
+                        >
+                          {s.brand && !faviconFor(state, s.url) ? (
+                            <img src={`./icons/${s.brand}.svg`} width="20" height="20" alt="" />
+                          ) : (
+                            <SiteIcon value={faviconFor(state, s.url) || s.favicon} size={20} />
+                          )}
+                        </button>
+                      ))}
+                    <button
+                      aria-label="Organizar accesos rápidos"
+                      title="Organizar accesos rápidos"
+                      onClick={() => {
+                        setSidebarOpen(false);
+                        openPanel("bookmarks");
+                      }}
+                    >
+                      <Bookmark size={17} />
+                    </button>
+                  </nav>
+                )}
               </>
             )}
             <button className="chrome-brand" aria-label="Inicio" onClick={() => act("home")}>
@@ -1259,7 +1276,7 @@ function App() {
                     <Brand variant={settings.brandVariant} customIcon={settings.customAppIcon} />
                   </div>
                   <div>
-                    <h1>siam</h1>
+                    <h1 className="sr-only">siam</h1>
                   </div>
                 </div>
                 {tab.private && (
@@ -1274,6 +1291,7 @@ function App() {
                     navigate(query);
                   }}
                 >
+                  <SurfaceLayer target="search" settings={settings} />
                   <select
                     aria-label="Buscador"
                     value={settings.searchEngine || "duckduckgo"}
@@ -1427,7 +1445,7 @@ function App() {
           onClick={() => setPanel(null)}
         >
           <section
-            className={`drawer ${panel === "setup" ? "setup-drawer" : ""} ${panel === "assistant" ? "assistant-drawer" : ""} ${panel === "menu" ? "menu-drawer" : ""} ${panel === "media" ? "media-drawer" : ""} ${panel === "research" ? "research-drawer" : ""}`}
+            className={`drawer ${panel === "calendar" || panel === "weather" ? "planner-drawer" : ""} ${panel === "setup" ? "setup-drawer" : ""} ${panel === "assistant" ? "assistant-drawer" : ""} ${panel === "menu" ? "menu-drawer" : ""} ${panel === "media" ? "media-drawer" : ""} ${panel === "research" ? "research-drawer" : ""}`}
             role="dialog"
             aria-modal="true"
             aria-label={

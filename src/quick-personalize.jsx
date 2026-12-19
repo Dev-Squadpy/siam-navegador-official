@@ -1,3 +1,5 @@
+import { TypeLibrary } from "./type-library.jsx";
+import { localArt } from "./local-art.js";
 import React, { useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -129,18 +131,7 @@ export function QuickPersonalize({
     if (!file) return;
     setBusy(true);
     try {
-      if (
-        file.size > 8000000 ||
-        !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)
-      )
-        throw Error("Usa una imagen de hasta 8 MB.");
-      const bitmap = await createImageBitmap(file);
-      const valid =
-        bitmap.width <= 8192 && bitmap.height <= 8192 && bitmap.width * bitmap.height <= 32000000;
-      bitmap.close();
-      if (!valid) throw Error("La imagen es demasiado grande.");
-      const data = cleanImage(await readFile(file));
-      if (!data) throw Error("Imagen no válida.");
+      const data = await localArt(file);
       await update({
         surfaceStyles: {
           ...settings.surfaceStyles,
@@ -241,6 +232,26 @@ export function QuickPersonalize({
       )}
       {page === "look" && (
         <>
+          <label className="field-label">
+            Logo de inicio e icono de interfaz
+            <input
+              type="file"
+              accept="image/*"
+              onChange={async (e) => {
+                let file = e.target.files[0];
+                e.target.value = "";
+                if (file)
+                  try {
+                    await update({ customAppIcon: await localArt(file, true) });
+                  } catch (err) {
+                    notify(err.message);
+                  }
+              }}
+            />
+          </label>
+          {settings.customAppIcon && (
+            <button onClick={() => update({ customAppIcon: "" })}>Restablecer logo</button>
+          )}
           <div className="theme-options">
             {themes.map((t) => (
               <button
@@ -257,6 +268,7 @@ export function QuickPersonalize({
             Superficie
             <select value={target} disabled={busy} onChange={(e) => setTarget(e.target.value)}>
               <option value="page">Inicio</option>
+              <option value="search">Buscador</option>
               <option value="sidebar">Columna</option>
               <option value="chrome">Barra</option>
               <option value="island">Islas de actividad</option>
@@ -297,13 +309,14 @@ export function QuickPersonalize({
                   : "Fondo de " +
                     {
                       sidebar: "la columna",
+                      search: "el buscador",
                       chrome: "la barra",
                       island: "las islas",
                       frame: "los bordes",
                     }[target]
               }
               type="file"
-              accept="image/png,image/jpeg,image/webp,image/gif"
+              accept="image/*"
               disabled={busy}
               onChange={upload}
             />
@@ -423,7 +436,7 @@ export function QuickPersonalize({
                 <input
                   type="file"
                   disabled={busy}
-                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  accept="image/*"
                   onChange={(e) => upload(e, id)}
                 />
               </label>
@@ -545,9 +558,11 @@ export function QuickPersonalize({
       )}
       {page === "fonts" && (
         <>
+          <TypeLibrary settings={settings} update={update} />
           <div className="font-stores">
             {[
               ["Google Fonts", "https://fonts.google.com/"],
+              ["Adobe Fonts", "https://fonts.adobe.com/"],
               ["Font Library", "https://fontlibrary.org/"],
             ].map(([name, url]) => (
               <button className="secondary-button" key={name} onClick={() => navigate(url)}>

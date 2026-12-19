@@ -64,7 +64,7 @@ public class BrowserActivity extends Activity {
         boolean island="notch".equals(getIntent().getStringExtra("presentation"));
         surface.setCornerRadius(floating ? dp(26) : 0);
         if(island) surface.setCornerRadii(new float[]{0,0,0,0,dp(26),dp(26),dp(26),dp(26)});
-        toolbar.setBackground(surface);
+        toolbar.setBackground(surface);toolbar.setPadding(dp(5),0,dp(5),0);toolbar.setElevation(dp(5));
         back = button("‹", "Atrás", this::goBack);
         forward = button("→", "Adelante", () -> { if(page.canGoForward()) page.goForward(); });
         toolbar.addView(back);
@@ -73,10 +73,10 @@ public class BrowserActivity extends Activity {
         address.setTextColor(foreground);
         address.setHintTextColor(foreground);
         address.setSingleLine(true);
-        address.setTextSize(14);
+        address.setTextSize(14);address.setTypeface(android.graphics.Typeface.create("sans-serif",0));
         address.setHint("Buscar o escribir una dirección");
         address.setPadding(dp(12),0,dp(6),0);
-        GradientDrawable field=new GradientDrawable();field.setColor(background);field.setStroke(dp(1),foreground & 0x40ffffff);field.setCornerRadius(dp(24));address.setBackground(field);
+        GradientDrawable field=new GradientDrawable();field.setColor((foreground&0x00ffffff)|0x11000000);field.setStroke(dp(1),foreground & 0x40ffffff);field.setCornerRadius(dp(24));address.setBackground(field);
         address.setSelectAllOnFocus(true);
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
         address.setImeOptions(EditorInfo.IME_ACTION_GO);
@@ -91,7 +91,7 @@ public class BrowserActivity extends Activity {
             }
             return false;
         });
-        toolbar.addView(address,new LinearLayout.LayoutParams(0,dp(52),1));
+        toolbar.addView(address,new LinearLayout.LayoutParams(0,dp(46),1));
         toolbar.addView(button("▢","Ver pestañas",()->returnHome("tabs")));
         toolbar.addView(button("⋮","Menú",this::menu));
         blockDomains=getIntent().getBooleanExtra("blockDomains",true);
@@ -234,7 +234,7 @@ public class BrowserActivity extends Activity {
         button.setMinWidth(0);
         button.setMinimumWidth(0);
         button.setPadding(0,0,0,0);
-        button.setBackgroundColor(Color.TRANSPARENT);
+        GradientDrawable chip=new GradientDrawable();chip.setColor((foreground&0x00ffffff)|0x13000000);chip.setCornerRadius(dp(22));button.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x336a60cd),new android.graphics.drawable.InsetDrawable(chip,dp(3),dp(4),dp(3),dp(4)),null));
         button.setContentDescription(label);
         button.setLayoutParams(new LinearLayout.LayoutParams(dp(48),dp(52)));
         button.setOnClickListener(view -> action.run());
@@ -266,7 +266,7 @@ public class BrowserActivity extends Activity {
         String[] items=privateSession()?new String[]{"Volver al inicio","Cerrar sesión privada","Compartir enlace","Bloqueo de dominios"}:new String[]{"Nueva pestaña","Inicio y personalización","Añadir marcador","Compartir enlace","Abrir con otra aplicación","Borrar cookies y caché","Bloqueo de dominios"};
         ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items) {
             @Override public android.view.View getView(int position,android.view.View convertView,android.view.ViewGroup parent){
-                TextView row=(TextView)super.getView(position,convertView,parent);row.setTextColor(foreground);row.setTextSize(15);row.setMinHeight(dp(48));row.setPadding(dp(20),dp(12),dp(20),dp(12));return row;
+                TextView row=(TextView)super.getView(position,convertView,parent);row.setTextColor(foreground);row.setTextSize(15);row.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));row.setCompoundDrawablePadding(dp(14));int[] glyphs=privateSession()?new int[]{android.R.drawable.ic_menu_revert,android.R.drawable.ic_menu_close_clear_cancel,android.R.drawable.ic_menu_share,android.R.drawable.ic_lock_lock}:new int[]{android.R.drawable.ic_input_add,android.R.drawable.ic_menu_preferences,android.R.drawable.btn_star_big_off,android.R.drawable.ic_menu_share,android.R.drawable.ic_menu_view,android.R.drawable.ic_menu_delete,android.R.drawable.ic_lock_lock};android.graphics.drawable.Drawable glyph=getDrawable(glyphs[position]).mutate();glyph.setTint(foreground);glyph.setBounds(0,0,dp(20),dp(20));row.setCompoundDrawables(glyph,null,null,null);row.setMinHeight(dp(48));row.setPadding(dp(20),dp(12),dp(20),dp(12));return row;
             }
         };
         AlertDialog dialog=new AlertDialog.Builder(this).setCustomTitle(title).setAdapter(adapter,(d,index)->{

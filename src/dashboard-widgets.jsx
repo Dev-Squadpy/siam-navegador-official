@@ -75,7 +75,73 @@ function WeatherMark({ code, size }) {
               : CloudRain;
   return <Icon size={size} aria-hidden="true" />;
 }
-export function WeatherWidget({ privateMode, networkBlocked }) {
+function Sky({ weather: w, temp, place }) {
+  const values = w.hours.map((h) => h.temperature),
+    lo = Math.min(...values),
+    hi = Math.max(...values);
+  const pts = values.map((v, i) => [
+    50 + i * 100,
+    50 - (64 * (v - (lo + hi) / 2)) / Math.max(2, hi - lo),
+  ]);
+  const line = pts
+    .map(([x, y], i) =>
+      i
+        ? "C" + (x - 50) + " " + pts[i - 1][1] + " " + (x - 50) + " " + y + " " + x + " " + y
+        : "M" + x + " " + y,
+    )
+    .join(" ");
+  return (
+    <div className="sky">
+      <div>
+        <span>
+          {place.name} · {place.country}
+        </span>
+        <h2>{weatherLabel(w.code)}</h2>
+        <p>
+          {w.apparent !== null && "Sensación de " + temp(w.apparent) + "°  "}
+          {w.humidity !== null && " · Humedad " + Math.round(w.humidity) + "%"}
+        </p>
+      </div>
+      {pts.length > 1 && (
+        <div className="sky-chart">
+          <div>
+            {w.hours.map((h) => (
+              <div key={h.time}>
+                <small>{h.time}</small>
+                <b>{temp(h.temperature)}°</b>
+                <WeatherMark code={h.code} size={19} />
+              </div>
+            ))}
+          </div>
+          <svg
+            aria-hidden="true"
+            viewBox={"0 0 " + pts.length * 100 + " 110"}
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="skyFade" x2="0" y2="1">
+                <stop stopColor="white" stopOpacity=".36" />
+                <stop offset="1" stopColor="white" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path d={line + " V110 H50 Z"} fill="url(#skyFade)" />
+            <path d={line} fill="none" stroke="white" strokeWidth="2" />
+            {pts.map(([x, y]) => (
+              <circle key={x} cx={x} cy={y} r="4" fill="white" />
+            ))}
+          </svg>
+          <div>
+            {w.hours.map((h) => (
+              <small key={h.time}>{h.rain !== null ? h.rain + "%" : "–"}</small>
+            ))}
+          </div>
+          <small>Probabilidad de lluvia · Hora local de la ciudad</small>
+        </div>
+      )}
+    </div>
+  );
+}
+export function WeatherWidget({ privateMode, networkBlocked, full = false }) {
   const [fahrenheit, units] = useState(false);
   const temp = (v) => Math.round(fahrenheit ? v * 1.8 + 32 : v);
   const [city, setCity] = useState(""),
@@ -96,7 +162,7 @@ export function WeatherWidget({ privateMode, networkBlocked }) {
     }
   }
   return (
-    <article className="workspace-card weather-widget">
+    <article className="workspace-card weather-widget" data-full={full} data-ready={!!result}>
       <header>
         <h3>
           <Sun size={19} />
@@ -122,6 +188,7 @@ export function WeatherWidget({ privateMode, networkBlocked }) {
       </header>
       {result ? (
         <>
+          {full && <Sky weather={result.weather} temp={temp} place={result.place} />}
           <div
             className="weather-now"
             data-sky={
@@ -178,6 +245,7 @@ export function WeatherWidget({ privateMode, networkBlocked }) {
         </>
       ) : (
         <>
+          {full && <h2>¿Qué tiempo hace?</h2>}
           <p className="widget-caption">
             Consulta una ciudad cuando lo decidas. Envía la búsqueda, coordenadas de la ciudad e IP
             a Open-Meteo. Sin GPS ni consultas automáticas.
@@ -188,14 +256,14 @@ export function WeatherWidget({ privateMode, networkBlocked }) {
               e.preventDefault();
               if (!city.trim() || disabled) return;
               run(async () => {
-                setPlaces(
-                  cleanPlaces(
-                    await requestJSON(
-                      "https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&name=" +
-                        encodeURIComponent(city.trim()),
-                    ),
+                const found = cleanPlaces(
+                  await requestJSON(
+                    "https://geocoding-api.open-meteo.com/v1/search?count=5&language=es&name=" +
+                      encodeURIComponent(city.trim()),
                   ),
                 );
+                setPlaces(found);
+                if (!found.length) setError("No encontramos esa ciudad. Prueba con otro nombre.");
               });
             }}
           >
@@ -207,7 +275,12 @@ export function WeatherWidget({ privateMode, networkBlocked }) {
                 maxLength={80}
                 autoComplete="off"
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
+                onChange={(e) => {
+                  setCity(e.target.value);
+                  setPlaces([]);
+                  setError("");
+                }}
+                disabled={busy || disabled}
               />
             </label>
             <button className="secondary-button" disabled={disabled || busy || !city.trim()}>

@@ -1,12 +1,16 @@
 # Siam
 
-Navegador personalizable para Windows y Android. **0.26.0 · Alfa**
+Navegador personalizable para Windows y Android. **0.27.0 · Alfa**
 
-[Descargas](#descargar-e-instalar) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.26.md) · [Publicación del código](docs/PUBLICACION.md) · [Cambios](CHANGELOG.md)
+[Descargas](#descargar-e-instalar) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.27.md) · [Publicación del código](docs/PUBLICACION.md) · [Cambios](CHANGELOG.md)
 
 ![Islas animadas y barra de navegación de Siam](docs/screenshots/islas-0.21.webp)
 
 Vista de Chromium con una descarga y una sesión de audio de ejemplo. [Vista de la interfaz](docs/screenshots/islas-0.21.webp).
+
+## Novedades de 0.27
+
+Calendario diario, semanal y mensual con agenda y tareas, clima por horas, isla flotante, conversión desde Apps, fondos del buscador y 500 familias locales. Personalizar → Fuentes permite elegir por zona.
 
 ## Novedades de 0.26
 
@@ -62,7 +66,7 @@ El inicio viene sin imagen de fondo y con los widgets apagados. Gestiona los acc
 
 ## Descargar e instalar
 
-Los archivos de distribución son `Siam-0.26.0-win-x64.zip` y `Siam-0.26.0-android.apk`. El código base se distribuye aparte como `Siam-0.26.0-source.zip`. [Descarga la versión 0.26.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.26.0).
+Los archivos de distribución son `Siam-0.27.0-windows.zip` y `Siam-0.27.0-android.apk`. El código base se distribuye aparte como `Siam-0.27.0-source.zip`. [Descarga la versión 0.27.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.27.0).
 
 [Hashes SHA-256 de Windows y Android](docs/RELEASE-0.26-SHA256.txt).
 

@@ -14,12 +14,10 @@ import {
   Check,
   ChevronDown,
   CloudDownload,
-  FileText,
+  Clock3,
   Music2,
-  Layers,
   Pause,
   Play,
-  ShieldCheck,
   Sparkles,
   Timer,
 } from "lucide-react";
@@ -74,27 +72,76 @@ function Glyph({ icon: Icon, playing, size = 16 }) {
   );
 }
 
-function ActivityCard({ item }) {
-  const Action = item.action ? "button" : "div";
-  const ActionIcon = item.actionIcon || ArrowUpRight;
+function ActivityCard({ item, clock }) {
+  const Action = item.action ? "button" : "div",
+    Icon = item.icon,
+    End = item.actionIcon || ArrowUpRight;
+  const ratio =
+    item.progress ??
+    (item.kind === "clock" ? (clock.getHours() * 60 + clock.getMinutes()) / 1440 : null);
   return (
-    <div className="activity-card" data-kind={item.kind}>
-      <Action className="activity-card-body" onClick={item.action}>
-        <span className="activity-tile">
-          <Glyph icon={item.icon} playing={item.playing} />
+    <div className="orbit" data-kind={item.kind}>
+      <Action className="orbit-main" onClick={item.action}>
+        <span className="orbit-art" aria-hidden="true">
+          {item.kind === "clock" ? (
+            <b>
+              <small>{weekday.format(clock).slice(0, 3)}</small>
+              {clock.getDate()}
+            </b>
+          ) : (
+            <Icon size={24} />
+          )}
         </span>
-        <span className="activity-card-copy">
+        <span className="orbit-copy">
           <strong>{item.title}</strong>
           <small>{item.detail}</small>
         </span>
-        {item.value && <span className="activity-card-value">{item.value}</span>}
+        {item.kind === "power" && (
+          <span className="orb-battery" style={{ "--sweep": ratio * 360 + "deg" }}>
+            {item.value}
+          </span>
+        )}
         {item.action && (
-          <ActionIcon className="activity-action-icon" size={14} aria-hidden="true" />
+          <span className="orbit-go" aria-label={item.actionIcon ? item.value : undefined}>
+            <End size={19} />
+          </span>
         )}
       </Action>
-      {item.progress != null && (
-        <div className="activity-progress" aria-hidden="true">
-          <i style={{ "--activity-progress": item.progress }} />
+      {item.kind === "agenda" && (
+        <div className="orb-week">
+          {Array.from({ length: 7 }, (_, j) => {
+            const d = new Date(clock);
+            d.setDate(d.getDate() + j);
+            return (
+              <span key={j}>
+                <small>{weekday.format(d).slice(0, 3)}</small>
+                <b>{d.getDate()}</b>
+              </span>
+            );
+          })}
+        </div>
+      )}
+      {ratio !== null && item.kind !== "power" && (
+        <div className="orbit-track" data-clock={item.kind === "clock"}>
+          <span>{item.value || "Día"}</span>
+          <div style={{ "--fill": Math.round(ratio * 100) + "%" }} />
+          {!item.value && <span>{Math.floor(ratio * 100)}%</span>}
+        </div>
+      )}
+      {item.kind === "media" && (
+        <div className="orbit-wave" aria-hidden="true" data-live={!!item.playing}>
+          {Array.from({ length: 48 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                height:
+                  (item.playing
+                    ? 18 + Math.abs(Math.sin(i * 0.32) * Math.cos(i * 0.69)) * 81
+                    : 12) + "%",
+                animationDelay: -i * 0.14 + "s",
+              }}
+            />
+          ))}
         </div>
       )}
     </div>
@@ -118,7 +165,7 @@ export function ActivityIsland({
 }) {
   const slot = useRef(null);
   const prefs = state.settings;
-  const visible = (k) => !prefs.notchWidgets || prefs.notchWidgets.includes(k);
+  const visible = (k) => k === "clock" || !prefs.notchWidgets || prefs.notchWidgets.includes(k);
   const [pinned, pin] = useState("");
   const [online, net] = useState(navigator.onLine);
   const [energy, level] = useState(null);
@@ -323,7 +370,17 @@ export function ActivityIsland({
       ? live[1] || agendaItem
       : primary
     : primary || (next && agendaItem);
+  const dial = {
+    id: "day",
+    progress: (clock.getHours() * 60 + clock.getMinutes()) / 1440,
+    kind: "clock",
+    title: hour.format(clock),
+    icon: Clock3,
+    detail: clock.toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" }),
+    action: go("calendar"),
+  };
   const items = [
+    dial,
     downloadItem,
     browserMedia,
     systemMedia,
@@ -334,8 +391,11 @@ export function ActivityIsland({
     network,
   ].filter((i) => i && visible(i.kind));
   const selected = items.find((i) => i.id === pinned);
-  const summary = selected || (preferred && visible(preferred.kind) ? preferred : null);
-  const current = summary || items[0];
+  const summary =
+    selected === dial
+      ? null
+      : selected || (preferred && visible(preferred.kind) ? preferred : null);
+  const current = summary || dial;
   const cycle = (step) => {
     if (items.length) pin(items[(items.indexOf(current) + step + items.length) % items.length].id);
   };
@@ -350,6 +410,7 @@ export function ActivityIsland({
     <section
       className={`activity-slot activity-${position}`}
       aria-label={`Isla ${side}`}
+      data-content={prefs.notchContent}
       data-shape={prefs.notchShape}
       data-size={prefs.notchSize}
       data-bare={bare}
@@ -377,6 +438,40 @@ export function ActivityIsland({
           <SurfaceLayer target="island" settings={state.settings} />
         )}
         <div className="activity-header">
+          {" "}
+          {position === "side" && !expanded && !bare && (
+            <div className="orbit-rail">
+              {[
+                current,
+                ...items
+                  .filter((it) => it !== current)
+                  .sort((a, b) => Number(b.progress != null) - Number(a.progress != null)),
+              ]
+                .slice(0, 3)
+                .map((it) => (
+                  <button
+                    key={it.id}
+                    aria-label={it.title + " · Isla lateral"}
+                    data-kind={it.kind}
+                    onClick={() => {
+                      pin(it.id);
+                      onToggle();
+                    }}
+                  >
+                    <span
+                      className="rail-dial"
+                      style={{
+                        "--sweep":
+                          it.progress == null ? "0deg" : Math.round(it.progress * 360) + "deg",
+                      }}
+                    >
+                      <it.icon size={16} />
+                    </span>
+                    {it.progress != null && <small>{Math.round(it.progress * 100)}%</small>}
+                  </button>
+                ))}
+            </div>
+          )}
           <button
             className="activity-summary"
             ref={trigger}
@@ -403,8 +498,8 @@ export function ActivityIsland({
               </span>
             )}
             <span className="activity-title" key={"title-" + visualKey}>
-              <strong>{title}</strong>
-              {summary && <small>{summary.detail}</small>}
+              <strong>{expanded ? "Siam" : title}</strong>
+              {!expanded && summary && <small>{summary.detail}</small>}
               {!summary && <span className="sr-only">Actividades</span>}
             </span>
             {!summary && (
@@ -441,6 +536,7 @@ export function ActivityIsland({
                   state={state}
                   go={go}
                   close={onDismiss}
+                  askAI={visible("ai") ? askAI : null}
                 >
                   <div
                     className="n-deck"
@@ -468,7 +564,7 @@ export function ActivityIsland({
                         <button onClick={go("personalize:bars")}>Elegir actividades</button>
                       )}
                       {ordered.map((item) => (
-                        <ActivityCard key={item.kind + "-" + item.id} item={item} />
+                        <ActivityCard clock={clock} key={item.kind + "-" + item.id} item={item} />
                       ))}
                     </div>
                     {items.length > 1 && (
@@ -477,7 +573,7 @@ export function ActivityIsland({
                       </button>
                     )}
                   </div>
-                  <div className="n-icons">
+                  <div className="n-icons" aria-label="Elegir actividad">
                     {items.map((i) => (
                       <button
                         key={i.id}
@@ -488,25 +584,19 @@ export function ActivityIsland({
                         data-kind={i.kind}
                       >
                         <i style={{ "--pct": (i.progress ?? (i === current ? 1 : 0)) * 100 + "%" }}>
-                          <Glyph icon={i.icon} playing={i.playing} />
+                          <i.icon size={17} />
                         </i>
                       </button>
                     ))}
-                    {selected && <button onClick={() => pin("")}>Auto</button>}
-                  </div>
-                  <div className="activity-actions">
-                    <button onClick={go("notes")}>
-                      <FileText size={15} aria-hidden="true" /> Notas
-                    </button>
-                    <button onClick={go("downloads")}>
-                      <CloudDownload size={15} aria-hidden="true" /> Descargas
-                    </button>
-                    <button onClick={go("tabs")}>
-                      <Layers size={15} aria-hidden="true" /> Pestañas
-                    </button>
-                    <button onClick={go("privacy")}>
-                      <ShieldCheck size={15} aria-hidden="true" /> Privacidad
-                    </button>
+                    {selected && (
+                      <button
+                        onClick={() => pin("")}
+                        aria-label="Selección automática"
+                        title="Selección automática"
+                      >
+                        ↺
+                      </button>
+                    )}
                   </div>
                 </Gadgets>
               )}
