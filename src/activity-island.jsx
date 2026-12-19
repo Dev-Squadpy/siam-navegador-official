@@ -1,3 +1,4 @@
+import { activeCards } from "../core/island-manager.mjs";
 import { Gadgets } from "./gadgets";
 import { SurfaceLayer } from "./appearance";
 import React, { useEffect, useId, useRef, useState } from "react";
@@ -166,6 +167,7 @@ export function ActivityIsland({
   const slot = useRef(null);
   const prefs = state.settings;
   const visible = (k) => k === "clock" || !prefs.notchWidgets || prefs.notchWidgets.includes(k);
+  const [shelf, setShelf] = useState({ text: "", files: [] });
   const [pinned, pin] = useState("");
   const [online, net] = useState(navigator.onLine);
   const [energy, level] = useState(null);
@@ -357,13 +359,16 @@ export function ActivityIsland({
     title: online ? "En línea" : "Sin conexión",
     detail: "Estado de red del dispositivo",
   };
-  const live = [
-    downloadItem,
-    browserMedia,
-    systemMedia?.playing && systemMedia,
-    siamMedia?.playing && siamMedia,
-    remaining > 0 && focusItem,
-  ].filter((i) => i && visible(i.kind));
+  const live = activeCards(
+    [
+      downloadItem,
+      browserMedia,
+      systemMedia?.playing && systemMedia,
+      siamMedia?.playing && siamMedia,
+      remaining > 0 && { ...focusItem, remaining },
+    ],
+    visible,
+  );
   const primary = live[0];
   const preferred = paired
     ? position === "bottom"
@@ -480,7 +485,26 @@ export function ActivityIsland({
             aria-controls={regionId}
             onClick={onToggle}
           >
-            {!summary ? (
+            {prefs.notchShape === "siamese" ? (
+              <span
+                className="siam-pet"
+                aria-hidden="true"
+                key={visualKey}
+                data-awake={!!summary || expanded}
+                data-motion={prefs.animations !== false && !prefs.reduceEffects}
+              >
+                <img src="./brand/siam.png" alt="" />
+                <b>
+                  {!summary && !expanded
+                    ? "z"
+                    : summary?.kind === "download"
+                      ? "↓"
+                      : summary?.kind === "media"
+                        ? "♫"
+                        : "✦"}
+                </b>
+              </span>
+            ) : !summary ? (
               <span className="island-date" aria-hidden="true">
                 <b>{weekday.format(clock).replace(".", "")}</b>
                 {clock.getDate()}
@@ -527,6 +551,9 @@ export function ActivityIsland({
             <div className="activity-details">
               {expanded && (
                 <Gadgets
+                  shelf={shelf}
+                  setShelf={setShelf}
+                  act={act}
                   pocket={pocket}
                   setPocket={setPocket}
                   launch={(url) => {
@@ -573,6 +600,20 @@ export function ActivityIsland({
                       </button>
                     )}
                   </div>
+                  {live.length > 1 && (
+                    <div className="siam-live">
+                      {live.map((i) => (
+                        <button
+                          key={i.id}
+                          onClick={() => pin(i.id)}
+                          aria-pressed={i.id === current?.id}
+                        >
+                          <i.icon size={14} />
+                          <span>{i.title}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className="n-icons" aria-label="Elegir actividad">
                     {items.map((i) => (
                       <button

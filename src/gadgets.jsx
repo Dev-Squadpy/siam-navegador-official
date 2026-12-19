@@ -1,3 +1,4 @@
+import { shelfFiles } from "../core/island-manager.mjs";
 import React, { useState, useRef } from "react";
 import { Pocket } from "./pocket";
 import { islandTools } from "../core/island-tools.mjs";
@@ -11,7 +12,19 @@ import {
   PanelsTopLeft,
   Sparkles,
 } from "lucide-react";
-export function Gadgets({ pocket, setPocket, launch, go, state, children, close, askAI }) {
+export function Gadgets({
+  shelf,
+  setShelf,
+  act,
+  pocket,
+  setPocket,
+  launch,
+  go,
+  state,
+  children,
+  close,
+  askAI,
+}) {
   const [group, setGroup] = useState("Hoy"),
     [tool, setTool] = useState(null),
     [input, setInput] = useState(""),
@@ -68,9 +81,136 @@ export function Gadgets({ pocket, setPocket, launch, go, state, children, close,
         children
       ) : group === "Clima" ? (
         <WeatherWidget privateMode={false} networkBlocked={state.tor?.enabled} />
+      ) : group === "Estante" ? (
+        <div
+          className="local-shelf"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const files = shelfFiles(shelf.files, e.dataTransfer.files);
+            setShelf({ ...shelf, files });
+            show(
+              files.length < shelf.files.length + e.dataTransfer.files.length
+                ? "Límite alcanzado o archivo repetido."
+                : "",
+            );
+          }}
+        >
+          <button onClick={() => choose("Apps")}>‹ Apps</button>
+          <label>
+            Arrastra o elige archivos · 8 como máximo, 32 MB en total
+            <input
+              type="file"
+              multiple
+              onChange={(e) => {
+                const files = shelfFiles(shelf.files, e.target.files);
+                show(
+                  files.length < shelf.files.length + e.target.files.length
+                    ? "Límite alcanzado o archivo repetido."
+                    : "",
+                );
+                setShelf({ ...shelf, files });
+                e.target.value = "";
+              }}
+            />
+          </label>
+          {shelf.files.map((f, i) => (
+            <div key={i}>
+              <span>{f.name}</span>
+              <button
+                onClick={() => {
+                  const url = URL.createObjectURL(f),
+                    a = document.createElement("a");
+                  a.href = url;
+                  a.download = f.name;
+                  a.click();
+                  setTimeout(() => URL.revokeObjectURL(url), 10000);
+                }}
+              >
+                Guardar
+              </button>
+              <button
+                aria-label={"Quitar " + f.name}
+                onClick={() => setShelf({ ...shelf, files: shelf.files.filter((x) => x !== f) })}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <textarea
+            aria-label="Texto temporal"
+            maxLength={5000}
+            placeholder="Pega aquí una nota temporal"
+            value={shelf.text}
+            onChange={(e) => setShelf({ ...shelf, text: e.target.value })}
+          />
+          <button
+            disabled={!shelf.text}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(shelf.text);
+                show("Copiado");
+              } catch {
+                show("Selecciona el texto y usa Copiar.");
+              }
+            }}
+          >
+            Copiar texto
+          </button>
+          <button
+            onClick={() => {
+              setShelf({ text: "", files: [] });
+              show("");
+            }}
+          >
+            Vaciar
+          </button>
+          <small role="status">{result || "Solo en memoria mientras esta isla siga activa."}</small>
+        </div>
+      ) : group === "Pestañas activas" ? (
+        <div className="siam-tabs">
+          <button onClick={() => choose("Apps")}>‹ Apps</button>
+          <button
+            onClick={() => {
+              close();
+              act("reopen-tab");
+            }}
+          >
+            Recuperar pestaña
+          </button>
+          {state.tabs
+            .filter((t) => !t.private)
+            .sort((a, b) => Number(b.audible) - Number(a.audible))
+            .map((t) => (
+              <button
+                key={t.id}
+                aria-pressed={state.activeId === t.id}
+                onClick={() => {
+                  close();
+                  act("activate", t.id);
+                }}
+              >
+                {t.audible ? "♫ " : ""}
+                {t.title || "Nueva pestaña"}
+              </button>
+            ))}
+        </div>
       ) : group === "Apps" ? (
         <div className="g-grid">
+          <button onClick={() => choose("Pestañas activas")}>Tab Island</button>
+          <button onClick={() => choose("Estante")}>Estante</button>
+          <button onClick={go("privacy")}>
+            Shield · {state.tabs.reduce((s, t) => s + (t.private ? 0 : t.blocked || 0), 0)}{" "}
+            bloqueadas
+          </button>
           <button onClick={() => choose("Clima")}>Clima</button>
+          <button
+            disabled={!!state.tor?.enabled}
+            onClick={() => launch("https://github.com/Dev-Squadpy/siam-navegador-official/actions")}
+          >
+            GitHub Actions ↗
+          </button>
           {Object.entries({
             calendar: "Agenda",
             notes: "Notas",
