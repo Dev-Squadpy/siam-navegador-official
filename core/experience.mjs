@@ -111,7 +111,7 @@ export function cleanExperience(input, cleanImage, defaults) {
       : input.activityPlacement === "off" && !input.simpleLayout
         ? "hidden"
         : "auto",
-    notchShape: input.notchShape === "edge" ? "edge" : "pill",
+    notchShape: ["edge", "siamese"].includes(input.notchShape) ? input.notchShape : "pill",
     notchSize: ["mini", "wide"].includes(input.notchSize) ? input.notchSize : "normal",
     notchContent: ["clean", "picture"].includes(input.notchContent) ? input.notchContent : "live",
     notchDesktop: input.notchDesktop === true,

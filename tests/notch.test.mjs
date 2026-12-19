@@ -27,3 +27,27 @@ test("Notch styling survives sanitization", () => {
   const settings = read(read(options));
   for (const k in options) assert.deepEqual(settings[k], options[k]);
 });
+
+import { activeCards, shelfFiles } from "../core/island-manager.mjs";
+test("Siamese Mode survives settings and filters private activities", () => {
+  assert.equal(read(read({ notchShape: "siamese" })).notchShape, "siamese");
+  const cards = activeCards(
+    [
+      { kind: "media" },
+      { kind: "download", motionKey: "progressing" },
+      { kind: "focus", remaining: 18 },
+      { kind: "media", private: true },
+      { kind: "download", motionKey: "confirming" },
+    ],
+    () => true,
+  );
+  assert.deepEqual(
+    cards.map((c) => c.motionKey || c.kind),
+    ["confirming", "focus", "progressing", "media"],
+  );
+  assert.equal(activeCards(cards, () => false).length, 0);
+});
+test("temporary shelf rejects duplicate and oversized files", () => {
+  let a = { name: "a", size: 1 };
+  assert.deepEqual(shelfFiles([], [a, a, { name: "b", size: 32000000 }]), [a]);
+});

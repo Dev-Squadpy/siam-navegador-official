@@ -626,7 +626,10 @@ function NotchEditor({ settings: s, update, desktop }) {
         </div>
       </div>
       {Object.entries({
-        notchShape: ["Forma", { pill: "Isla flotante", edge: "Notch al borde" }],
+        notchShape: [
+          "Forma",
+          { pill: "Isla flotante", edge: "Notch al borde", siamese: "Siamese Mode" },
+        ],
         notchSize: ["Tamaño", { mini: "Mini", normal: "Normal", wide: "Amplio" }],
         notchContent: [
           "Al contraer",
