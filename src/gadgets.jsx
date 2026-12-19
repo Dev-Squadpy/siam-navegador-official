@@ -1,3 +1,4 @@
+import { Deck } from "./island/Deck";
 import { shelfFiles } from "../core/island-manager.mjs";
 import React, { useState, useRef } from "react";
 import { Pocket } from "./pocket";
@@ -13,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 export function Gadgets({
+  island,
   shelf,
   setShelf,
   act,
@@ -78,7 +80,13 @@ export function Gadgets({
       {group === "Panel" ? (
         <Pocket data={pocket} set={setPocket} launch={launch} blocked={state.tor?.enabled} />
       ) : group === "Hoy" ? (
-        children
+        menu ? (
+          children
+        ) : (
+          <Deck {...island} {...{ go, act, choose, state, shelf, setShelf, askAI }}>
+            {children}
+          </Deck>
+        )
       ) : group === "Clima" ? (
         <WeatherWidget privateMode={false} networkBlocked={state.tor?.enabled} />
       ) : group === "Estante" ? (

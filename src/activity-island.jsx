@@ -1,3 +1,7 @@
+import { Skin } from "./island/Deck";
+import { motion, useReducedMotion } from "motion/react";
+import { desktop } from "./bridge";
+import { currentLyric } from "./island/tools.mjs";
 import { activeCards } from "../core/island-manager.mjs";
 import { Gadgets } from "./gadgets";
 import { SurfaceLayer } from "./appearance";
@@ -258,6 +262,50 @@ export function ActivityIsland({
     open(panel);
   };
   const audible = state.tabs.find((tab) => !tab.private && tab.audible && !tab.muted);
+  const still = useReducedMotion() || prefs.animations === false || prefs.reduceEffects;
+  const [track, setTrack] = useState(null),
+    [song, setSong] = useState(null);
+  const privateView =
+    state.tor?.enabled || state.managed || state.tabs.find((t) => t.id === state.activeId)?.private;
+  useEffect(() => {
+    if (privateView) setShelf({ text: "", files: [] });
+  }, [privateView]);
+  const source =
+    desktop &&
+    !privateView &&
+    visible("media") &&
+    (audible || state.tabs.find((t) => t.id === track?.id && !t.private && !t.muted));
+  const player = source && track?.id === source.id ? track : null;
+  const lyric = player && song?.title === player.title ? currentLyric(song.lines, player.time) : "";
+  const seq = useRef(0);
+  async function control(op) {
+    if (!source) return;
+    const token = ++seq.current;
+    const data = await act("island-player", { id: source.id, op });
+    if (token === seq.current) setTrack(data ? { ...data, id: source.id } : null);
+  }
+  useEffect(() => {
+    if (!source) {
+      setTrack(null);
+      setSong(null);
+      return;
+    }
+    if (!expanded && (!song || song.title !== track?.title || !track?.playing)) return;
+    let timer;
+    const sync = () => {
+      clearInterval(timer);
+      if (document.hidden) return;
+      control("read");
+      timer = setInterval(() => control("read"), 1000);
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      clearInterval(timer);
+      seq.current++;
+    };
+  }, [source?.id, expanded, song, track?.playing, track?.title]);
   const now = clock.getTime();
   const downloads = state.downloads?.filter((item) => !item.private) || [];
   const download =
@@ -291,18 +339,19 @@ export function ActivityIsland({
     progress: percent == null ? null : percent / 100,
     action: go(download.status === "ready" ? "media" : "downloads"),
   };
-  const browserMedia = audible && {
-    id: audible.id,
-    kind: "media",
-    icon: AudioLines,
-    title: audible.title || "Audio de la pestaña",
-    detail: "Audio en Siam",
-    playing: true,
-    action: () => {
-      onDismiss();
-      act("activate", audible.id);
-    },
-  };
+  const browserMedia = !privateView &&
+    audible && {
+      id: audible.id,
+      kind: "media",
+      icon: AudioLines,
+      title: audible.title || "Audio de la pestaña",
+      detail: "Audio en Siam",
+      playing: true,
+      action: () => {
+        onDismiss();
+        act("activate", audible.id);
+      },
+    };
   const systemMedia = external?.title && {
     id: "system-" + external.title,
     kind: "media",
@@ -423,7 +472,9 @@ export function ActivityIsland({
       data-expanded={expanded}
       ref={slot}
     >
-      <div
+      <motion.div
+        layout={still ? false : "size"}
+        transition={{ type: "spring", stiffness: 360, damping: 27, mass: 0.8 }}
         className="activity-island"
         onPointerEnter={enter}
         onPointerLeave={exit}
@@ -439,6 +490,7 @@ export function ActivityIsland({
           }
         }}
       >
+        <Skin edge={prefs.notchShape === "edge" && position === "top"} />
         {prefs.notchContent !== "clean" && (
           <SurfaceLayer target="island" settings={state.settings} />
         )}
@@ -522,7 +574,7 @@ export function ActivityIsland({
               </span>
             )}
             <span className="activity-title" key={"title-" + visualKey}>
-              <strong>{expanded ? "Siam" : title}</strong>
+              <strong>{expanded ? hour.format(clock) : lyric || title}</strong>
               {!expanded && summary && <small>{summary.detail}</small>}
               {!summary && <span className="sr-only">Actividades</span>}
             </span>
@@ -551,6 +603,7 @@ export function ActivityIsland({
             <div className="activity-details">
               {expanded && (
                 <Gadgets
+                  island={{ live, clock, player, control, lyric, setSong, music }}
                   shelf={shelf}
                   setShelf={setShelf}
                   act={act}
@@ -644,7 +697,7 @@ export function ActivityIsland({
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

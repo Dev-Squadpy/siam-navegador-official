@@ -4,6 +4,16 @@ import { researchPlugin } from "./scripts/research-api.mjs";
 export default defineConfig({
   plugins: [researchPlugin(), mollyPlugin()],
   base: "./",
+  build: {
+    rollupOptions: {
+      output: {
+        assetFileNames: (asset) =>
+          asset.names?.includes("spa.traineddata.gz")
+            ? "assets/[name][extname]"
+            : "assets/[name]-[hash][extname]",
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,
