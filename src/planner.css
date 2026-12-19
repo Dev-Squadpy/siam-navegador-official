@@ -1,0 +1,674 @@
+.app .panel-backdrop:has(.planner-drawer) {
+  display: grid !important;
+  place-items: center !important;
+  justify-content: center !important;
+  grid-template-columns: 100%;
+  padding: 0 !important;
+}
+.app .panel-backdrop .drawer.planner-drawer {
+  position: relative !important;
+  margin: 0 !important;
+  justify-self: center !important;
+  inset: auto !important;
+  width: min(1160px, 96vw) !important;
+  max-width: 100vw !important;
+  height: min(810px, 94dvh) !important;
+  max-height: 100dvh !important;
+  display: block !important;
+  background: linear-gradient(125deg, #e3e0fc, #b3b1e0) !important;
+  color: #25213b !important;
+  padding: 16px 28px 28px !important;
+  border-radius: 30px !important;
+  overflow: auto;
+  isolation: isolate;
+  color-scheme: light;
+  font: 14px system-ui;
+}
+.planner-drawer > .surface-layer,
+.planner-drawer .personal-heading {
+  display: none !important;
+}
+.app .planner-drawer .drawer-header {
+  background: none !important;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  position: static;
+}
+.app .planner-drawer .drawer-header :is(button, span) {
+  color: inherit;
+  background: transparent;
+}
+.app .planner-drawer .organizer {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+.app .drawer .plan {
+  color: #25213b;
+  font: 14px system-ui;
+  letter-spacing: -0.2px;
+}
+.app .plan :is(button, input, textarea) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  width: auto;
+  padding: 0;
+  border-radius: 12px;
+}
+.app .plan button,
+.plan summary,
+.plan-bar,
+.plan header,
+.plan-modes,
+.plan-tasks form,
+.plan-tasks label,
+.plan-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app .plan button,
+.plan summary {
+  cursor: pointer;
+  justify-content: center;
+  padding: 8px;
+}
+.app .plan button:hover,
+.plan summary:hover {
+  background: #30265012;
+  filter: brightness(0.95);
+}
+.app .plan svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.plan header {
+  justify-content: space-between;
+  margin: 12px 0 24px;
+  flex-wrap: wrap;
+}
+.app .plan h2 {
+  font: 600 clamp(22px, 3vw, 32px) system-ui;
+  letter-spacing: -1.3px;
+  margin: 0;
+  color: inherit;
+}
+.plan-modes {
+  border-radius: 32px;
+  background: #5148791a;
+  padding: 4px;
+  gap: 0;
+}
+.app .plan .plan-modes button,
+.app .plan .plan-new {
+  padding: 11px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.app .plan .plan-new,
+.app .plan button[aria-pressed="true"] {
+  color: white;
+  background: #302644;
+}
+.plan-layout {
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: 20px;
+}
+.app .plan-layout > aside,
+.app .plan-layout > main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  gap: 14px;
+  overflow: visible;
+  background: none;
+  padding: 0;
+}
+.app .plan-layout > main,
+.plan-tasks,
+.plan-mini,
+.plan-edit {
+  border-radius: 24px;
+  background: white;
+  padding: 16px;
+}
+.app .plan-layout > main {
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+  height: clamp(455px, calc(94dvh - 162px), 640px);
+}
+.plan-mini {
+  background: #7168ae24;
+}
+.plan-bar {
+  font-size: 13px;
+  gap: 4px;
+}
+.plan-bar strong {
+  margin-right: auto;
+  text-transform: none;
+  font-size: 15px;
+}
+.plan-dates {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 2px;
+}
+.plan-dates small {
+  padding: 9px 0;
+}
+.app .plan-dates button {
+  position: relative;
+  font-size: 12px;
+  height: 29px;
+  border-radius: 50%;
+}
+.plan-dates b {
+  font-weight: 500;
+}
+.app .plan-dates button[data-muted="true"] {
+  color: #665f83;
+}
+.app .plan-dates button[aria-pressed="true"] {
+  background: #d6ff71;
+  color: #27213c;
+}
+.plan-dates i,
+.plan-week i {
+  position: absolute;
+  bottom: 2px;
+  background: currentColor;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+.plan-tasks progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #7971ce;
+  margin: 10px 0;
+}
+.plan-tasks > div:not(.plan-bar) {
+  max-height: 116px;
+  overflow: auto;
+}
+.app .plan-tasks label {
+  padding: 7px 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: inherit;
+}
+.app .plan-tasks input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #7067ba;
+  flex: none;
+}
+.plan-tasks input:checked + span {
+  text-decoration: line-through;
+  color: #706b80;
+}
+.app .plan input:not([type="checkbox"]),
+.app .plan textarea {
+  padding: 11px;
+  background: #f3f2fa;
+  width: 100%;
+  color: #26213c;
+}
+.app .plan input::placeholder {
+  color: #706b80;
+}
+.plan-tasks form {
+  margin-top: 10px;
+}
+.app .plan details .card-actions {
+  flex-wrap: wrap;
+}
+.app .plan details :is(label, button) {
+  color: inherit;
+  max-width: 100%;
+}
+.plan-layout main > .plan-bar {
+  padding: 12px 20px;
+  background: #f4f3fb;
+}
+.plan-week {
+  display: flex;
+  padding: 10px 0 10px 54px;
+}
+.app .plan-week button {
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  position: relative;
+  text-transform: capitalize;
+  border-radius: 16px;
+}
+.plan-week b {
+  font-size: 21px;
+  font-weight: 550;
+}
+.plan-scroll,
+.plan-list {
+  overflow: auto;
+  flex: 1;
+  scrollbar-width: thin;
+}
+.plan-lines {
+  display: flex;
+  position: relative;
+}
+.plan-lines > div {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.plan-lines > div:first-child {
+  flex: 0 0 54px;
+}
+.plan-lines > [data-picked="true"] {
+  background: #f8f7ff;
+}
+.app .plan .plan-cell,
+.plan-lines time {
+  height: 66px;
+  display: block;
+  width: 100%;
+  border-radius: 0;
+  border-top: 1px solid #eeedf5;
+}
+.plan-lines time {
+  text-align: center;
+  color: #736d87;
+  font-size: 11px;
+  padding-top: 4px;
+}
+.app .plan .plan-item {
+  position: absolute;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  text-align: left;
+  gap: 3px;
+  overflow: hidden;
+  padding: 6px 7px;
+  border-inline: 1px solid white;
+  font-size: 12px;
+}
+.plan-item > *,
+.plan-month span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: none;
+}
+.app .plan [data-tone="0"] {
+  background: #d9d2ff;
+}
+.app .plan [data-tone="1"] {
+  background: #d9f882;
+}
+.app .plan [data-tone="2"] {
+  background: #ffc9db;
+}
+.app .plan [data-tone="3"] {
+  background: #ffe69a;
+}
+.app .plan [data-tone="4"] {
+  background: #bce8fb;
+}
+.plan-now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #ed577d;
+  pointer-events: none;
+}
+.plan-now:before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: inherit;
+}
+.plan-month {
+  flex: 1;
+  grid-template-rows: auto repeat(6, 1fr);
+  padding: 10px;
+}
+.app .plan-month button {
+  height: auto;
+  border-radius: 12px;
+  background: #f8f7fc;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  gap: 2px;
+  padding: 4px;
+  overflow: hidden;
+}
+.plan-month span {
+  color: #26213c;
+  border-radius: 6px;
+  font-size: 11px;
+  padding: 2px;
+}
+.plan-list {
+  padding: 18px;
+}
+.app .plan-list button {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  padding: 18px;
+  gap: 16px;
+  margin-top: 10px;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.plan-list :is(small, strong) {
+  display: block;
+  margin: 2px 0;
+}
+.plan-shade {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #1c153967;
+  z-index: 10;
+  padding: 14px;
+  backdrop-filter: blur(5px);
+}
+.plan-edit {
+  width: min(390px, 100%);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .plan-edit label {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 13px;
+  color: inherit;
+}
+@media (max-width: 799px) {
+  .app .panel-backdrop .drawer.planner-drawer {
+    width: 100vw !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    padding: 12px !important;
+  }
+  .plan-layout {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+  .plan-mini {
+    display: none;
+  }
+  .plan-modes {
+    order: 3;
+    width: 100%;
+  }
+  .app .plan .plan-modes button {
+    flex: 1;
+    padding: 10px 0;
+  }
+  .app .plan .plan-new {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .plan header {
+    margin: 8px 0 14px;
+  }
+  .plan-week {
+    padding-left: 0;
+  }
+  .app .plan-layout > main {
+    height: clamp(395px, 63dvh, 620px);
+  }
+  .plan-layout main > .plan-bar {
+    padding: 10px;
+  }
+  .plan-bar strong {
+    font-size: 13px;
+  }
+  .plan-month {
+    padding: 3px;
+  }
+  .plan-month span {
+    font-size: 9px;
+  }
+}
+.app .panel-backdrop .drawer.planner-drawer:has(.weather-widget) {
+  background:
+    linear-gradient(105deg, #051c2eae, #0a223469),
+    url("/sky-siam.webp") center/cover !important;
+  color: white !important;
+}
+.app .planner-drawer .weather-widget {
+  background: none;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  color: white;
+  padding: 3% 4%;
+  gap: 20px;
+  font: 15px system-ui;
+}
+.app .planner-drawer .weather-widget :is(h3, small, p, span, a, strong, button, h2) {
+  color: white;
+  margin: 0;
+}
+.app .planner-drawer .weather-widget header {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  grid-column: 1/-1;
+}
+.app .planner-drawer .weather-widget h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: 500 18px system-ui;
+}
+.app .planner-drawer .weather-widget h2 {
+  font: 500 clamp(36px, 5vw, 66px) / 1.05 system-ui;
+  letter-spacing: -0.055em;
+  margin: 18px 0;
+}
+.app .planner-drawer .weather-widget[data-ready="false"] h2 {
+  margin-top: 12vh;
+}
+.app .planner-drawer .weather-widget :is(button, .weather-now, .forecast-strip) {
+  background: #10283d88;
+  backdrop-filter: blur(22px);
+  border: 1px solid #ffffff30;
+  border-radius: 22px;
+  padding: 12px 18px;
+  text-decoration: none;
+}
+.app .planner-drawer .weather-widget button:hover {
+  background: #ffffff45;
+}
+.app .planner-drawer .weather-widget .widget-caption {
+  max-width: 460px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.app .planner-drawer .weather-search {
+  display: flex;
+  gap: 8px;
+  width: min(100%, 490px);
+}
+.app .planner-drawer .weather-search label {
+  flex: 1;
+  min-width: 0;
+}
+.app .planner-drawer .weather-search input {
+  border-radius: 32px;
+  background: white;
+  color: #13283a;
+  padding: 0 18px;
+  width: 100%;
+  height: 48px;
+}
+.app .planner-drawer .weather-search input::placeholder {
+  color: #535864;
+}
+.app .planner-drawer .weather-places {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.app .planner-drawer .weather-widget[data-ready="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  align-items: center;
+  gap: 20px 5%;
+}
+.sky {
+  grid-row: 2/5;
+  min-width: 0;
+}
+.sky-chart {
+  margin-top: 48px;
+}
+.sky-chart > div {
+  display: flex;
+  text-align: center;
+  margin: 12px 0;
+}
+.sky-chart > div > * {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 6px;
+}
+.sky-chart b {
+  font-size: clamp(16px, 2vw, 26px);
+  font-weight: 500;
+}
+.sky-chart > svg {
+  width: 100%;
+  height: 108px;
+}
+.app .planner-drawer .weather-widget .weather-now {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+}
+.app .planner-drawer .weather-now strong {
+  font: 500 clamp(44px, 5vw, 72px) system-ui;
+  letter-spacing: -0.06em;
+  display: block;
+}
+.app .planner-drawer .weather-now span {
+  display: block;
+  font-size: 20px;
+}
+.app .planner-drawer .forecast-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 12px 4px;
+}
+.app .planner-drawer .forecast-strip > div {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  background: none;
+  padding: 0;
+}
+.app .planner-drawer .weather-widget [role="alert"] {
+  color: white;
+  background: #5e1938;
+  padding: 10px;
+  border-radius: 12px;
+}
+@media (max-width: 799px) {
+  .app .planner-drawer .weather-widget[data-ready="true"] {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .sky-chart {
+    margin-top: 20px;
+  }
+  .sky-chart > svg {
+    height: 65px;
+  }
+  .app .planner-drawer .weather-widget .weather-now {
+    order: 0;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px;
+  }
+  .app .planner-drawer .weather-widget {
+    padding: 8px;
+  }
+  .app .planner-drawer .weather-widget[data-ready="false"] h2 {
+    margin-top: 6vh;
+  }
+  .app .planner-drawer .weather-widget button {
+    padding: 10px;
+  }
+}
+
+.plan-bar strong:first-letter {
+  text-transform: uppercase;
+}
+.app .plan .plan-item small {
+  font-size: 11px;
+}
+.app .planner-drawer .forecast-strip :is(small, strong, span),
+.app .planner-drawer .weather-now small {
+  font-size: 13px;
+}
+.app .planner-drawer .weather-widget button {
+  font-size: 14px;
+}
+.app .planner-drawer .weather-widget button:hover {
+  background: #0a253bcc;
+}
+.app .plan .plan-item {
+  border-inline: 2px solid white;
+}
+.app .plan .plan-item strong {
+  font-size: 13px;
+}
+.app .plan .plan-item:hover {
+  box-shadow: inset 0 0 0 2px #47218455;
+}
+.app .plan .plan-item:focus-visible {
+  outline: 2px solid #47367c;
+  z-index: 2;
+}

@@ -58,3 +58,29 @@ test("widgets calculate progress from actual task and clock data", () => {
   });
   assert.equal(dayProgress(new Date(2026, 11, 6, 12, 0)), 50);
 });
+
+test("hourly forecast uses city time, excludes older and invalid temperatures, and keeps zero rain", () => {
+  const w = cleanWeather({
+    current: {
+      temperature_2m: 20,
+      weather_code: 0,
+      time: "2026-12-19T22:45",
+      relative_humidity_2m: 68,
+      apparent_temperature: 22,
+    },
+    hourly: {
+      time: ["2026-12-19T21:00", "2026-12-19T22:00", "2026-12-19T23:00", "2026-12-20T00:00"],
+      temperature_2m: [20, 19, null, 17],
+      precipitation_probability: [30, 0, 0, 40],
+    },
+  });
+  assert.deepEqual(
+    w.hours.map((h) => [h.time, h.temperature, h.rain]),
+    [
+      ["22:00", 19, 0],
+      ["00:00", 17, 40],
+    ],
+  );
+  assert.equal(w.humidity, 68);
+  assert.equal(w.apparent, 22);
+});

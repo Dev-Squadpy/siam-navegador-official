@@ -59,8 +59,13 @@ export function WorkspaceSidebar({
     <aside className="workspace-sidebar" aria-label="Espacio de trabajo">
       <SurfaceLayer target="sidebar" settings={state.settings} />
       <div className="workspace-topbar">
-        <button className="workspace-wordmark" onClick={() => act("home")}>
-          siam
+        <button aria-label="siam" className="workspace-wordmark" onClick={() => act("home")}>
+          <img
+            src={state.settings.customAppIcon || "./brand/siam.png"}
+            alt=""
+            width="40"
+            height="40"
+          />
         </button>
         <span>Tu espacio</span>
       </div>

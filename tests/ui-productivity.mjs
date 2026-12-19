@@ -119,10 +119,12 @@ try {
     await page.getByRole("button", { name: "Cerrar panel", exact: true }).click();
   }
   await page.getByRole("button", { name: "Calendario", exact: true }).click();
+  await page.getByRole("button", { name: "Nuevo evento", exact: true }).click();
   await page.getByLabel("Título del evento", { exact: true }).fill("Evento local");
   await page.getByLabel("Inicio del evento", { exact: true }).fill("");
   await page.getByRole("button", { name: "Añadir evento", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Completa las fechas");
+  await page.getByRole("button", { name: "Cancelar edición" }).click();
   await page.getByRole("button", { name: "Cerrar panel", exact: true }).click();
   await page.getByRole("button", { name: "Pestañas y sesiones", exact: true }).click();
   await page.getByLabel("Grupo de la pestaña actual", { exact: true }).fill("Trabajo personal");

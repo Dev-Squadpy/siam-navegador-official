@@ -134,7 +134,7 @@ module.exports = function attachNotch(owner, source) {
           String.fromCharCode(39) +
           "unsafe-inline" +
           String.fromCharCode(39) +
-          ';img-src data:"><style>body{margin:0;display:grid;place-content:center;height:100vh;background:#09090d center/cover;color:white;font:600 14px system-ui;cursor:pointer;text-align:center}strong,small{display:block;width:90vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}small{color:#83edcd;margin-top:6px}</style><strong></strong><small></small>';
+          ';img-src data:"><style>body{margin:0;display:grid;place-content:center;height:100vh;background:#030304 center/cover;color:white;font:600 14px system-ui;cursor:pointer;text-align:center}strong,small{display:block;width:90vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}small{color:#c7c4ce;margin-top:4px;font-size:12px;font-weight:450}body{overflow:hidden}body:has(small:not(:empty)){box-shadow:inset 0 0 0 1000px #000b}strong:not(:empty){letter-spacing:-.25px}body[data-song=true] strong{color:#d8c9ff}body[data-song=true]:has(small:not(:empty))::after{content:"";margin:6px auto 0;width:150px;height:9px;background:repeating-linear-gradient(90deg,#c6a2ff 0 3px,transparent 3px 6px);mask:radial-gradient(ellipse,#000,transparent 78%)}</style><strong></strong><small></small>';
         await view.loadURL("data:text/html;charset=UTF-8," + encodeURIComponent(html));
         if (token !== epoch || !allowed()) return;
       }
@@ -163,12 +163,13 @@ module.exports = function attachNotch(owner, source) {
         grow || s.notchContent === "live" ? (side && !grow ? icon : icon + "  " + title) : "",
         grow ? detail + "   ·   Abrir Siam" : "",
         radius,
+        icon === "♫",
       ];
       const key = JSON.stringify(data);
       if (last !== key) {
         view.setBounds(bounds);
         await view.webContents.executeJavaScript(
-          "((a)=>{document.querySelector('strong').textContent=a[0];document.querySelector('small').textContent=a[1];document.body.style.borderRadius=a[2]})(" +
+          "((a)=>{document.querySelector('strong').textContent=a[0];document.querySelector('small').textContent=a[1];document.body.style.borderRadius=a[2];document.body.dataset.song=a[3]})(" +
             key +
             ")",
         );

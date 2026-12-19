@@ -1,6 +1,6 @@
 {
   "name": "siam-browser",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "private": true,
   "description": "Navegador independiente con personalización, pestañas avanzadas y controles locales.",
   "type": "module",

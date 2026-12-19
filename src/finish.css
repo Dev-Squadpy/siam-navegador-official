@@ -1,0 +1,194 @@
+.app.dashboard-ui[data-activity] .main-shell {
+  padding-block: 0 !important;
+}
+.app.dashboard-ui .activity-top {
+  top: calc(var(--page-top, 0px) + 6px);
+}
+.app.dashboard-ui .activity-bottom {
+  bottom: calc(var(--page-bottom, 0px) + 6px);
+}
+.app.dashboard-ui[data-activity-reserve="true"] :is(.activity-top, .activity-bottom) {
+  top: calc(var(--page-top, 52px) - 48px);
+  bottom: auto;
+}
+.app.dashboard-ui[data-activity-reserve="true"][data-nav-bottom="true"]
+  :is(.activity-top, .activity-bottom) {
+  bottom: calc(var(--page-bottom, 52px) - 48px);
+  top: auto;
+}
+.app.dashboard-ui[data-activity-reserve="true"]
+  .activity-slot:not(.activity-side)[data-expanded="false"] {
+  justify-content: flex-end;
+  right: 5px;
+  left: auto;
+  width: 185px;
+}
+
+.app.dashboard-ui[data-activity-reserve="true"] .address-row {
+  padding-right: 198px;
+}
+.app.dashboard-ui[data-activity-reserve="true"]:is([data-activity="off"], [data-activity="side"])
+  .address-row {
+  padding-right: 10px;
+}
+.app[data-activity-reserve="true"][data-activity="both"] .activity-bottom {
+  display: none;
+}
+.app .home .home-center .home-identity {
+  background: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  min-width: 0;
+  width: auto;
+}
+.app .home .home-brand {
+  filter: drop-shadow(0 6px 14px #14092732);
+}
+.app .home .home-workspace {
+  margin: 12px 14px 18px;
+  gap: 12px;
+}
+.app .home .home-workspace > span:last-child {
+  padding: 9px 16px;
+  border-radius: 22px;
+}
+.app .search-box {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.app .search-box .surface-layer-search {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.app .search-box:has(.surface-layer-search) :is(input, select) {
+  background: transparent;
+}
+.app.layout-vertical .tab-strip .utility-rail {
+  padding: 8px;
+  gap: 6px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  margin: 8px;
+  max-width: calc(100% - 16px);
+}
+.app.layout-vertical .utility-rail button {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.app.layout-vertical .tab-strip .workspace-switch {
+  margin-block: 7px;
+}
+.app .sidebar-favorites:empty {
+  display: none;
+}
+.app .sidebar-favorites:has(> button:only-child) button {
+  width: 100%;
+  display: flex;
+  justify-content: start;
+  gap: 8px;
+}
+.app .sidebar-favorites:has(> button:only-child) button:after {
+  content: attr(title);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.type-library {
+  display: grid;
+  gap: 12px;
+}
+.type-sample {
+  background: var(--surface);
+  padding: 18px;
+  font-size: 24px;
+  border-radius: 16px;
+}
+@media (max-width: 720px) {
+  .app .home .home-workspace {
+    margin-top: 58px;
+  }
+  .app .home .home-center {
+    margin-top: 8px;
+  }
+  .app .address-row button {
+    border-radius: 16px;
+  }
+  .app .address-row {
+    padding-block: 7px;
+    gap: 4px;
+  }
+  .app .home .home-workspace > span:last-child {
+    font-size: 12px;
+  }
+  .app .home .home-brand {
+    max-width: 92px;
+  }
+  .app.dashboard-ui .activity-top {
+    top: calc(var(--page-top, 0px) + 4px);
+  }
+}
+
+.app .workspace-footer .utility-rail {
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.app .workspace-footer .utility-rail button {
+  border-radius: 12px;
+  min-height: 34px;
+  flex: 1 0 30px;
+}
+.app .workspace-topbar .workspace-wordmark img {
+  object-fit: contain;
+}
+.app .workspace-sidebar .sidebar-favorites:has(> button:only-child) {
+  grid-template-columns: 1fr;
+}
+.app .home .home-identity > div:has(h1) {
+  position: absolute;
+}
+.app .home .search-box:has(.surface-layer-search) {
+  background: var(--user-search-background);
+  background-size: cover;
+  isolation: isolate;
+}
+.app .home .search-box:has(.surface-layer-search) .surface-layer-search {
+  background-image: none;
+  background-color: color-mix(in srgb, var(--panel) 48%, transparent);
+}
+.app .home .search-box:has(.surface-layer-search) > :not(.surface-layer) {
+  position: relative;
+  z-index: 1;
+}
+.app .activity-slot .activity-island .g-grid {
+  padding: 6px;
+  gap: 6px;
+}
+.app .activity-slot .activity-island .g-grid button {
+  min-height: 42px;
+  border-radius: 14px;
+}
+@media (max-width: 700px) {
+  .app .home .shortcut-tile .shortcut-more {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    opacity: 0.7;
+    top: 0;
+    right: 0;
+    width: 24px;
+    height: 24px;
+  }
+  .app .home .shortcut-tile .shortcut {
+    max-width: 100%;
+  }
+  .app .address-row .icon-button {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+}
