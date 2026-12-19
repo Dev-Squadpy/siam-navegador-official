@@ -32,6 +32,23 @@ final class ActivityDock extends LinearLayout {
     private final Button status;
     private LinearLayout actions, bar;
     private boolean side;
+    private android.widget.ImageView pet;
+    private int petState = -1;
+    private void updatePet(int state) {
+        if (pet == null || state == petState) return;
+        petState = state;
+        pet.animate().cancel();
+        float angle = state == 0 ? -14f : state == 1 ? 9f : 0f;
+        float scale = state == 0 ? .84f : 1f;
+        if (motion && isAttachedToWindow()) {
+            pet.animate().rotation(angle).scaleX(scale).scaleY(scale)
+                .setDuration(240).setInterpolator(new android.view.animation.OvershootInterpolator(.9f)).start();
+        } else {
+            pet.setRotation(angle);
+            pet.setScaleX(scale);
+            pet.setScaleY(scale);
+        }
+    }
     private boolean mini, wide, motion, paper;
     private String content="live";
     private final java.util.List<String> cards=new java.util.ArrayList<>();
@@ -111,6 +128,16 @@ final class ActivityDock extends LinearLayout {
             base.setCornerRadii(side?new float[]{r,r,0,0,0,0,r,r}:lower?new float[]{r,r,r,r,0,0,0,0}:new float[]{0,0,0,0,r,r,r,r});
         }
         if(!"clean".equals(content))loadArtwork(artwork,base,motion,paper);
+        if ("siamese".equals(i.getStringExtra("notchShape")) && "live".equals(content) && !side) {
+            pet = new android.widget.ImageView(getContext());
+            pet.setImageResource(getContext().getApplicationInfo().icon);
+            pet.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            pet.setOnClickListener(v -> status.performClick());
+            bar.addView(pet, 0, new LayoutParams(dp(mini ? 24 : 30), dp(32)));
+            status.setSingleLine(true);
+            status.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            status.setPadding(0, 0, 0, 0);
+        }
         buildRail(); setElevation(dp(6));
         resize(false);
     }
@@ -435,12 +462,15 @@ final class ActivityDock extends LinearLayout {
             }
             invalidate();
         }
+        updatePet(opened() || progress < 100 || (enabled.contains("download") && transfer != null)
+            || (enabled.contains("focus") && left > 0) ? 2 : music ? 1 : 0);
         String label=time;
         if(enabled.contains("download")&&transfer!=null)label=transfer;
         else if(enabled.contains("focus")&&left>0)label="◷ "+timer;
         else if(progress<100)label="↓ "+progress+"%";
         else if(music)label=mini?"♫  "+time:"♫  Audio activo";
         else if(wide)label=android.text.format.DateFormat.format("EEE d · HH:mm",now).toString();
+        if (pet != null && music && label.equals("♫  Audio activo")) label="♫  "+time;
         status.setContentDescription(opened()?"Contraer isla":"Abrir actividades");
         String key=cards.get(current);
         String[] captions={"Hoy","Batería","Conexión","Audio","Enfoque","Descargas"};
