@@ -1,3 +1,4 @@
+import { Voice } from "./Voice";
 import React, { useState, useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -20,6 +21,7 @@ import {
   FolderDown,
   ListChecks,
   Activity,
+  Ellipsis,
   Trash2,
   Languages,
 } from "lucide-react";
@@ -63,7 +65,7 @@ export function Deck({
   player,
   control,
   lyric,
-  setSong,
+  trackInfo,
   children,
   askAI,
 }) {
@@ -75,12 +77,13 @@ export function Deck({
   const pages = [
     ["Ahora", Activity],
     enabled("media") && ["Música", Music],
+    ["Voz", AudioLines],
     ["Calculadora", SquareFunction],
     ["Portapapeles", Clipboard],
     enabled("focus") && ["Pomodoro", Timer],
     ["Tareas", ListChecks],
     ["Estante", FolderDown],
-    ["Más", Activity],
+    ["Más", Ellipsis],
   ].filter(Boolean);
   const [page, select] = useState(
       live[0]?.kind === "media" && enabled("media") ? "Música" : "Ahora",
@@ -133,30 +136,13 @@ export function Deck({
       notifications.send({ kind: "action", status: "done", title: "Copiado" });
     });
   }
-  const lookup = () =>
-    run(async () => {
-      const url = new URL("https://lrclib.net/api/search");
-      url.searchParams.set(
-        "q",
-        [player.artist, player.title].filter(Boolean).join(" ").slice(0, 200),
-      );
-      const res = await fetch(url, {
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(9000),
-      });
-      if (!res.ok) throw Error();
-      const hit = (await res.json()).find(
-        (r) => r.syncedLyrics && (!player.duration || Math.abs(r.duration - player.duration) < 6),
-      );
-      if (!hit) return say("Sin letra sincronizada");
-      setSong({ title: player.title, lines: parseLyrics(hit.syncedLyrics) });
-    });
+  const { query, synced, autoLyrics, setAuto, lookupStatus, lookup } = trackInfo;
   const swipe = useRef(null);
   const openShelf = () => choose("Estante");
   return (
     <div
       className="si-deck"
+      data-page={name}
       onKeyDown={(e) => {
         if (
           !e.target.closest("input,textarea,select") &&
@@ -226,23 +212,30 @@ export function Deck({
                 ))
               ) : (
                 <button onClick={go("calendar")}>
-                  <b>{clock.getDate()}</b>
+                  <div className="si-date">
+                    <em>{clock.toLocaleDateString("es", { month: "short" }).replace(".", "")}</em>
+                    {clock.getDate()}
+                  </div>
                   <span>
-                    {clock.toLocaleDateString("es", { weekday: "long", month: "long" })}
-                    <small>{tasks.filter((t) => !t.done).length} tareas pendientes</small>
+                    {clock.toLocaleDateString("es", { weekday: "long" })}
+                    <small>{tasks.filter((t) => !t.done).length || "Sin"} tareas pendientes</small>
                   </span>
                 </button>
               )}
             </div>
-            <div className="si-row">
-              {pages.slice(1, -1).map(([n, I]) => (
-                <button key={n} title={n} aria-label={n} onClick={() => select(n)}>
-                  <I size={17} />
-                </button>
-              ))}
-              {askAI && <button onClick={askAI}>IA</button>}
+            <div className="si-row quick">
+              <button aria-label="Voz" onClick={() => select("Voz")}>
+                <AudioLines size={16} />
+                Transcribir
+              </button>
+              <button aria-label="Calculadora" onClick={() => select("Calculadora")}>
+                <SquareFunction size={16} />
+                Calcular
+              </button>
             </div>
           </>
+        ) : name === "Voz" ? (
+          <Voice {...{ state, act, shelf, setShelf, locked, copy }} />
         ) : name === "Calculadora" ? (
           <>
             <div className="si-row">
@@ -363,25 +356,37 @@ export function Deck({
           player ? (
             <>
               <div className="si-track">
-                <AudioLines size={20} />
+                <div className="vinyl">
+                  <Music size={16} />
+                </div>
                 <strong>
-                  {lyric || player.title}
-                  <small>{player.artist}</small>
+                  {query.title}
+                  <small>{query.artist || "Audio de pestaña"}</small>
                 </strong>
+                <button
+                  aria-label="Buscar letra"
+                  title="Enviar título y artista a LRCLIB"
+                  disabled={locked}
+                  onClick={lookup}
+                >
+                  Letra
+                </button>
               </div>
+              {synced?.lines.length ? (
+                <div className="si-line" aria-live="off">
+                  {lyric || "♪"}
+                </div>
+              ) : synced?.plain ? (
+                <div className="si-line" tabIndex={0}>
+                  {synced.plain}
+                </div>
+              ) : null}
               <div className="si-row">
                 {time(player.time)}
                 <progress value={player.time} max={player.duration || 1} />
                 {time(player.duration)}
               </div>
-              <div className="si-row">
-                <button
-                  disabled={locked || busy || !player.title}
-                  title="Enviar título y artista a LRCLIB"
-                  onClick={lookup}
-                >
-                  Letra · LRCLIB
-                </button>
+              <div className="si-row player-buttons">
                 {[
                   ["back", RotateCcw, "Retroceder 10 s"],
                   ["toggle", player.playing ? Pause : Play, "Pausa o reproducción"],
@@ -393,6 +398,16 @@ export function Deck({
                   </button>
                 ))}
               </div>
+              <label className="auto-lyrics">
+                <input
+                  type="checkbox"
+                  disabled={locked}
+                  checked={autoLyrics}
+                  onChange={(e) => setAuto(e.target.checked)}
+                />
+                Buscar cada canción en LRCLIB · enviar título y artista
+              </label>
+              <small role="status">{lookupStatus}</small>
             </>
           ) : (
             <button onClick={music.toggle}>
@@ -476,13 +491,16 @@ export function Deck({
       </motion.div>
       <div role="status">{busy ? "Procesando…" : msg}</div>
       <footer>
-        {pages.map(([n], i) => (
+        {pages.map(([n, Symbol], i) => (
           <button
             key={n}
             aria-current={i === index}
             aria-label={"Ir a " + n}
+            title={n}
             onClick={() => change(i)}
-          />
+          >
+            <Symbol size={15} />
+          </button>
         ))}
       </footer>
     </div>

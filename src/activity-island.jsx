@@ -1,3 +1,4 @@
+import { identify, lyrics } from "./island/song.mjs";
 import { Skin } from "./island/Deck";
 import { motion, useReducedMotion } from "motion/react";
 import { desktop } from "./bridge";
@@ -276,7 +277,47 @@ export function ActivityIsland({
     visible("media") &&
     (audible || state.tabs.find((t) => t.id === track?.id && !t.private && !t.muted));
   const player = source && track?.id === source.id ? track : null;
-  const lyric = player && song?.title === player.title ? currentLyric(song.lines, player.time) : "";
+  const [autoLyrics, setAuto] = useState(false),
+    [lookupStatus, status] = useState(""),
+    [request, ask] = useState(null);
+  const query = identify(player);
+  const synced = song?.key === query.key ? song : null;
+  const lyric = player && synced ? currentLyric(synced.lines, player.time) : "";
+  useEffect(() => {
+    if (
+      privateView ||
+      !player ||
+      !query.title ||
+      (!autoLyrics && request?.key !== query.key) ||
+      (!query.artist && request?.key !== query.key)
+    ) {
+      status("");
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(
+      async () => {
+        status("Buscando letra…");
+        try {
+          const result = await lyrics(
+            query,
+            AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+          );
+          if (controller.signal.aborted) return;
+          setSong(result);
+          status(result.lines.length || result.plain ? "" : "Sin coincidencia");
+        } catch {
+          if (!controller.signal.aborted) status("No se pudo consultar LRCLIB");
+        }
+      },
+      request?.key === query.key ? 0 : 900,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query.key, autoLyrics, request, privateView]);
+
   const seq = useRef(0);
   async function control(op) {
     if (!source) return;
@@ -290,7 +331,8 @@ export function ActivityIsland({
       setSong(null);
       return;
     }
-    if (!expanded && (!song || song.title !== track?.title || !track?.playing)) return;
+    if (!expanded && !audible && !track?.playing) return;
+    if (!expanded && !autoLyrics && (!synced || !track?.playing)) return;
     let timer;
     const sync = () => {
       clearInterval(timer);
@@ -305,7 +347,7 @@ export function ActivityIsland({
       clearInterval(timer);
       seq.current++;
     };
-  }, [source?.id, expanded, song, track?.playing, track?.title]);
+  }, [source?.id, audible?.id, expanded, synced, autoLyrics, track?.playing, track?.title]);
   const now = clock.getTime();
   const downloads = state.downloads?.filter((item) => !item.private) || [];
   const download =
@@ -603,7 +645,25 @@ export function ActivityIsland({
             <div className="activity-details">
               {expanded && (
                 <Gadgets
-                  island={{ live, clock, player, control, lyric, setSong, music }}
+                  island={{
+                    live,
+                    clock,
+                    player,
+                    control,
+                    lyric,
+                    music,
+                    trackInfo: {
+                      query,
+                      synced,
+                      autoLyrics,
+                      setAuto: (v) => {
+                        ask(null);
+                        setAuto(v);
+                      },
+                      lookupStatus,
+                      lookup: () => ask({ ...query }),
+                    },
+                  }}
                   shelf={shelf}
                   setShelf={setShelf}
                   act={act}

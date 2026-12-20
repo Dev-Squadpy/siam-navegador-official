@@ -82,6 +82,14 @@ sections.push(
   "IslandCN · path.ts · https://github.com/opencoredev/islandcn",
   await readFile("src/island/LICENSE-IslandCN.txt", "utf8"),
 );
+sections.push(
+  "Whisper tiny · Xenova/whisper-tiny @ 5332fcc35e32a33b86612b9a57a89be7906102b1",
+  await readFile("public/models/WHISPER-LICENSE.txt", "utf8"),
+  "Transformers.js",
+  await readFile("node_modules/@huggingface/transformers/LICENSE", "utf8"),
+  "ONNX Runtime Web",
+  await readFile("public/models/ONNX-LICENSE.txt", "utf8"),
+);
 sections.push(await readFile("assets/filters/NOTICE.txt", "utf8"));
 sections.push(await readFile("public/icons/NOTICE.txt", "utf8"));
 await mkdir("artifacts", { recursive: true });

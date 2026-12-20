@@ -3,6 +3,7 @@ import { mollyPlugin } from "./scripts/molly-api.mjs";
 import { researchPlugin } from "./scripts/research-api.mjs";
 export default defineConfig({
   plugins: [researchPlugin(), mollyPlugin()],
+  worker: { format: "es" },
   base: "./",
   build: {
     rollupOptions: {

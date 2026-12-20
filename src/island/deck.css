@@ -339,3 +339,183 @@
   opacity: 0.68 !important;
   color: #aaa !important;
 }
+
+.app .activity-island .si-deck {
+  --ink: #80e4d1;
+  padding: 7px 26px 8px;
+  letter-spacing: 0;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  font-weight: 500;
+}
+.app .activity-island .si-deck header {
+  height: 33px;
+  color: #a2a3ac;
+  font-size: 11px;
+}
+.si-deck header strong {
+  color: #fff;
+  gap: 8px;
+}
+.si-deck header span b {
+  color: #fafafa;
+  font-variant-numeric: tabular-nums;
+}
+.app .activity-island .si-deck .si-body {
+  gap: 10px;
+  padding: 8px 0 10px;
+  min-height: 114px;
+}
+.app .activity-island .si-deck .si-main button {
+  padding: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.si-main span:first-letter {
+  text-transform: uppercase;
+}
+.si-main small {
+  margin-top: 3px;
+  font-weight: 400;
+  font-size: 12px;
+}
+.si-date {
+  background: #fff;
+  color: #141416;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  overflow: hidden;
+  border-radius: 12px;
+  font-size: 22px;
+  line-height: 29px;
+}
+.si-date em {
+  background: #ff6359;
+  color: white;
+  width: 100%;
+  font: 700 10px/16px system-ui;
+  text-align: center;
+  text-transform: uppercase;
+}
+.app .activity-island .si-deck .quick button {
+  flex: 1;
+  gap: 7px;
+  height: 33px;
+  border-radius: 12px;
+  background: #1b1b20;
+}
+.app .activity-island .si-deck .quick button:first-child,
+.app .activity-island .si-deck .import-audio {
+  background: #15332e;
+  color: #97f4e1;
+}
+.app .activity-island .si-deck footer {
+  border-top: 1px solid #ffffff16;
+  justify-content: space-between;
+  padding-top: 6px;
+  gap: 1px;
+}
+.app .activity-slot .activity-island .si-deck footer button {
+  flex: 1;
+  max-width: 38px;
+  height: 31px;
+  width: auto;
+  padding: 0;
+  border-radius: 10px;
+  color: #91919b;
+}
+.app .activity-slot .activity-island .si-deck footer button:after {
+  display: none;
+}
+.app .activity-slot .activity-island .si-deck footer button[aria-current="true"] {
+  color: var(--ink);
+  background: #15332e;
+}
+.app .activity-slot .activity-island .si-deck footer button:hover,
+.app .activity-island .si-deck .quick button:hover {
+  background: #323238;
+  color: white;
+}
+.voice-note {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+.voice-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 37px;
+}
+.voice-wave i {
+  border-radius: 3px;
+  background: var(--ink);
+  flex: 1;
+  max-width: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not([data-animations="false"]) .voice-wave i {
+    animation: voicePulse 0.85s ease-in-out infinite alternate;
+  }
+}
+@keyframes voicePulse {
+  to {
+    transform: scaleY(0.3);
+    opacity: 0.65;
+  }
+}
+.si-track .vinyl {
+  width: 45px;
+  height: 45px;
+  border-radius: 13px;
+  background:
+    radial-gradient(circle, #9cffdf 0 10%, #20453c 12% 27%, transparent 29%),
+    repeating-radial-gradient(circle, #20473f 0 1px, #16302e 1px 3px);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.vinyl svg {
+  display: none;
+}
+.si-track {
+  gap: 10px;
+}
+.si-line {
+  max-height: 66px;
+  overflow: auto;
+  white-space: pre-line;
+  line-height: 1.3;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.app .si-deck .player-buttons {
+  justify-content: center;
+  gap: 16px;
+}
+.app .activity-island .si-deck .player-buttons button {
+  background: transparent;
+  padding: 8px;
+}
+.app .activity-island .si-deck .player-buttons button:nth-child(2) {
+  background: #fff;
+  color: black;
+  border-radius: 50%;
+}
+.app .activity-island .si-deck .auto-lyrics {
+  font-size: 11px;
+  color: #babac0;
+  background: none;
+  text-align: left;
+  gap: 7px;
+  padding: 0;
+}
+.app .si-deck .auto-lyrics input {
+  flex: none;
+  accent-color: var(--ink);
+}
+.si-deck [role="status"]:empty {
+  display: none;
+}

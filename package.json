@@ -54,6 +54,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
+    "@huggingface/transformers": "^3.8.1",
     "@playwright/test": "^1.56.0",
     "electron": "^45.0.0",
     "electron-builder": "26.18.0",
