@@ -1990,6 +1990,43 @@ async function command(action, data) {
       await persist();
       break;
     }
+    case "island-player": {
+      if (
+        !tab ||
+        tab.private ||
+        policy ||
+        tor.enabled ||
+        !window.isFocused() ||
+        typeof data?.id !== "string"
+      )
+        return null;
+      const source = tabs.find((t) => t.id === data.id && !t.private && !t.muted);
+      const wc = source && views.get(source.id)?.webContents;
+      if (!wc || wc.isDestroyed() || !/^https?:/.test(wc.getURL())) return null;
+      const commands = {
+        read: "",
+        toggle: "if(m.paused) await m.play();else m.pause();",
+        back: "m.currentTime=Math.max(0,m.currentTime-10);",
+        forward: "m.currentTime=Math.min(m.duration,m.currentTime+10);",
+        mute: "m.muted=!m.muted;",
+      };
+      if (typeof data.op !== "string" || !Object.hasOwn(commands, data.op)) return null;
+      // Never evaluate text from a guest or the IPC payload.
+      return wc
+        .executeJavaScriptInIsolatedWorld(812, [
+          {
+            code: `(async()=>{
+        const all=[...document.querySelectorAll("audio,video")];
+        const m=all.find(x=>!x.paused)||all.find(x=>x.currentTime>0);
+        if(!m)return null;
+        ${commands[data.op]}
+        const meta=navigator.mediaSession?.metadata;
+        return {title:(meta?.title||document.title).slice(0,180),artist:(meta?.artist||"").slice(0,100),time:m.currentTime,duration:Number.isFinite(m.duration)?m.duration:0,playing:!m.paused,muted:m.muted}
+      })()`,
+          },
+        ])
+        .catch(() => null);
+    }
     case "system-media":
       return settings.systemActivities &&
         !tab.private &&
