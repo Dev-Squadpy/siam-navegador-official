@@ -1,6 +1,8 @@
+import { Listen } from "./Listen";
+import { ScanLine } from "lucide-react";
 import { Voice } from "./Voice";
 import React, { useState, useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -77,6 +79,7 @@ export function Deck({
   const pages = [
     ["Ahora", Activity],
     enabled("media") && ["Música", Music],
+    enabled("media") && ["Reconocer", ScanLine],
     ["Voz", AudioLines],
     ["Calculadora", SquareFunction],
     ["Portapapeles", Clipboard],
@@ -189,27 +192,32 @@ export function Deck({
           <>
             <div className="si-main">
               {live.length ? (
-                live.slice(0, 2).map((i) => (
-                  <motion.button
-                    layout={!reduce}
-                    transition={spring}
-                    key={i.id}
-                    onClick={
-                      i.kind === "media"
-                        ? () => select("Música")
-                        : i.action || (() => select("Música"))
-                    }
-                  >
-                    <i.icon size={18} />
-                    <span>
-                      {i.title}
-                      <small>
-                        {i.detail} {i.value}
-                      </small>
-                      {i.progress != null && <progress value={i.progress} />}
-                    </span>
-                  </motion.button>
-                ))
+                <AnimatePresence initial={false}>
+                  {live.slice(0, 2).map((i) => (
+                    <motion.button
+                      layout={!reduce}
+                      transition={spring}
+                      key={i.id}
+                      initial={reduce ? false : { opacity: 0, scale: 0.7 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={reduce ? undefined : { opacity: 0, scale: 0.7 }}
+                      onClick={
+                        i.kind === "media"
+                          ? () => select("Música")
+                          : i.action || (() => select("Música"))
+                      }
+                    >
+                      <i.icon size={18} />
+                      <span>
+                        {i.title}
+                        <small>
+                          {i.detail} {i.value}
+                        </small>
+                        {i.progress != null && <progress value={i.progress} />}
+                      </span>
+                    </motion.button>
+                  ))}
+                </AnimatePresence>
               ) : (
                 <button onClick={go("calendar")}>
                   <div className="si-date">
@@ -224,6 +232,16 @@ export function Deck({
               )}
             </div>
             <div className="si-row quick">
+              {enabled("media") && !locked && (
+                <button
+                  aria-label="Reconocer"
+                  title="Reconocer canción"
+                  onClick={() => select("Reconocer")}
+                >
+                  <ScanLine size={17} />
+                  Reconocer
+                </button>
+              )}
               <button aria-label="Voz" onClick={() => select("Voz")}>
                 <AudioLines size={16} />
                 Transcribir
@@ -232,12 +250,37 @@ export function Deck({
                 <SquareFunction size={16} />
                 Calcular
               </button>
+              <button
+                aria-label="Convertir"
+                onClick={() => {
+                  G("Longitud");
+                  F("m");
+                  T("km");
+                  select("Calculadora");
+                }}
+              >
+                <ArrowLeftRight size={16} />
+                Convertir
+              </button>
             </div>
           </>
+        ) : name === "Reconocer" ? (
+          locked ? (
+            <small>No disponible en esta sesión</small>
+          ) : (
+            <Listen {...{ shelf, setShelf, copy }} />
+          )
         ) : name === "Voz" ? (
           <Voice {...{ state, act, shelf, setShelf, locked, copy }} />
         ) : name === "Calculadora" ? (
           <>
+            <div className="si-row">
+              <small>{group || "Cálculo"}</small>
+              <button onClick={go("media")}>
+                <FolderDown size={14} />
+                Convertir archivos
+              </button>
+            </div>
             <div className="si-row">
               <input
                 aria-label="Operación"
@@ -262,7 +305,7 @@ export function Deck({
                   T(b || "");
                 }}
               >
-                <option value="">Sin unidades</option>
+                <option value="">Convertir unidades</option>
                 {Object.keys(units).map((g) => (
                   <option key={g}>{g}</option>
                 ))}
@@ -499,7 +542,19 @@ export function Deck({
             title={n}
             onClick={() => change(i)}
           >
-            <Symbol size={15} />
+            <motion.span
+              style={{ display: "inline-flex" }}
+              whileHover={reduce ? undefined : { scale: 1.2 }}
+              whileTap={reduce ? undefined : { scale: 0.8 }}
+              animate={
+                reduce
+                  ? undefined
+                  : { y: i === index ? -2 : 0, rotate: i === index ? [0, -12, 8, 0] : 0 }
+              }
+              transition={{ ...spring, rotate: { duration: 0.32 } }}
+            >
+              <Symbol size={15} />
+            </motion.span>
           </button>
         ))}
       </footer>

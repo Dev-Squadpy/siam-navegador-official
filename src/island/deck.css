@@ -519,3 +519,23 @@
 .si-deck [role="status"]:empty {
   display: none;
 }
+
+.app
+  .activity-island
+  .si-deck[data-page="Reconocer"]
+  button:is([aria-pressed="true"], .si-identify) {
+  background: #88e6db;
+  color: #071515;
+  font-weight: 650;
+}
+.si-deck button:disabled {
+  opacity: 0.45;
+}
+
+.app .activity-island .si-deck .quick button {
+  flex-direction: column;
+  font-size: 10px;
+  height: 46px;
+  gap: 3px;
+  padding: 4px 1px;
+}

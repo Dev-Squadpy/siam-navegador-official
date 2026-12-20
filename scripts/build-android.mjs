@@ -69,13 +69,18 @@ run(path.join(java, "bin/java.exe"), [
   path.join(output, "policy-test"),
   "PrivateSessionFilesTest",
 ]);
-const manifest = (await readFile("android/AndroidManifest.xml", "utf8")).replace(
+let manifest = (await readFile("android/AndroidManifest.xml", "utf8")).replace(
   'package="org.devsquadpy.siam"',
   `package="org.devsquadpy.siam" android:versionName="${version}" android:versionCode="${version
     .split(".")
     .map(Number)
     .reduce((v, n) => v * 100 + n, 0)}"`,
 );
+if (process.env.SIAM_ANDROID_BETA === "1")
+  manifest = manifest
+    .replace('package="org.devsquadpy.siam"', 'package="org.devsquadpy.siam.beta"')
+    .replaceAll('android:name=".', 'android:name="org.devsquadpy.siam.')
+    .replace('android:label="Siam"', 'android:label="Siam Beta"');
 const manifestFile = path.join(output, "AndroidManifest.xml");
 await writeFile(manifestFile, manifest);
 run(path.join(tools, "aapt2.exe"), [
@@ -91,6 +96,8 @@ run(path.join(tools, "aapt2.exe"), [
   androidJar,
   "--manifest",
   manifestFile,
+  "--custom-package",
+  "org.devsquadpy.siam",
   "--java",
   path.join(output, "generated"),
   "-A",

@@ -1,3 +1,4 @@
+import { wav } from "../src/island/print.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const log = console.log;
@@ -26,9 +27,36 @@ await (async () => {
     let click = (name) => p.getByRole("button", { name, exact: true }).first().click();
     await p.locator(".activity-summary").first().click();
     await p.waitForTimeout(450);
+    await click("Reconocer");
+    const samples = Float32Array.from(
+      { length: 68000 },
+      (_, i) =>
+        Math.sin(i * (0.2 + Math.sin(Math.floor(i / 800)) * 0.13)) * 0.3 +
+        Math.sin(i * (0.8 + Math.cos(Math.floor(i / 900)) * 0.14)) * 0.4 +
+        Math.sin(i * 1.33) * 0.2 +
+        Math.sin(i * 1.9) * 0.1,
+    );
+    async function upload(name, data) {
+      await p.locator(".si-deck input[type=file]").setInputFiles({
+        name,
+        mimeType: "audio/wav",
+        buffer: Buffer.from(await wav(data).arrayBuffer()),
+      });
+    }
+    await click("Añadir");
+    await upload("Test - Primer tema.wav", samples);
+    await p.getByText(/Huella guardada/).waitFor();
+    await click("Reconocer archivo");
+    await upload("muestra.wav", samples.slice(8127));
+    await p.getByText("Primer tema", { exact: true }).waitFor();
+    await click("Vista anterior");
+    await click("Vista anterior");
+    await p.waitForTimeout(350);
     await p.locator(".activity-island").first().screenshot({ path: "artifacts/home.png" });
     assert.ok(!assets.some((url) => url.includes("traineddata") || url.includes("wasm.js")));
-    await click("Calculadora");
+    await click("Convertir");
+    assert.equal(await p.getByLabel("Magnitud").inputValue(), "Longitud");
+    await p.getByText("Convertir archivos").waitFor();
     await p.getByLabel("Operación", { exact: true }).fill("2+3*4");
     await p.getByLabel("Magnitud").selectOption("Longitud");
     assert.equal(await p.locator(".si-deck output").innerText(), "0.014 km");
