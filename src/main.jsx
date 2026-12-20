@@ -77,6 +77,7 @@ import "./life-tools.css";
 import "./orbit.css";
 import "./planner.css";
 import "./finish.css";
+import "./island/deck.css";
 const ServiceCenter = lazy(() =>
   import("./service-center.jsx").then((m) => ({ default: m.ServiceCenter })),
 );

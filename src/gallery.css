@@ -1,0 +1,70 @@
+.app .art-grid,
+.app .type-cards,
+.app .studio-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.app .art-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.app :is(.art-grid, .type-cards, .studio-links) button {
+  padding: 9px;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  text-align: left;
+  align-content: center;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border: 1px solid transparent;
+  border-radius: 16px;
+  font-size: 12px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.app .art-grid button img {
+  border-radius: 10px;
+  width: 100%;
+  aspect-ratio: 1.6;
+}
+.app .studio-links button {
+  min-height: 80px;
+  padding: 14px;
+  background: linear-gradient(130deg, #412862, #72589c);
+  color: #fff;
+  font-weight: 600;
+}
+.app .studio-links button:first-child {
+  background: linear-gradient(145deg, #18344c, #308b85);
+}
+.app .type-cards button strong {
+  font-size: 23px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app :is(.art-grid, .type-cards, .studio-links) button:is(:hover, [aria-pressed="true"]) {
+  border-color: currentColor;
+}
+.app .type-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app .type-pager button {
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: inherit;
+  background: transparent;
+}
+.app .quick-personalize header {
+  padding-block: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not([data-animations="false"]) :is(.art-grid, .type-cards, .studio-links) button:active {
+    transform: scale(0.97);
+  }
+}

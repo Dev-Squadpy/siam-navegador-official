@@ -1,3 +1,4 @@
+import { Gallery } from "./Gallery";
 import { TypeLibrary } from "./type-library.jsx";
 import { localArt } from "./local-art.js";
 import React, { useRef, useState } from "react";
@@ -168,19 +169,25 @@ export function QuickPersonalize({
       </header>
       {page === "root" && (
         <>
-          <div className="customize-preview" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <span />
+          <div className="studio-links">
+            <button onClick={() => choose("look")}>
+              <Image size={22} />
+              Fondos y temas
+            </button>
+            <button onClick={() => choose("fonts")}>
+              <Type size={22} />
+              Tienda de fuentes
+            </button>
           </div>
           <div className="quick-options">
-            {pages.map(([id, title, Icon]) => (
-              <Row key={id} onClick={() => choose(id)}>
-                <Icon size={20} aria-hidden="true" />
-                <span>{title}</span>
-              </Row>
-            ))}
+            {pages
+              .filter(([id]) => !["look", "fonts"].includes(id))
+              .map(([id, title, Icon]) => (
+                <Row key={id} onClick={() => choose(id)}>
+                  <Icon size={20} aria-hidden="true" />
+                  <span>{title}</span>
+                </Row>
+              ))}
           </div>
           <button className="text-button full" onClick={() => open("settings")}>
             Todos los ajustes
@@ -275,6 +282,7 @@ export function QuickPersonalize({
               <option value="frame">Bordes</option>
             </select>
           </label>
+          <Gallery apply={patch} navigate={navigate} />
           <div className="button-pair">
             <label className="field-label">
               Color

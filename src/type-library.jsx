@@ -40,6 +40,11 @@ export function TypeStyles({ settings }) {
 export function TypeLibrary({ settings, update }) {
   const [zone, setZone] = useState("app"),
     [filter, search] = useState("");
+  const [page, turn] = useState(0);
+  const matches = fonts.filter(([, name]) =>
+    name.toLowerCase().includes(filter.trim().toLowerCase()),
+  );
+  const shown = matches.slice(page * 6, page * 6 + 6);
   const id = settings.typeZones?.[zone] || "";
   return (
     <div className="type-library">
@@ -59,9 +64,36 @@ export function TypeLibrary({ settings, update }) {
           type="search"
           value={filter}
           placeholder="Inter, Lora, Poppins…"
-          onChange={(e) => search(e.target.value)}
+          onChange={(e) => {
+            search(e.target.value);
+            turn(0);
+          }}
         />
       </label>
+      <div className="type-cards">
+        {shown.map(([k, title]) => (
+          <button
+            key={k}
+            aria-pressed={id === k}
+            onClick={() => update({ typeZones: { ...settings.typeZones, [zone]: k } })}
+          >
+            <style>{rule(k, ".app .type-cards .demo-" + k)}</style>
+            <strong className={"demo-" + k}>Siam Aa</strong>
+            {title}
+          </button>
+        ))}
+      </div>
+      <div className="type-pager">
+        <button disabled={!page} onClick={() => turn(page - 1)}>
+          Anterior
+        </button>
+        <small>
+          {matches.length ? page + 1 + " / " + Math.ceil(matches.length / 6) : "Sin resultados"}
+        </small>
+        <button disabled={(page + 1) * 6 >= matches.length} onClick={() => turn(page + 1)}>
+          Siguiente
+        </button>
+      </div>
       <label className="field-label">
         Familia
         <select

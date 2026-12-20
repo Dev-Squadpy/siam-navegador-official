@@ -58,6 +58,18 @@ for (const [location, metadata] of Object.entries(lock.packages)) {
     );
     continue;
   }
+  if (!files.length && pkg.name === "@tesseract.js-data/spa") {
+    sections.push(
+      pkg.name + " " + pkg.version,
+      await readFile("src/island/tessdata.txt", "utf8"),
+      await readFile("src/island/tessdata_fast.txt", "utf8"),
+    );
+    continue;
+  }
+  if (!files.length && pkg.name === "tr46" && pkg.version === "0.0.3") {
+    sections.push("tr46 0.0.3 MIT", await readFile("node_modules/tr46/LICENSE.md", "utf8"));
+    continue;
+  }
   if (!files.length) throw new Error(`Missing license text: ${pkg.name}`);
   sections.push(
     `\n${pkg.name}@${pkg.version} (${metadata.license || pkg.license || "See notices"})`,
@@ -66,6 +78,18 @@ for (const [location, metadata] of Object.entries(lock.packages)) {
     sections.push(`--- ${file} ---\n${await readFile(path.join(location, file), "utf8")}`);
   }
 }
+sections.push(
+  "IslandCN · path.ts · https://github.com/opencoredev/islandcn",
+  await readFile("src/island/LICENSE-IslandCN.txt", "utf8"),
+);
+sections.push(
+  "Whisper tiny · Xenova/whisper-tiny @ 5332fcc35e32a33b86612b9a57a89be7906102b1",
+  await readFile("public/models/WHISPER-LICENSE.txt", "utf8"),
+  "Transformers.js",
+  await readFile("node_modules/@huggingface/transformers/LICENSE", "utf8"),
+  "ONNX Runtime Web",
+  await readFile("public/models/ONNX-LICENSE.txt", "utf8"),
+);
 sections.push(await readFile("assets/filters/NOTICE.txt", "utf8"));
 sections.push(await readFile("public/icons/NOTICE.txt", "utf8"));
 await mkdir("artifacts", { recursive: true });
