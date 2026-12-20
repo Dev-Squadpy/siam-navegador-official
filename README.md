@@ -1,12 +1,19 @@
 # Siam
 
-Navegador personalizable para Windows y Android. **0.27.0 · Alfa**
+[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.28.md) · [Cambios](CHANGELOG.md)
 
-[Descargas](#descargar-e-instalar) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.27.md) · [Publicación del código](docs/PUBLICACION.md) · [Cambios](CHANGELOG.md)
+Siam es un navegador de código abierto para Windows y Android. Personaliza tu espacio y usa la isla flotante para controlar música, consultar tareas o convertir unidades sin dejar la página.
 
-![Islas animadas y barra de navegación de Siam](docs/screenshots/islas-0.21.webp)
+## Siam 0.28.0 · Alfa
 
-Vista de Chromium con una descarga y una sesión de audio de ejemplo. [Vista de la interfaz](docs/screenshots/islas-0.21.webp).
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-windows.zip) · [Android Beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/SHA256SUMS.txt)
+
+![Isla de Siam con accesos a reconocimiento, transcripción, cálculo y conversión](docs/screenshots/isla-0.28.png)
+
+- **Reconocer** compara fragmentos con hasta 12 pistas que añadas durante la sesión. La búsqueda opcional con AudD requiere una clave propia y envía hasta 12 segundos de audio. Buscar letras consulta LRCLIB con los datos de la canción.
+- **Transcribir** procesa notas de voz en el dispositivo. Revisa el texto antes de guardarlo.
+- **Convertir** abre la calculadora con unidades. Para multimedia selecciona **Convertir archivos**.
+- **Personalizar** ofrece 500 fuentes locales, fondos por zona y modos de isla, notch y mascota.
 
 ## Novedades de 0.27
 
@@ -66,18 +73,18 @@ El inicio viene sin imagen de fondo y con los widgets apagados. Gestiona los acc
 
 ## Descargar e instalar
 
-Los archivos de distribución son `Siam-0.27.0-windows.zip` y `Siam-0.27.0-android.apk`. El código base se distribuye aparte como `Siam-0.27.0-source.zip`. [Descarga la versión 0.27.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.27.0).
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-windows.zip) · [Android Beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/SHA256SUMS.txt)
 
-[Hashes SHA-256 de Windows y Android](docs/RELEASE-0.26-SHA256.txt).
+[Release v0.28.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.28.0) · [Copia en Dropbox](https://www.dropbox.com/scl/fo/ysm2zddrmqe46b8x61wcc/APg59Me01cN9h1p1IMHFffM?rlkey=tftnvkwk6yz1xsk7o9arvmwme&dl=0)
 
-| Edición     | Formato                   | Uso                                                                                       |
-| ----------- | ------------------------- | ----------------------------------------------------------------------------------------- |
-| Windows x64 | ZIP portable con Siam.exe | Extrae todo el archivo y ejecuta Siam.exe. No incluye instalador.                         |
-| Android 10+ | APK firmado               | Requiere System WebView actualizado. Usa la clave del proyecto para actualizar 0.16–0.20. |
+| Edición     | Formato                   | Uso                                                                                                  |
+| ----------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Windows x64 | ZIP portable con Siam.exe | Extrae todo el archivo y ejecuta Siam.exe. No incluye instalador.                                    |
+| Android 10+ | APK firmado               | Requiere System WebView actualizado. Siam Beta se instala aparte y no actualiza la edición anterior. |
 
 Windows no tiene firma Authenticode. El APK verifica versión, recursos, alineación y firma. No se distribuye iOS. Linux/macOS conservan el código de escritorio, pero esta entrega no incluye sus paquetes ni pruebas físicas.
 
-El estado de la validación de esta versión está en las [notas de 0.26](docs/RELEASE-0.26.md#verificación).
+Las pruebas locales dieron 129 resultados correctos y 2 omitidos. La firma del APK se verificó con apksigner. No se probó en un teléfono físico.
 
 ## Personalizar
 
