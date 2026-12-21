@@ -6,7 +6,8 @@ import { activeIslandPlacement } from "../core/experience.mjs";
 const source = (await readFile(new URL("../src/mobile-bridge.js", import.meta.url), "utf8"))
   .replace('import { activeIslandPlacement } from "../core/experience.mjs";', "")
   .replace("export const mobile", "const mobile")
-  .replaceAll("export async function", "async function");
+  .replaceAll("export async function", "async function")
+  .replaceAll("export function", "function");
 function host(href) {
   const events = new Map(),
     sent = [];
@@ -23,7 +24,8 @@ function host(href) {
     getComputedStyle: () => ({ getPropertyValue: () => "#11131b" }),
   });
   vm.runInContext(
-    source + ";globalThis.api={mobile,openMobilePage,openMobileIntegration,saveMobileFile}",
+    source +
+      ";globalThis.api={mobile,openMobilePage,openMobileIntegration,saveMobileFile,mobileIsland}",
     context,
   );
   return { api: context.api, window, events, sent };
@@ -72,4 +74,7 @@ test("Android bridge activates only on the bundled origin and accepts a top-fram
   );
   assert.equal(h.sent[4].activityPlacement, "off");
   assert.equal(h.sent[4].focusDeadline, deadline);
+  await h.api.mobileIsland();
+  assert.deepEqual(h.sent[5], { action: "island-window" });
+  await assert.rejects(host("https://example.org/?siam-android=1").api.mobileIsland(), /Android/);
 });

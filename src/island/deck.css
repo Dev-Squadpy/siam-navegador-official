@@ -539,3 +539,127 @@
   gap: 3px;
   padding: 4px 1px;
 }
+
+.si-deck[data-page="Música"] .si-body {
+  gap: 8px;
+}
+.si-deck .si-track .vinyl {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 4%, #86e8d1 5% 17%, #162e2c 18% 22%, transparent 23%),
+    conic-gradient(from 40deg, #132625, #53746f, #101b1d, #344a4c, #132625);
+  box-shadow: 0 0 16px #67ffd722;
+}
+.si-deck .si-verses {
+  overflow: hidden;
+  text-align: center;
+  padding: 3px 4px;
+}
+.si-deck .si-verses .si-line {
+  font-size: 16px;
+  line-height: 1.27;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  max-height: 62px;
+  color: #f2fffb;
+}
+.si-deck .si-verses small {
+  margin-top: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #969ca6;
+  font-size: 12px;
+}
+.si-deck[data-page="Música"] progress {
+  accent-color: #8ae7ce;
+  min-width: 0;
+  flex: 1;
+  height: 5px;
+}
+.si-deck .si-track strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@keyframes spin-record {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .si-deck .vinyl[data-spin="true"] {
+    animation: spin-record 6s linear infinite;
+  }
+}
+@media (max-width: 460px) {
+  .app .activity-island .si-deck .player-buttons button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .app .si-deck .player-buttons {
+    gap: 8px;
+  }
+  .si-deck .si-track .vinyl {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.app .activity-island .si-deck .auto-lyrics {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  cursor: pointer;
+  flex-wrap: nowrap;
+}
+.app .activity-island .si-deck .auto-lyrics input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.lyrics-switch {
+  width: 28px;
+  height: 16px;
+  border-radius: 12px;
+  flex: none;
+  padding: 2px;
+  background: #505059;
+}
+.lyrics-switch::before {
+  display: block;
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+}
+.auto-lyrics input:checked + .lyrics-switch {
+  background: #86e8d1;
+}
+.auto-lyrics input:checked + .lyrics-switch::before {
+  transform: translateX(12px);
+  background: #0d2824;
+}
+.auto-lyrics input:focus-visible + .lyrics-switch {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lyrics-switch::before {
+    transition: transform 0.17s ease-out;
+  }
+}
+.app .activity-island .si-deck[data-page="Música"] .si-body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.si-deck .si-verses small {
+  display: block;
+}

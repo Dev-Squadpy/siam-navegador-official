@@ -4,6 +4,8 @@ import { CloudSun } from "lucide-react";
 const FullWeather = lazy(() =>
   import("./dashboard-widgets").then((m) => ({ default: m.WeatherWidget })),
 );
+import { modules } from "../core/widget-studio.mjs";
+const Studio = lazy(() => import("./WidgetStudio.jsx"));
 const DashboardWidgets = lazy(() =>
   import("./dashboard-widgets").then((m) => ({ default: m.DashboardWidgets })),
 );
@@ -1102,6 +1104,11 @@ export function HomeDashboard({ state, open, clock, privateMode, act, navigate }
     act("organizer", { tasks: data.tasks.map((t) => (t.id === id ? { ...t, done } : t)) });
   return (
     <section className="workspace-dashboard" aria-label="Tu escritorio">
+      {!privateMode && [...widgets].some((k) => Object.hasOwn(modules, k)) && (
+        <Suspense fallback={null}>
+          <Studio {...{ state, clock, data, act, open, navigate }} />
+        </Suspense>
+      )}
       {["clock", "progress", "habits", "focus", "weather", "services"].some((k) =>
         widgets.has(k),
       ) && (

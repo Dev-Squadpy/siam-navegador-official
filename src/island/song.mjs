@@ -45,7 +45,7 @@ export function matchSong(results, query) {
     if (!a || (b && !(a === b || a.startsWith(b + " ") || b.startsWith(a + " ")))) continue;
     const delta = query.duration ? Math.abs(query.duration - r.duration) : 0;
     if (!Number.isFinite(delta) || delta > 12) continue;
-    const value = (r.syncedLyrics ? 10 : 0) + (a === b ? 5 : 0) - delta;
+    const value = (r.syncedLyrics ? 30 : 0) + (a === b ? 5 : 0) - delta;
     if (value > score) {
       score = value;
       best = r;
@@ -57,7 +57,12 @@ export async function lyrics(q, signal) {
   const url = new URL("https://lrclib.net/api/search");
   url.searchParams.set("track_name", q.title);
   if (q.artist) url.searchParams.set("artist_name", q.artist.split(/,| feat\.| ft\./i)[0]);
-  const res = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer", signal });
+  const res = await fetch(url, {
+    credentials: "omit",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+    signal,
+  });
   if (!res.ok) throw Error();
   const hit = matchSong(await res.json(), q);
   return {

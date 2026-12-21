@@ -104,6 +104,7 @@ if (!ownsProfile) app.quit();
 app.on("second-instance", (_event, argv) => {
   if (window) {
     window.restore();
+    window.show();
     window.focus();
     const target = argv.find((a) => a.startsWith("--siam-url="))?.slice(11);
     if (target && /^https?:\/\//i.test(target) && permitsURL(policy, target)) {
@@ -1302,8 +1303,17 @@ async function command(action, data) {
           defaultPath: "siam-vault.json",
           properties: ["showOverwriteConfirmation"],
         });
-        if (!r.canceled && r.filePath)
-          await fs.writeFile(r.filePath, vault.exportEncrypted(), { mode: 0o600 });
+        if (!r.canceled && r.filePath) {
+          if (share.snapshot().active || vault.snapshot().locked)
+            throw Error("Vuelve a desbloquear la bóveda.");
+          const encrypted =
+            data?.profile !== undefined
+              ? await vault.exportProfile(data.profile)
+              : vault.exportEncrypted();
+          await fs.writeFile(r.filePath, encrypted, { mode: 0o600 });
+          return true;
+        }
+        return false;
       }
       if (action === "vault-fill") {
         const entry = vault.get(data?.id),
@@ -1348,6 +1358,31 @@ async function command(action, data) {
       if (tab.private || tor.enabled || policy || settings.freeSoftwareOnly)
         throw Error("Usa un perfil local normal para revisar extensiones.");
       return extensions.prepare(await browserImporter.extensionDirectory(data?.id));
+    case "extensions-store": {
+      featureAllowed("extensions");
+      if (
+        !tab ||
+        tab.private ||
+        tor.enabled ||
+        policy ||
+        settings.freeSoftwareOnly ||
+        !["reading", "motion", "links", "print"].includes(data?.id)
+      )
+        throw Error("Catálogo no disponible en este perfil.");
+      return extensions.prepare(path.join(__dirname, "../core/store", data.id));
+    }
+    case "extensions-package": {
+      featureAllowed("extensions");
+      if (!tab || tab.private || tor.enabled || policy || settings.freeSoftwareOnly)
+        throw Error("Abre un perfil local normal.");
+      const r = await dialog.showOpenDialog(window, {
+        title: "Revisar extensión de contenido",
+        properties: ["openFile"],
+        filters: [{ name: "Código fuente ZIP o XPI sin firma", extensions: ["zip", "xpi"] }],
+      });
+      if (r.canceled || !r.filePaths[0]) return null;
+      return extensions.prepare(r.filePaths[0]);
+    }
     case "extensions-prepare":
       featureAllowed("extensions");
       return extensions.prepare();
@@ -2016,16 +2051,42 @@ async function command(action, data) {
         .executeJavaScriptInIsolatedWorld(812, [
           {
             code: `(async()=>{
-        const all=[...document.querySelectorAll("audio,video")];
-        const m=all.find(x=>!x.paused)||all.find(x=>x.currentTime>0);
-        if(!m)return null;
-        ${commands[data.op]}
-        const meta=navigator.mediaSession?.metadata;
-        return {title:(meta?.title||document.title).slice(0,180),artist:(meta?.artist||"").slice(0,100),time:m.currentTime,duration:Number.isFinite(m.duration)?m.duration:0,playing:!m.paused,muted:m.muted}
+        const read=(${require("../core/tab-track.cjs").toString()});
+ if(${JSON.stringify(data.op)}==="read")return read();
+ const all=Array.from(document.querySelectorAll("audio,video"));const m=all.find(x=>!x.paused&&!x.ended&&!x.muted&&x.volume>0)||all.find(x=>!x.paused&&!x.ended)||all.find(x=>x.currentTime>0&&!x.ended);if(!m)return null;
+ ${commands[data.op]}
+ return read();
       })()`,
           },
         ])
         .catch(() => null);
+    }
+    case "studio-stats": {
+      if (!tab || tab.private || policy || tor.enabled || !window.isVisible()) return null;
+      const { appStats } = require("../core/widget-extras.mjs");
+      return appStats(
+        app.getAppMetrics(),
+        tabs
+          .filter(
+            (t) => !t.private && views.get(t.id) && !views.get(t.id).webContents.isDestroyed(),
+          )
+          .map((t) => [t.id, views.get(t.id).webContents.getOSProcessId()]),
+        app.getGPUFeatureStatus(),
+      );
+    }
+    case "studio-models": {
+      if (!tab || tab.private || policy || tor.enabled || !settings.assistantEnabled) return null;
+      const r = await fetch("http://127.0.0.1:11434/api/ps", {
+        redirect: "error",
+        signal: AbortSignal.timeout(4500),
+      });
+      if (!r.ok) throw Error("Ollama no responde");
+      return (
+        (await r.json()).models
+          ?.slice(0, 15)
+          .map((m) => ({ name: String(m.name).slice(0, 100), mb: Math.round(m.size / 1048576) })) ||
+        []
+      );
     }
     case "system-media":
       return settings.systemActivities &&
@@ -2095,7 +2156,9 @@ async function command(action, data) {
         note: "Consulta DNS del sistema. No determina si un sitio es seguro.",
       };
     }
+    case "studio-ai":
     case "assistant": {
+      if (action === "studio-ai" && (!tab || tab.private || policy || tor.enabled)) return null;
       if (!settings.assistantEnabled)
         throw new Error("Activa la conexión local a Ollama en Ajustes.");
       if (typeof data !== "string" || !data.trim() || data.length > 12000)
@@ -2120,6 +2183,11 @@ async function command(action, data) {
       if (!response.ok)
         throw new Error(`Ollama respondió ${response.status}. Comprueba el modelo instalado.`);
       const result = await response.json();
+      if (action === "studio-ai")
+        return {
+          text: String(result.message?.content || "").slice(0, 16000),
+          tokens: Number(result.prompt_eval_count || 0) + Number(result.eval_count || 0),
+        };
       return result.message?.content || "El modelo no devolvió texto.";
     }
     default:
@@ -2220,6 +2288,53 @@ app.whenReady().then(async () => {
       spellcheck: false,
     },
   });
+  let tray;
+  const restore = () => {
+    if (window.isDestroyed()) return;
+    window.restore();
+    window.show();
+    window.focus();
+  };
+  window.on("show", () => {
+    tray?.destroy();
+    tray = null;
+  });
+  window.on("close", (event) => {
+    if (
+      quitting ||
+      process.platform !== "win32" ||
+      !settings.keepIsland ||
+      !settings.notchDesktop ||
+      settings.activityPlacement === "hidden" ||
+      policy ||
+      tor.enabled ||
+      tabs.some((t) => t.private) ||
+      share.snapshot().active ||
+      !tabs.length
+    )
+      return;
+    if (!tray) {
+      const { Tray } = require("electron");
+      const icon = nativeImage.createFromPath(path.join(__dirname, "../dist/brand/siam.png"));
+      if (icon.isEmpty()) return;
+      tray = new Tray(icon.resize({ width: 20, height: 20 }));
+      tray.setToolTip("Siam · Isla activa");
+      tray.setContextMenu(
+        Menu.buildFromTemplate([
+          { label: "Abrir Siam", click: restore },
+          { type: "separator" },
+          { label: "Salir de Siam", click: () => app.quit() },
+        ]),
+      );
+      tray.on("click", restore);
+    }
+    event.preventDefault();
+    vault.lock();
+    clearSecretClipboard();
+    emit();
+    window.hide();
+  });
+  window.on("closed", () => tray?.destroy());
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   ipcMain.handle("bruma:command", async (event, action, data) => {

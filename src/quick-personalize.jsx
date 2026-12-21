@@ -1,3 +1,4 @@
+import { mobile, mobileIsland } from "./mobile-bridge.js";
 import { Gallery } from "./Gallery";
 import { TypeLibrary } from "./type-library.jsx";
 import { localArt } from "./local-art.js";
@@ -14,7 +15,7 @@ import {
   Sparkles,
   Type,
 } from "lucide-react";
-import { WIDGETS } from "../core/appearance.mjs";
+import { WidgetCatalog } from "./WidgetCatalog";
 import { AI_SERVICES, ECOSYSTEMS } from "../core/experience.mjs";
 import { cleanFont, cleanImage } from "../core/personalization.mjs";
 import { services } from "./personalization";
@@ -217,26 +218,7 @@ export function QuickPersonalize({
           )}
         </>
       )}
-      {page === "cards" && (
-        <div className="widget-options">
-          {Object.entries(WIDGETS).map(([id, title]) => (
-            <label className="quick-toggle" key={id}>
-              <span>{title}</span>
-              <input
-                type="checkbox"
-                checked={settings.homeWidgets.includes(id)}
-                onChange={(e) =>
-                  update({
-                    homeWidgets: e.target.checked
-                      ? [...settings.homeWidgets, id]
-                      : settings.homeWidgets.filter((value) => value !== id),
-                  })
-                }
-              />
-            </label>
-          ))}
-        </div>
-      )}
+      {page === "cards" && <WidgetCatalog settings={settings} update={update} />}
       {page === "look" && (
         <>
           <label className="field-label">
@@ -378,6 +360,14 @@ export function QuickPersonalize({
               <option value="hidden">Ocultas</option>
             </select>
           </label>
+          {mobile && (
+            <button
+              className="secondary-button"
+              onClick={() => mobileIsland().catch((err) => notify(err.message))}
+            >
+              Isla flotante de Android · Reloj, batería y enfoque
+            </button>
+          )}
           <NotchEditor desktop={desktop} settings={settings} update={update} />
           <label className="quick-toggle">
             <span>Animaciones de la interfaz</span>
@@ -664,14 +654,38 @@ function NotchEditor({ settings: s, update, desktop }) {
         />
       </label>
       {desktop && navigator.platform.startsWith("Win") && (
-        <label className="quick-toggle">
-          Sobre otras ventanas de Windows
-          <input
-            type="checkbox"
-            checked={!!s.notchDesktop}
-            onChange={(e) => update({ notchDesktop: e.target.checked })}
-          />
-        </label>
+        <>
+          <label className="quick-toggle">
+            Sobre otras ventanas de Windows
+            <input
+              type="checkbox"
+              checked={!!s.notchDesktop}
+              onChange={(e) =>
+                update({
+                  notchDesktop: e.target.checked,
+                  keepIsland: e.target.checked && s.keepIsland,
+                })
+              }
+            />
+          </label>
+          {s.notchDesktop && (
+            <>
+              <label className="quick-toggle">
+                Mantener la isla al cerrar la ventana
+                <input
+                  type="checkbox"
+                  checked={!!s.keepIsland}
+                  onChange={(e) => update({ keepIsland: e.target.checked })}
+                />
+              </label>
+              <p className="fineprint">
+                Siam y sus pestañas seguirán en segundo plano. Usa el icono de la bandeja para
+                volver o salir por completo. Se omite si hay pestañas privadas o una sesión
+                compartida.
+              </p>
+            </>
+          )}
+        </>
       )}
       <details>
         <summary>Actividades visibles · {chosen.length}</summary>

@@ -57,6 +57,24 @@ final class ActivityDock extends LinearLayout {
     private float downX;
     private LinearLayout deck;
     private Button ai, detail;
+    private String songTitle="", singer="", verse="";
+    private boolean autoLyrics;
+    private Runnable toggleLyrics;
+    boolean acceptsSongs(){return enabled.contains("media")&&"live".equals(content);}
+    void setLyricsToggle(Runnable action){toggleLyrics=action;}
+    private boolean mediaCard(){return !cards.isEmpty()&&"media".equals(cards.get(current))&&toggleLyrics!=null;}
+    void song(String title,String artist,String line,boolean auto){
+        if(title.equals(songTitle)&&artist.equals(singer)&&line.equals(verse)&&auto==autoLyrics)return;
+        boolean changed=!line.equals(verse);
+        songTitle=title;singer=artist;verse=line;autoLyrics=auto;
+        renderStatus();
+        if(changed&&motion&&foreground&&android.animation.ValueAnimator.areAnimatorsEnabled()){
+            Button target=opened()?detail:status;
+            if(opened()&&!mediaCard())return;
+            target.animate().cancel();target.setAlpha(.55f);target.setTranslationY(dp(3));
+            target.animate().alpha(1f).translationY(0).setDuration(160).start();
+        }
+    }
     private Runnable onOpen=()->{};
     private GradientDrawable base;
     private LinearLayout rail;
@@ -144,7 +162,7 @@ final class ActivityDock extends LinearLayout {
     // Neither a decoded image nor a GIF can determine the size of the WebView overlay.
     @Override protected void onMeasure(int w,int h){
         int width=opened()?310:side?54:mini?118:wide?252:164;
-        int height=opened()?132:showsRail()?ringKeys.size()*58:44;
+        int height=opened()?(mediaCard()?168:132):showsRail()?ringKeys.size()*58:44;
         super.onMeasure(MeasureSpec.makeMeasureSpec(Math.min(dp(width),MeasureSpec.getSize(w)),MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(Math.min(dp(height),MeasureSpec.getSize(h)),MeasureSpec.EXACTLY));
     }
@@ -218,11 +236,12 @@ final class ActivityDock extends LinearLayout {
 
         status = button("Actividad", ink, () -> {
             boolean expanded = actions.getVisibility() != VISIBLE;
+            if(expanded&&!side&&!songTitle.isEmpty()&&cards.contains("media"))current=cards.indexOf("media");
             if(expanded)onOpen.run(); actions.setVisibility(expanded ? VISIBLE : GONE);resize(expanded);
             if (Build.VERSION.SDK_INT >= 30)
                 statusState(expanded);
         });
-        status.setTextSize(14); addAction(bar, status, 2);
+        status.setEllipsize(android.text.TextUtils.TruncateAt.END);status.setTextSize(14); addAction(bar, status, 2);
         ai = button("✦", 0xffffffff, ask);
         GradientDrawable highlight = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{0xff353044, 0xff211d30});
@@ -232,7 +251,7 @@ final class ActivityDock extends LinearLayout {
         bar.addView(ai, new LayoutParams(dp(44), dp(44)));
         addView(bar,new LayoutParams(-1,dp(44)));
         deck=new LinearLayout(context);
-        detail=button("",ink,()->cycle(1));
+        detail=button("",ink,()->{if(mediaCard())toggleLyrics.run();else cycle(1);});
         detail.setTextSize(16); Button prev=button("‹",ink,()->cycle(-1)), next=button("›",ink,()->cycle(1));
         prev.setContentDescription("Anterior");next.setContentDescription("Siguiente");
         prev.setTextSize(22);next.setTextSize(22);prev.setContentDescription("Actividad anterior");next.setContentDescription("Actividad siguiente"); deck.addView(prev,new LayoutParams(dp(44),dp(44)));addAction(deck,detail,1);deck.addView(next,new LayoutParams(dp(44),dp(44)));
@@ -468,6 +487,7 @@ final class ActivityDock extends LinearLayout {
         if(enabled.contains("download")&&transfer!=null)label=transfer;
         else if(enabled.contains("focus")&&left>0)label="◷ "+timer;
         else if(progress<100)label="↓ "+progress+"%";
+        else if(!songTitle.isEmpty())label=verse.isEmpty()?"♫  "+songTitle:verse;
         else if(music)label=mini?"♫  "+time:"♫  Audio activo";
         else if(wide)label=android.text.format.DateFormat.format("EEE d · HH:mm",now).toString();
         if (pet != null && music && label.equals("♫  Audio activo")) label="♫  "+time;
@@ -477,6 +497,27 @@ final class ActivityDock extends LinearLayout {
         int k=java.util.Arrays.asList("clock","power","network","media","focus","download").indexOf(key);
         status.setText(opened()?"⌃    "+captions[k]:!"live".equals(content)?"":side?(music?"♫":time):label+"  ⌄");
         if(!opened())return;
+        boolean media=mediaCard();
+        if(deck.getLayoutParams().height!=dp(media?80:44)){
+            deck.getLayoutParams().height=dp(media?80:44);
+            detail.getLayoutParams().height=dp(media?80:44);
+            detail.setSingleLine(!media);detail.setMaxLines(media?3:1);
+            detail.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            detail.setTextSize(media?13:16);
+            requestLayout();
+        }
+        if(media){
+            status.setText("⌃  "+(songTitle.isEmpty()?"Música":songTitle+(singer.isEmpty()?"":" · "+singer)));
+            String focusLine=verse.isEmpty()?(songTitle.isEmpty()?"Sin pista en la página":songTitle):verse;
+            String hint=autoLyrics?"Letras · LRCLIB ✓":"Activar letras · LRCLIB";
+            android.text.SpannableString lines=new android.text.SpannableString(focusLine+"\n"+hint);
+            lines.setSpan(new android.text.style.RelativeSizeSpan(.82f),focusLine.length()+1,lines.length(),0);
+            lines.setSpan(new android.text.style.ForegroundColorSpan(paper?0xff526061:0xff9ca4ad),focusLine.length()+1,lines.length(),0);
+            detail.setText(lines);detail.setTextColor(paper?0xff164837:0xff99efd7);
+            detail.setContentDescription(focusLine+". "+(autoLyrics?"Desactivar letras":"Enviar título y artista a LRCLIB"));
+            return;
+        }
+        detail.setContentDescription(null);
         String line=android.text.format.DateFormat.format("EEE d MMM · HH:mm:ss",now).toString();
         switch(cards.get(current)){
             case "power":
