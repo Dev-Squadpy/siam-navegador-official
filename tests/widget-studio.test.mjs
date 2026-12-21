@@ -93,3 +93,32 @@ test("Package digest is independent of archive order and forbidden paths fail", 
     await rm(d, { recursive: true, force: true });
   }
 });
+
+import { chooseCards, appStats, repoPath, publicAddress } from "../core/widget-extras.mjs";
+test("Studio only accepts known widgets and HTTPS links without credentials", () => {
+  assert.deepEqual(chooseCards('["ram","ram","creator","constructor","untrusted"]', modules), [
+    "ram",
+  ]);
+  assert.throws(() => chooseCards("{}", modules));
+  assert.throws(() => repoPath("dev/.."));
+  assert.equal(repoPath("dev/siam-web"), "dev/siam-web");
+  for (const uri of ["https://user:pwd@example.org", "javascript:alert(1)", "file:///tmp"])
+    assert.throws(() => publicAddress(uri));
+});
+test("Shared tab processes count once in Siam totals", () => {
+  const stats = appStats(
+    [{ pid: 2, memory: { workingSetSize: 2048 }, cpu: { percentCPUUsage: 4 } }, { pid: 3 }],
+    [
+      [1, 2],
+      [2, 2],
+      [3, 4],
+    ],
+    {},
+  );
+  assert.deepEqual(
+    stats.tabs.map((t) => t.mb),
+    [2, 2, 0],
+  );
+  assert.equal(stats.ram, 2);
+  assert.equal(stats.cpu, 4);
+});

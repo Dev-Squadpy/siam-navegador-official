@@ -1,3 +1,4 @@
+import { currentSong } from "./studio-session";
 import { identify, lyrics } from "./island/song.mjs";
 import { Skin } from "./island/Deck";
 import { motion, useReducedMotion } from "motion/react";
@@ -325,6 +326,22 @@ export function ActivityIsland({
   }, [player, synced]);
   const playTime = positionTime?.player === player ? positionTime.seconds : player?.time || 0;
   const lyric = player && synced ? currentLyric(synced.lines, playTime) : "";
+  useEffect(() => {
+    if (paired && position === "bottom") return;
+    currentSong.value =
+      player && !privateView
+        ? {
+            title: query.title,
+            lyric,
+            artist: query.artist,
+            id: player.id,
+            playing: player.playing,
+          }
+        : null;
+    return () => {
+      currentSong.value = null;
+    };
+  }, [player, privateView, lyric, paired, position, query.title, query.artist]);
   const cache = useRef(new Map());
   const automatic =
     (!paired || position !== "bottom" || expanded) &&

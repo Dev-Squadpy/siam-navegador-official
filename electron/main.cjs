@@ -2061,6 +2061,33 @@ async function command(action, data) {
         ])
         .catch(() => null);
     }
+    case "studio-stats": {
+      if (!tab || tab.private || policy || tor.enabled || !window.isVisible()) return null;
+      const { appStats } = require("../core/widget-extras.mjs");
+      return appStats(
+        app.getAppMetrics(),
+        tabs
+          .filter(
+            (t) => !t.private && views.get(t.id) && !views.get(t.id).webContents.isDestroyed(),
+          )
+          .map((t) => [t.id, views.get(t.id).webContents.getOSProcessId()]),
+        app.getGPUFeatureStatus(),
+      );
+    }
+    case "studio-models": {
+      if (!tab || tab.private || policy || tor.enabled || !settings.assistantEnabled) return null;
+      const r = await fetch("http://127.0.0.1:11434/api/ps", {
+        redirect: "error",
+        signal: AbortSignal.timeout(4500),
+      });
+      if (!r.ok) throw Error("Ollama no responde");
+      return (
+        (await r.json()).models
+          ?.slice(0, 15)
+          .map((m) => ({ name: String(m.name).slice(0, 100), mb: Math.round(m.size / 1048576) })) ||
+        []
+      );
+    }
     case "system-media":
       return settings.systemActivities &&
         !tab.private &&
@@ -2129,7 +2156,9 @@ async function command(action, data) {
         note: "Consulta DNS del sistema. No determina si un sitio es seguro.",
       };
     }
+    case "studio-ai":
     case "assistant": {
+      if (action === "studio-ai" && (!tab || tab.private || policy || tor.enabled)) return null;
       if (!settings.assistantEnabled)
         throw new Error("Activa la conexión local a Ollama en Ajustes.");
       if (typeof data !== "string" || !data.trim() || data.length > 12000)
@@ -2154,6 +2183,11 @@ async function command(action, data) {
       if (!response.ok)
         throw new Error(`Ollama respondió ${response.status}. Comprueba el modelo instalado.`);
       const result = await response.json();
+      if (action === "studio-ai")
+        return {
+          text: String(result.message?.content || "").slice(0, 16000),
+          tokens: Number(result.prompt_eval_count || 0) + Number(result.eval_count || 0),
+        };
       return result.message?.content || "El modelo no devolvió texto.";
     }
     default:

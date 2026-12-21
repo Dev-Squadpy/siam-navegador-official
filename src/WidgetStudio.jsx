@@ -12,6 +12,8 @@ import {
   RotateCcw,
   Copy,
 } from "lucide-react";
+import { extras } from "../core/widget-extras.mjs";
+const Extra = lazy(() => import("./ExtraCards.jsx"));
 import { modules, moveWidget } from "../core/widget-studio.mjs";
 import { solve, units } from "./island/tools.mjs";
 import "./studio.css";
@@ -725,7 +727,11 @@ export default function Studio(props) {
           </header>
           <div className="studio-body">
             <Suspense fallback={<small>Cargando…</small>}>
-              <Tile {...props} id={id} />
+              {Object.hasOwn(extras, id) ? (
+                <Extra {...props} id={id} />
+              ) : (
+                <Tile {...props} id={id} />
+              )}
             </Suspense>
           </div>
         </motion.article>

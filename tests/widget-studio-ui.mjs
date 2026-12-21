@@ -22,6 +22,10 @@ try {
   await p.goto(server.resolvedUrls.local[0]);
   await p.locator(".si-studio").waitFor();
   assert.equal(await p.locator(".si-studio article").count(), Object.keys(modules).length);
+  await p.getByLabel("Patrón", { exact: true }).fill("abc");
+  await p.getByLabel("Texto de prueba", { exact: true }).fill("abc 123 abc");
+  await p.locator('[data-key="regex"] button').filter({ hasText: "Probar" }).click();
+  await p.getByText("abc · abc", { exact: true }).waitFor();
   await p.locator('[aria-label="Expresión"]').fill("6*7");
   assert.equal(
     await p

@@ -1,12 +1,14 @@
 # Siam
 
-[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.28.md) · [Cambios](CHANGELOG.md)
+[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.29.md) · [Cambios](CHANGELOG.md)
 
 Siam es un navegador de código abierto para Windows y Android. Personaliza tu espacio y usa la isla flotante para controlar música, consultar tareas o convertir unidades sin dejar la página.
 
-## Vista previa local de Widget Studio
+## Widget Studio · 54 tarjetas
 
-En **Personalizar → Widgets**, elige tarjetas individuales o una de las seis colecciones. Aplicar una colección sustituye la selección. Arrastra las 23 tarjetas de Studio desde el tirador, cambia su ancho o usa las flechas para moverlas. Las tarjetas de estudio, el dibujo, el temporizador de proyecto, el color y los fragmentos se guardan localmente en el perfil. Evita guardar secretos en estos widgets. La galería dura una sesión. Studio se oculta en privado.
+Consulta el uso de memoria, organiza tus proyectos y revisa incidencias de GitHub desde la nueva pestaña. Los datos de GitHub y Hacker News se consultan bajo demanda. Las funciones de IA local requieren Ollama y un modelo instalado.
+
+En **Personalizar → Widgets**, elige tarjetas individuales o una de las seis colecciones. Aplicar una colección sustituye la selección. Arrastra las 54 tarjetas de Studio desde el tirador, cambia su ancho o usa las flechas para moverlas. Las tarjetas de estudio, el dibujo, el temporizador de proyecto, el color y los fragmentos se guardan localmente en el perfil. Evita guardar secretos en estos widgets. La galería dura una sesión. Studio se oculta en privado.
 
 En **Personalizar → Barras e islas** de Windows, activa la isla sobre otras ventanas y elige mantenerla al cerrar la ventana. La bóveda se bloquea y las pestañas siguen abiertas. Usa la bandeja para volver o salir por completo. Se excluyen las sesiones privadas, administradas, compartidas o con Tor. En Android, abre la isla y toca **Hacer flotante** para ver reloj, batería y un temporizador independiente de 25 minutos en dispositivos con Imagen en imagen.
 
@@ -14,13 +16,13 @@ En Windows, el asistente inicial permite importar CSV y exportar una copia cifra
 
 La tienda local ofrece cuatro estilos HTTPS con revisión de permisos. También puedes revisar carpetas, ZIP o XPI sin firma con un manifiesto en la raíz. Se admiten extensiones de contenido Manifest V3 compatibles con Electron y algunos estilos V2 de Firefox con metadatos Gecko. No hay instalación directa desde tiendas externas. El límite actual es de cuatro extensiones por espacio.
 
-## Siam 0.28.0 · Alfa
+## Siam 0.29.0 · Alfa
 
-[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-windows.zip) · [Android Beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/SHA256SUMS.txt)
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-windows.zip) · [Android Beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/SHA256SUMS.txt)
 
 ![Isla de Siam con accesos a reconocimiento, transcripción, cálculo y conversión](docs/screenshots/isla-0.28.png)
 
-- **Letras automáticas (en desarrollo)**. En la isla, abre Música para activar o desactivar la consulta. Cuando una página compatible reproduce música, Siam envía a LRCLIB el título y el artista, sin adjuntar audio ni la URL. Las líneas siguen el tiempo del reproductor cuando hay letra sincronizada. En Android se usa la página visible y se toca la letra para cambiar la preferencia. Se excluyen las pestañas privadas.
+- **Letras automáticas**. En la isla, abre Música para activar o desactivar la consulta. Cuando una página compatible reproduce música, Siam envía a LRCLIB el título y el artista, sin adjuntar audio ni la URL. Las líneas siguen el tiempo del reproductor cuando hay letra sincronizada. En Android se usa la página visible y se toca la letra para cambiar la preferencia. Se excluyen las pestañas privadas.
 - **Reconocer** compara fragmentos con hasta 12 pistas que añadas durante la sesión. La búsqueda opcional con AudD requiere una clave propia y envía hasta 12 segundos de audio. Buscar letras consulta LRCLIB con los datos de la canción.
 - **Transcribir** procesa notas de voz en el dispositivo. Revisa el texto antes de guardarlo.
 - **Convertir** abre la calculadora con unidades. Para multimedia selecciona **Convertir archivos**.
@@ -84,9 +86,9 @@ El inicio viene sin imagen de fondo y con los widgets apagados. Gestiona los acc
 
 ## Descargar e instalar
 
-[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-windows.zip) · [Android Beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/Siam-0.28.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.28.0/SHA256SUMS.txt)
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-windows.zip) · [Android Beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/SHA256SUMS.txt)
 
-[Release v0.28.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.28.0) · [Copia en Dropbox](https://www.dropbox.com/scl/fo/ysm2zddrmqe46b8x61wcc/APg59Me01cN9h1p1IMHFffM?rlkey=tftnvkwk6yz1xsk7o9arvmwme&dl=0)
+[Release v0.29.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.29.0) · [Copia en Dropbox](https://www.dropbox.com/scl/fo/p0994sivxvquctg0tr18v/AEYbPMwGQSvBIOW8oh8mxRg?rlkey=wd7gplcu0ywvbykwv4f29sxjy&dl=0)
 
 | Edición     | Formato                   | Uso                                                                                                  |
 | ----------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |

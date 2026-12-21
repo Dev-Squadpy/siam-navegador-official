@@ -166,6 +166,7 @@ function IconButton({ icon: Icon, label, onClick, active, className = "", ...pro
     </button>
   );
 }
+import { useScreenTime } from "./studio-session";
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [smallScreen, setSmallScreen] = useState(() => matchMedia("(max-width: 700px)").matches);
@@ -429,6 +430,7 @@ function App() {
   }, []);
   const tab = state?.tabs.find((t) => t.id === state.activeId),
     settings = state?.settings;
+  useScreenTime(state, tab);
   useEffect(() => {
     closeActivity();
   }, [tab?.id, tab?.url, settings?.activityPlacement, settings?.simpleLayout, closeActivity]);

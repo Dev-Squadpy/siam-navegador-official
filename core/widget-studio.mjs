@@ -1,3 +1,4 @@
+import { extras } from "./widget-extras.mjs";
 export const modules = {
   world: "Relojes del mundo",
   countdown: "Cuenta regresiva",
@@ -22,6 +23,7 @@ export const modules = {
   tabs: "Pestañas",
   aquarium: "Acuario",
   game: "Memoria",
+  ...extras,
 };
 export const packs = {
   Glass: ["world", "weather", "agenda", "audio", "battery"],
