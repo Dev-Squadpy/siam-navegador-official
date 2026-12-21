@@ -1,7 +1,7 @@
 const fs = require("node:fs/promises"),
   path = require("node:path"),
   crypto = require("node:crypto");
-const { zipSync } = require("fflate");
+const { zipSync, unzipSync } = require("fflate");
 const SAFE = /\.(js|json|css|html?|png|jpe?g|webp|gif|svg|woff2?|txt|md)$/i;
 function extensionManifest(value, files) {
   if (
@@ -119,10 +119,90 @@ async function readExtension(directory) {
     }
   }
   await visit(directory);
+  return reviewFiles(files);
+}
+async function readPackage(file) {
+  if (!/\.(zip|xpi)$/i.test(file) || (await fs.stat(file)).size > 8000000)
+    throw Error("Elige un ZIP o XPI de hasta 8 MB.");
+  const bytes = await fs.readFile(file);
+  if (bytes.length > 8000000 || bytes.readUInt32LE(0) !== 0x04034b50)
+    throw Error("Paquete ZIP no válido.");
+  let total = 0;
+  const names = new Set();
+  const entries = unzipSync(bytes, {
+    filter: ({ name, originalSize }) => {
+      if (name.endsWith("/")) return false;
+      const parts = name.split("/"),
+        k = name.toLowerCase();
+      if (k.startsWith("meta-inf/"))
+        throw Error("Usa el código fuente desempaquetado del editor. Siam no verifica firmas XPI.");
+      if (
+        names.has(k) ||
+        names.size >= 256 ||
+        parts.length > 7 ||
+        parts.some(
+          (s) =>
+            !s ||
+            s === "." ||
+            s === ".." ||
+            /[. ]$/.test(s) ||
+            /[\\:\x00-\x1f]/.test(s) ||
+            /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s),
+        ) ||
+        (!SAFE.test(name) && !/(^|\/)(LICENSE|NOTICE|README)$/i.test(name)) ||
+        originalSize > 2000000 ||
+        (total += originalSize) > 8000000
+      )
+        throw Error("Paquete incompatible o demasiado grande.");
+      names.add(k);
+      return true;
+    },
+  });
+  // Match the directory walk order used on the next launch, independent of ZIP entry order.
+  const files = new Map(
+    Object.entries(entries)
+      .sort(([a], [b]) => {
+        const x = a.split("/"),
+          y = b.split("/");
+        for (let i = 0; i < Math.min(x.length, y.length); i++) {
+          const order = x[i].localeCompare(y[i]);
+          if (order) return order;
+        }
+        return x.length - y.length;
+      })
+      .map(([name, data]) => [name, Buffer.from(data)]),
+  );
+  for (const name of files.keys()) {
+    const parts = name.toLowerCase().split("/");
+    while (parts.length > 1) {
+      parts.pop();
+      if (names.has(parts.join("/"))) throw Error("Directorio incompatible.");
+    }
+  }
+  if (files.size !== names.size || [...files.values()].reduce((n, x) => n + x.length, 0) !== total)
+    throw Error("Paquete incompleto.");
+  return reviewFiles(files);
+}
+function reviewFiles(files) {
   const manifest = files.get("manifest.json");
   if (!manifest || manifest.length > 128000)
     throw Error("Falta manifest.json o es demasiado grande.");
-  const metadata = extensionManifest(JSON.parse(manifest.toString("utf8")), files);
+  const parsed = JSON.parse(manifest.toString("utf8"));
+  // Firefox's Gecko metadata is not a runtime permission. Normalize only portable content extensions.
+  if (
+    parsed?.browser_specific_settings?.gecko &&
+    Object.keys(parsed.browser_specific_settings).length === 1
+  ) {
+    delete parsed.browser_specific_settings;
+    if (
+      parsed.manifest_version === 2 &&
+      Array.isArray(parsed.content_scripts) &&
+      parsed.content_scripts.every((c) => !c.js)
+    )
+      parsed.manifest_version = 3;
+    files.set("manifest.json", Buffer.from(JSON.stringify(parsed)));
+  }
+  const metadata = extensionManifest(parsed, files);
   const digest = crypto
     .createHash("sha256")
     .update(
@@ -224,7 +304,10 @@ function createExtensions({ root, getSession, pickDirectory, now = Date.now }) {
       if (entries.length >= 4) throw Error("Máximo cuatro extensiones locales.");
       const selected = directory ?? (await pickDirectory());
       if (!selected) return null;
-      const checked = await readExtension(await fs.realpath(selected));
+      const real = await fs.realpath(selected);
+      const checked = (await fs.stat(real)).isDirectory()
+        ? await readExtension(real)
+        : await readPackage(real);
       if (restricted) throw Error("Extensiones bloqueadas por Solo software libre.");
       pending = { ...checked, revision, ticket: crypto.randomUUID(), expires: now() + 60000 };
       return { ticket: pending.ticket, ...checked.metadata, digest: checked.digest };
@@ -291,4 +374,4 @@ function createExtensions({ root, getSession, pickDirectory, now = Date.now }) {
     },
   };
 }
-module.exports = { createExtensions, readExtension, extensionManifest };
+module.exports = { createExtensions, readExtension, readPackage, extensionManifest };

@@ -46,10 +46,13 @@
     "motion": "^15.0.3",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
+    "qrcode.react": "4.2.0",
     "react": "^19.0.0",
+    "react-colorful": "5.9.0",
     "react-dom": "^19.0.0",
     "selfsigned": "5.5.0",
     "sharp": "0.35.5",
+    "sortablejs": "1.15.7",
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {

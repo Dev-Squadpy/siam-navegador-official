@@ -61,6 +61,17 @@ export function Setup({ state, act, notify, desktop, open, close }) {
       </ol>
       {step === 0 && (
         <>
+          {desktop && (
+            <button
+              className="secondary-button"
+              disabled={busy}
+              onClick={async () => {
+                if (await save()) setStep(2);
+              }}
+            >
+              Contraseñas y perfiles · Importar o exportar
+            </button>
+          )}
           <div className="setup-ecosystem">
             <label className="field-label">
               Ecosistema
@@ -238,6 +249,24 @@ export function Setup({ state, act, notify, desktop, open, close }) {
           <div className="setup-saved" role="status">
             <Check size={17} aria-hidden="true" /> Diseño y privacidad guardados para este perfil.
           </div>
+          {desktop && (
+            <details className="setup-import-extensions">
+              <summary>Contraseñas · Exportar una copia cifrada</summary>
+              <p>
+                Elige un perfil de tu bóveda de Siam. Para traer claves de otro navegador, exporta
+                un CSV desde su gestor de contraseñas e impórtalo abajo. Elimina el CSV después.
+              </p>
+              <ControlCenter
+                section="vault"
+                state={state}
+                tab={state.tabs.find((t) => t.id === state.activeId)}
+                act={act}
+                notify={notify}
+                desktop={desktop}
+                onClose={close}
+              />
+            </details>
+          )}
           <BrowserImport state={state} desktop={desktop} act={act} notify={notify} open={open} />
           {desktop && (
             <details className="setup-import-extensions">

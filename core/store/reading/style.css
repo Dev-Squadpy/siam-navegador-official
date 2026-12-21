@@ -1,0 +1,6 @@
+article p,
+main p {
+  line-height: 1.85 !important;
+  letter-spacing: 0.012em !important;
+  max-width: 74ch !important;
+}

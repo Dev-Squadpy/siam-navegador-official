@@ -1,0 +1,14 @@
+@media print {
+  nav,
+  aside,
+  footer,
+  [role="banner"],
+  [role="navigation"] {
+    display: none !important;
+  }
+  article,
+  main {
+    max-width: 100% !important;
+    box-shadow: none !important;
+  }
+}

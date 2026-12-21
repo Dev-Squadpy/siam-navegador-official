@@ -104,6 +104,7 @@ if (!ownsProfile) app.quit();
 app.on("second-instance", (_event, argv) => {
   if (window) {
     window.restore();
+    window.show();
     window.focus();
     const target = argv.find((a) => a.startsWith("--siam-url="))?.slice(11);
     if (target && /^https?:\/\//i.test(target) && permitsURL(policy, target)) {
@@ -1302,8 +1303,17 @@ async function command(action, data) {
           defaultPath: "siam-vault.json",
           properties: ["showOverwriteConfirmation"],
         });
-        if (!r.canceled && r.filePath)
-          await fs.writeFile(r.filePath, vault.exportEncrypted(), { mode: 0o600 });
+        if (!r.canceled && r.filePath) {
+          if (share.snapshot().active || vault.snapshot().locked)
+            throw Error("Vuelve a desbloquear la bóveda.");
+          const encrypted =
+            data?.profile !== undefined
+              ? await vault.exportProfile(data.profile)
+              : vault.exportEncrypted();
+          await fs.writeFile(r.filePath, encrypted, { mode: 0o600 });
+          return true;
+        }
+        return false;
       }
       if (action === "vault-fill") {
         const entry = vault.get(data?.id),
@@ -1348,6 +1358,31 @@ async function command(action, data) {
       if (tab.private || tor.enabled || policy || settings.freeSoftwareOnly)
         throw Error("Usa un perfil local normal para revisar extensiones.");
       return extensions.prepare(await browserImporter.extensionDirectory(data?.id));
+    case "extensions-store": {
+      featureAllowed("extensions");
+      if (
+        !tab ||
+        tab.private ||
+        tor.enabled ||
+        policy ||
+        settings.freeSoftwareOnly ||
+        !["reading", "motion", "links", "print"].includes(data?.id)
+      )
+        throw Error("Catálogo no disponible en este perfil.");
+      return extensions.prepare(path.join(__dirname, "../core/store", data.id));
+    }
+    case "extensions-package": {
+      featureAllowed("extensions");
+      if (!tab || tab.private || tor.enabled || policy || settings.freeSoftwareOnly)
+        throw Error("Abre un perfil local normal.");
+      const r = await dialog.showOpenDialog(window, {
+        title: "Revisar extensión de contenido",
+        properties: ["openFile"],
+        filters: [{ name: "Código fuente ZIP o XPI sin firma", extensions: ["zip", "xpi"] }],
+      });
+      if (r.canceled || !r.filePaths[0]) return null;
+      return extensions.prepare(r.filePaths[0]);
+    }
     case "extensions-prepare":
       featureAllowed("extensions");
       return extensions.prepare();
@@ -2219,6 +2254,53 @@ app.whenReady().then(async () => {
       spellcheck: false,
     },
   });
+  let tray;
+  const restore = () => {
+    if (window.isDestroyed()) return;
+    window.restore();
+    window.show();
+    window.focus();
+  };
+  window.on("show", () => {
+    tray?.destroy();
+    tray = null;
+  });
+  window.on("close", (event) => {
+    if (
+      quitting ||
+      process.platform !== "win32" ||
+      !settings.keepIsland ||
+      !settings.notchDesktop ||
+      settings.activityPlacement === "hidden" ||
+      policy ||
+      tor.enabled ||
+      tabs.some((t) => t.private) ||
+      share.snapshot().active ||
+      !tabs.length
+    )
+      return;
+    if (!tray) {
+      const { Tray } = require("electron");
+      const icon = nativeImage.createFromPath(path.join(__dirname, "../dist/brand/siam.png"));
+      if (icon.isEmpty()) return;
+      tray = new Tray(icon.resize({ width: 20, height: 20 }));
+      tray.setToolTip("Siam · Isla activa");
+      tray.setContextMenu(
+        Menu.buildFromTemplate([
+          { label: "Abrir Siam", click: restore },
+          { type: "separator" },
+          { label: "Salir de Siam", click: () => app.quit() },
+        ]),
+      );
+      tray.on("click", restore);
+    }
+    event.preventDefault();
+    vault.lock();
+    clearSecretClipboard();
+    emit();
+    window.hide();
+  });
+  window.on("closed", () => tray?.destroy());
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   ipcMain.handle("bruma:command", async (event, action, data) => {
