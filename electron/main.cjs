@@ -2016,12 +2016,11 @@ async function command(action, data) {
         .executeJavaScriptInIsolatedWorld(812, [
           {
             code: `(async()=>{
-        const all=[...document.querySelectorAll("audio,video")];
-        const m=all.find(x=>!x.paused)||all.find(x=>x.currentTime>0);
-        if(!m)return null;
-        ${commands[data.op]}
-        const meta=navigator.mediaSession?.metadata;
-        return {title:(meta?.title||document.title).slice(0,180),artist:(meta?.artist||"").slice(0,100),time:m.currentTime,duration:Number.isFinite(m.duration)?m.duration:0,playing:!m.paused,muted:m.muted}
+        const read=(${require("../core/tab-track.cjs").toString()});
+ if(${JSON.stringify(data.op)}==="read")return read();
+ const all=Array.from(document.querySelectorAll("audio,video"));const m=all.find(x=>!x.paused&&!x.ended&&!x.muted&&x.volume>0)||all.find(x=>!x.paused&&!x.ended)||all.find(x=>x.currentTime>0&&!x.ended);if(!m)return null;
+ ${commands[data.op]}
+ return read();
       })()`,
           },
         ])

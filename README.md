@@ -10,6 +10,7 @@ Siam es un navegador de código abierto para Windows y Android. Personaliza tu e
 
 ![Isla de Siam con accesos a reconocimiento, transcripción, cálculo y conversión](docs/screenshots/isla-0.28.png)
 
+- **Letras automáticas (en desarrollo)**. En la isla, abre Música para activar o desactivar la consulta. Cuando una página compatible reproduce música, Siam envía a LRCLIB el título y el artista, sin adjuntar audio ni la URL. Las líneas siguen el tiempo del reproductor cuando hay letra sincronizada. En Android se usa la página visible y se toca la letra para cambiar la preferencia. Se excluyen las pestañas privadas.
 - **Reconocer** compara fragmentos con hasta 12 pistas que añadas durante la sesión. La búsqueda opcional con AudD requiere una clave propia y envía hasta 12 segundos de audio. Buscar letras consulta LRCLIB con los datos de la canción.
 - **Transcribir** procesa notas de voz en el dispositivo. Revisa el texto antes de guardarlo.
 - **Convertir** abre la calculadora con unidades. Para multimedia selecciona **Convertir archivos**.
