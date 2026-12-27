@@ -23,7 +23,7 @@ final class StudioHost {
                 reply.put("type","studio").put("request",id);
                 try{reply.put("value",run(kind,value,model,hw));}
                 catch(Exception e){reply.put("error",true);}
-                home.post(()->{try{port.postMessage(new WebMessage(reply.toString()));}catch(RuntimeException ignored){}});
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(()->{try{port.postMessage(new WebMessage(reply.toString()));}catch(RuntimeException ignored){}});
             }catch(JSONException ignored){}
         });
     }

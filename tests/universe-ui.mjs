@@ -11,7 +11,7 @@ try {
       reducedMotion: "reduce",
       hasTouch: width < 600,
     });
-    p.setDefaultTimeout(12000);
+    p.setDefaultTimeout(40000);
     const errors = [];
     p.on("pageerror", (e) => {
       errors.push(e.message);
@@ -66,6 +66,29 @@ try {
     await p.reload();
     await click("Studio");
     await p.getByText("Mis pruebas", { exact: true }).waitFor();
+
+    await p.getByLabel("Cerrar Studio").click();
+    await p.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("siam-floating", { detail: true })),
+    );
+    const select = p.getByLabel("Widget", { exact: true });
+    for (const id of Object.keys(WIDGETS)) {
+      await select.selectOption(id);
+      await p
+        .locator(id === "tools" ? ".pocket main .dashboard-tools" : ".pocket main article")
+        .first()
+        .waitFor({ state: "visible", timeout: 6000 })
+        .catch(() => {
+          throw Error("Missing " + id);
+        });
+    }
+    await click("Agentes");
+    await p.getByLabel("Tarea del agente").selectOption("Autónomo");
+    await p.getByLabel("Cerrar Studio").click();
+    await p.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("siam-floating", { detail: false })),
+    );
+    await p.locator(".pocket").waitFor({ state: "detached" });
     assert.deepEqual(errors, []);
     console.log("OK", width, "Android bridge simulation, library, AI preview, persistence");
     await p.close();

@@ -507,14 +507,50 @@ function saveSoon() {
       emit();
     });
 }
+
+let pocket = null;
+function endPocket() {
+  if (!pocket) return;
+  const saved = pocket;
+  window.setAlwaysOnTop(false);
+  window.setMinimumSize(860, 640);
+  window.setBounds(saved.bounds);
+  if (saved.max) window.maximize();
+  pocket = null;
+  window.webContents.send("bruma:floating", false);
+  layout();
+}
+function openPocket() {
+  if (pocket || policy || tor.enabled || tabs.some((t) => t.private) || !settings.keepIsland)
+    return;
+  const area = require("electron").screen.getDisplayMatching(window.getBounds()).workArea;
+  pocket = { bounds: window.getNormalBounds(), max: window.isMaximized() };
+  layout();
+  if (window.isMinimized()) window.restore();
+  if (pocket.max) window.unmaximize();
+  window.setMinimumSize(310, 270);
+  const width = Math.min(416, area.width),
+    height = Math.min(500, area.height);
+  window.setBounds({
+    width,
+    height,
+    x: area.x + Math.round((area.width - width) / 2),
+    y: area.y + (settings.activityPlacement === "bottom" ? area.height - height : 0),
+  });
+  window.setAlwaysOnTop(true);
+  window.webContents.send("bruma:floating", true);
+  window.show();
+  window.focus();
+}
 function layout() {
   const pair = splitIds?.every((id) => tabs.some((t) => t.id === id)) ? splitIds : null;
-  const contentBounds = browserTools.layout(bounds, activeId, overlay);
+  const contentBounds = browserTools.layout(bounds, activeId, overlay || !!pocket);
   const rectangles = pair ? splitBounds(contentBounds, pair.length) : [contentBounds];
   for (const [id, view] of views) {
     const index = pair ? pair.indexOf(id) : id === activeId ? 0 : -1;
     const tab = tabs.find((t) => t.id === id);
-    const visible = index >= 0 && !overlay && tab?.url !== "bruma://inicio" && !tab?.error;
+    const visible =
+      index >= 0 && !pocket && !overlay && tab?.url !== "bruma://inicio" && !tab?.error;
     view.setVisible(visible);
     if (visible) view.setBounds(rectangles[index]);
   }
@@ -1881,6 +1917,11 @@ async function command(action, data) {
       layout();
       break;
     }
+    case "floating-control":
+      if (!pocket || !["restore", "hide"].includes(data)) return false;
+      if (data === "hide") window.close();
+      else endPocket();
+      return true;
     case "overlay":
       overlay = data === true;
       layout();
@@ -2333,6 +2374,7 @@ app.whenReady().then(async () => {
     clearSecretClipboard();
     emit();
     window.hide();
+    endPocket();
   });
   window.on("closed", () => tray?.destroy());
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
@@ -2348,29 +2390,34 @@ app.whenReady().then(async () => {
     return media.drop(paths);
   });
   newTab();
-  require("./floating-notch.cjs")(window, () => {
-    const tab = tabs.find((t) => t.id === activeId);
-    if (
-      !settings.notchDesktop ||
-      settings.activityPlacement === "hidden" ||
-      !tab ||
-      tab.private ||
-      policy ||
-      tor.enabled
-    )
-      return null;
-    const d = downloads.list().find((x) => !x.private && x.status === "progressing");
-    return {
-      settings,
-      deadline: organizer.focus?.deadline,
-      audio: tabs.find((t) => !t.private && t.audible && !t.muted)?.title,
-      transfer: d
-        ? d.total > 0
-          ? Math.floor((d.received / d.total) * 100) + "%"
-          : "En curso"
-        : "",
-    };
-  });
+  require("./floating-notch.cjs")(
+    window,
+    () => {
+      if (pocket) return null;
+      const tab = tabs.find((t) => t.id === activeId);
+      if (
+        !settings.notchDesktop ||
+        settings.activityPlacement === "hidden" ||
+        !tab ||
+        tab.private ||
+        policy ||
+        tor.enabled
+      )
+        return null;
+      const d = downloads.list().find((x) => !x.private && x.status === "progressing");
+      return {
+        settings,
+        deadline: organizer.focus?.deadline,
+        audio: tabs.find((t) => !t.private && t.audible && !t.muted)?.title,
+        transfer: d
+          ? d.total > 0
+            ? Math.floor((d.received / d.total) * 100) + "%"
+            : "En curso"
+          : "",
+      };
+    },
+    openPocket,
+  );
   await window.loadFile(path.join(__dirname, "../dist/index.html"));
   if (savedTabs.length) {
     tabs = [];

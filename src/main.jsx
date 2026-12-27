@@ -1,3 +1,6 @@
+import { studioRequest } from "./mobile-bridge";
+import FloatingBoard from "./FloatingBoard";
+import { clearJobs } from "./agent-session";
 import Universe from "./Universe";
 import { TypeStyles } from "./type-library.jsx";
 import { HomeShortcut } from "./home-shortcut";
@@ -433,6 +436,39 @@ function App() {
     settings = state?.settings;
   useScreenTime(state, tab);
   useEffect(() => {
+    if (mobile && state && !tab?.private)
+      studioRequest("deadline", String(state.organizer?.focus?.deadline || 0)).catch(() => {});
+  }, [state?.organizer?.focus?.deadline, tab?.private]);
+  const [floating, float] = useState(false);
+  useEffect(() => {
+    function show(value) {
+      float(value);
+      if (value) {
+        setPanel(null);
+        setExpandedActivity("");
+        setSidebarOpen(false);
+      }
+    }
+    const off = window.bruma?.onFloating?.(show);
+    const event = (e) => show(e.detail === true);
+    if (mobile) window.addEventListener("siam-floating", event);
+    return () => {
+      off?.();
+      window.removeEventListener("siam-floating", event);
+    };
+  }, []);
+  useEffect(() => {
+    if (tab?.private || state?.managed || state?.tor?.enabled) clearJobs();
+    else if (settings && (!settings.assistantEnabled || settings.freeSoftwareOnly)) clearJobs(true);
+  }, [
+    tab?.private,
+    state?.managed,
+    state?.tor?.enabled,
+    settings?.assistantEnabled,
+    settings?.freeSoftwareOnly,
+  ]);
+
+  useEffect(() => {
     closeActivity();
   }, [tab?.id, tab?.url, settings?.activityPlacement, settings?.simpleLayout, closeActivity]);
   useEffect(() => {
@@ -469,6 +505,7 @@ function App() {
   useEffect(() => {
     if (!contentRef.current) return;
     const update = () => {
+      if (!contentRef.current) return;
       const r = contentRef.current.getBoundingClientRect();
       const shell = contentRef.current.closest(".main-shell");
       if (shell) {
@@ -498,6 +535,7 @@ function App() {
     settings?.focusTabs,
     settings?.tabWidth,
     settings?.tabHeight,
+    floating,
     settings?.toolbarPresentation,
   ]);
   useEffect(() => {
@@ -579,7 +617,7 @@ function App() {
     };
     bar.addEventListener("wheel", wheel, { passive: false });
     return () => bar.removeEventListener("wheel", wheel);
-  }, [!!state]);
+  }, [!!state, floating]);
   const activities = activeIslandPlacement(settings);
   const externalActivity = useSystemActivity(
     desktop &&
@@ -814,6 +852,12 @@ function App() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
+  if (floating)
+    return tab.private || state.managed || state.tor?.enabled ? (
+      <div>Isla pausada</div>
+    ) : (
+      <FloatingBoard {...{ state, act, clock, navigate }} open={openPanel} />
+    );
   return (
     <div
       className={`app dashboard-ui ${sidebarOpen ? "sidebar-open" : ""} ${settings.compact ? "compact" : ""} layout-${settings.tabLayout} ${settings.minimalUI ? "minimal-ui" : ""} mode-${settings.tabMode} sidebar-${settings.sidebarPosition} address-${settings.addressPosition} tabside-${settings.tabSide} ${settings.tabsBottom ? "tabs-bottom" : ""} ${settings.focusTabs ? "focus-tabs" : ""} ${settings.glassChrome ? "glass-chrome" : ""} edition-${settings.edition} transition-${settings.transitionStyle}`}

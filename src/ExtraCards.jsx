@@ -343,7 +343,9 @@ function Regex() {
     </>
   );
 }
+import { useAgentJobs } from "./agent-session";
 function Assistant({ id, state, act, open }) {
+  const [jobs] = useAgentJobs();
   const [text, set] = useState(""),
     [msg, say] = useState(""),
     [busy, wait] = useState(false),
@@ -357,8 +359,8 @@ function Assistant({ id, state, act, open }) {
   if (id === "agents")
     return (
       <>
-        <output>{session.running}</output>
-        <small>Consultas activas de Studio</small>
+        <output>{jobs.filter((j) => j.active).length}</output>
+        <small>{jobs.find((j) => j.active)?.text || "Sin agentes activos"}</small>
         <button onClick={() => open("molly")}>Abrir Molly</button>
       </>
     );

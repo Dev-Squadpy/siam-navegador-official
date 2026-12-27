@@ -17,8 +17,10 @@ import java.util.Collections;
 
 public class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net";
-    private WebView home;
-    private WebMessagePort nativePort;
+    WebView home;
+ FrameLayout root;
+ boolean isPrivate(){return privateOpen;}
+    WebMessagePort nativePort;
     private ValueCallback<Uri[]> selectedFile;
     private boolean pageOpen;
     private boolean privateOpen;
@@ -33,7 +35,7 @@ public class MainActivity extends Activity {
         });
     }
     private Intent overlay;
-    private final StudioHost studio=new StudioHost();
+    StudioHost studio;
     private void activateIsland(){
         if(overlay==null)return;
         try {
@@ -59,13 +61,19 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         new Thread(()->PrivateSessionFiles.cleanup(getDataDir(),getCacheDir())).start();
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(17,19,27));
         root.setOnApplyWindowInsetsListener((view,insets) -> {
             view.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
             return insets;
         });
-        home = new WebView(this);
+
+ boolean resumed=FloatingIsland.claim(this);
+ if(!resumed){
+ studio=new StudioHost();
+ home=new WebView(new android.content.MutableContextWrapper(this));
+ }
+
         root.addView(home, new FrameLayout.LayoutParams(-1,-1));
         setContentView(root);
         home.setBackgroundColor(Color.rgb(17,19,27));
@@ -77,8 +85,35 @@ public class MainActivity extends Activity {
         settings.setBlockNetworkLoads(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(true);
-        home.setWebViewClient(new WebViewClient() {
-            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+        home.setWebViewClient(new AssetClient(getApplicationContext()) {
+            @Override public void onPageFinished(WebView view, String url) {
+                if (!url.equals(ORIGIN + "/index.html?siam-android=1")) return;
+                if (nativePort != null) nativePort.close();
+                WebMessagePort[] ports = home.createWebMessageChannel();
+                nativePort = ports[0];
+                bindPort();
+                home.postWebMessage(new WebMessage("siam-native-port", new WebMessagePort[]{ports[1]}), Uri.parse(ORIGIN));
+            }
+        });
+        home.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) { request.deny(); }
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (selectedFile != null) selectedFile.onReceiveValue(null);
+                selectedFile = callback;
+                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                picker.addCategory(Intent.CATEGORY_OPENABLE);
+                picker.setType("*/*");
+                picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try { startActivityForResult(picker, 20); return true; }
+                catch (Exception error) { selectedFile.onReceiveValue(null); selectedFile=null; return false; }
+            }
+        });
+        if(resumed)bindPort();else home.loadUrl(ORIGIN + "/index.html?siam-android=1");
+    }
+    static class AssetClient extends WebViewClient{
+ private final android.content.Context context;
+ AssetClient(android.content.Context context){this.context=context;}
+             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 if (!"https".equals(uri.getScheme()) || !"appassets.androidplatform.net".equals(uri.getHost()) || !"GET".equals(request.getMethod())) return missing();
                 String asset = SafeUrl.asset(uri.getPath());
@@ -86,7 +121,7 @@ public class MainActivity extends Activity {
                 String path = uri.getPath();
                 String mime = path.endsWith(".js") ? "application/javascript" : path.endsWith(".css") ? "text/css" : path.endsWith(".html") || "/".equals(path) ? "text/html" : MimeTypeMap.getSingleton().getMimeTypeFromExtension(MimeTypeMap.getFileExtensionFromUrl(path));
                 try {
-                    WebResourceResponse response = new WebResourceResponse(mime == null ? "application/octet-stream" : mime, "UTF-8", getAssets().open(asset));
+                    WebResourceResponse response = new WebResourceResponse(mime == null ? "application/octet-stream" : mime, "UTF-8", context.getAssets().open(asset));
                     response.setResponseHeaders(Collections.singletonMap("X-Content-Type-Options", "nosniff"));
                     return response;
                 } catch (Exception error) { return missing(); }
@@ -94,18 +129,16 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !request.getUrl().toString().startsWith(ORIGIN + "/");
             }
-            @Override public void onPageFinished(WebView view, String url) {
-                if (!url.equals(ORIGIN + "/index.html?siam-android=1")) return;
-                if (nativePort != null) nativePort.close();
-                WebMessagePort[] ports = home.createWebMessageChannel();
-                nativePort = ports[0];
-                nativePort.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
+
+ }
+ private void bindPort(){
+ nativePort.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
                     @Override public void onMessage(WebMessagePort port, WebMessage message) {
                         if (message.getData() == null || message.getData().length() > 10700000) return;
                         try {
                             JSONObject data = new JSONObject(message.getData());
                             if("studio".equals(data.optString("action"))){
-                                if(!pageOpen && !privateOpen && port==nativePort){
+                                if(!privateOpen && port==nativePort && (!pageOpen||FloatingIsland.using(home))){if(FloatingIsland.control(data,port))return;
                                     if("speak".equals(data.optString("kind"))&&hasWindowFocus()&&data.optString("value").length()<=2000){
                                         speak(data.optString("value"));
                                         port.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("value",true).toString()));
@@ -165,25 +198,9 @@ public class MainActivity extends Activity {
                         } catch (Exception error) { ActivityDock.artwork=null; pageOpen=false; Toast.makeText(MainActivity.this,"No se pudo abrir la página",Toast.LENGTH_SHORT).show(); }
                     }
                 }, new Handler(Looper.getMainLooper()));
-                home.postWebMessage(new WebMessage("siam-native-port", new WebMessagePort[]{ports[1]}), Uri.parse(ORIGIN));
-            }
-        });
-        home.setWebChromeClient(new WebChromeClient() {
-            @Override public void onPermissionRequest(PermissionRequest request) { request.deny(); }
-            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                if (selectedFile != null) selectedFile.onReceiveValue(null);
-                selectedFile = callback;
-                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                picker.addCategory(Intent.CATEGORY_OPENABLE);
-                picker.setType("*/*");
-                picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                try { startActivityForResult(picker, 20); return true; }
-                catch (Exception error) { selectedFile.onReceiveValue(null); selectedFile=null; return false; }
-            }
-        });
-        home.loadUrl(ORIGIN + "/index.html?siam-android=1");
-    }
-    private WebResourceResponse missing() {
+
+ }
+ private static WebResourceResponse missing() {
         return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
@@ -223,8 +240,11 @@ public class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         if(selectedFile != null) selectedFile.onReceiveValue(null);
-        if(nativePort != null) nativePort.close();
-        if(voice!=null){voice.shutdown();voice=null;}studio.close();if(home != null) home.destroy();
+        if(voice!=null){voice.shutdown();voice=null;}
+ if(!FloatingIsland.retain(this)){
+ if(nativePort!=null)nativePort.close();
+ studio.close();if(home!=null)home.destroy();
+ }
         super.onDestroy();
     }
 
