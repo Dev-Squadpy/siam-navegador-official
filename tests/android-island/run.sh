@@ -4,7 +4,14 @@ export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDR
 sudo chmod 666 /dev/kvm
 sdkmanager "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64" >/dev/null
 echo no | avdmanager create avd -f -n siam -k "system-images;android-35;google_apis;x86_64"
-emulator -avd siam -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+avdmanager list avd
+emulator -list-avds
+adb start-server
+"$ANDROID_HOME/emulator/emulator" -avd siam -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -no-metrics >"$RUNNER_TEMP/emulator.log" 2>&1 &
+pid=$!
+sleep 10
+if ! kill -0 "$pid"; then cat "$RUNNER_TEMP/emulator.log"; exit 1; fi
 trap 'adb emu kill || true' EXIT
 cd tests/android-island
 curl -fLsS --retry 3 https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.31.0/Siam-0.31.0-android.apk -o original.apk
@@ -21,7 +28,7 @@ keytool -genkeypair -alias ci -keystore ci.jks -storepass android -keypass andro
 for name in original test; do
   apksigner sign --ks ci.jks --ks-pass pass:android --out "$name-ci.apk" "$name.apk"
 done
-timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'
+timeout 180 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -90 "$RUNNER_TEMP/emulator.log"; exit 1; }
 adb shell input keyevent 82
 adb install original-ci.apk
 adb install test-ci.apk
