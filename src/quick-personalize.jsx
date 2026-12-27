@@ -1,4 +1,4 @@
-import { mobile, mobileIsland } from "./mobile-bridge.js";
+import { mobile, mobileIsland, overlayIsland } from "./mobile-bridge.js";
 import { Gallery } from "./Gallery";
 import { TypeLibrary } from "./type-library.jsx";
 import { localArt } from "./local-art.js";
@@ -367,6 +367,27 @@ export function QuickPersonalize({
             >
               Isla flotante de Android · Reloj, batería y enfoque
             </button>
+          )}
+          {mobile && (
+            <div className="si-overlay-controls">
+              <strong>Isla sobre otras apps</strong>
+              <small>
+                Se mantiene al cerrar Siam. Permite mostrar sobre otras apps. Mantén pulsado el
+                reloj para cambiar de borde.
+              </small>
+              <button
+                className="secondary-button"
+                onClick={() => overlayIsland(true, settings).catch((e) => notify(e.message))}
+              >
+                Activar isla persistente
+              </button>
+              <button
+                className="secondary-button"
+                onClick={() => overlayIsland(false, settings).catch((e) => notify(e.message))}
+              >
+                Detener isla
+              </button>
+            </div>
           )}
           <NotchEditor desktop={desktop} settings={settings} update={update} />
           <label className="quick-toggle">

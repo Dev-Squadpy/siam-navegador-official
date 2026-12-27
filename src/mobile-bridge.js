@@ -14,6 +14,10 @@ if (mobile)
     port.onmessage = ({ data }) => {
       try {
         const message = JSON.parse(data);
+        if (message.type === "studio") {
+          pending.get(message.request)?.(message);
+          return;
+        }
         if (
           ["home", "bookmark", "tabs", "new-tab", "activity-ai", "activity-focus"].includes(
             message.type,
@@ -49,6 +53,7 @@ export async function openMobilePage(url, settings, privateMode = false, focusDe
     JSON.stringify({
       action: "open",
       private: privateMode === true,
+      trackTime: !privateMode && !!settings.homeWidgets?.includes("screen"),
       blockDomains: settings.blockTrackers !== false,
       url: parsed.href,
       bottom:
@@ -105,4 +110,51 @@ export async function saveMobileFile(kind, text) {
   if (!["calendar", "transfer"].includes(kind) || typeof text !== "string" || text.length > 8100000)
     throw Error("Archivo no válido.");
   return nativeMessage({ action: "save-file", kind, text });
+}
+
+const pending = new Map();
+let counter = 0;
+export function overlayIsland(enabled, s) {
+  return nativeMessage({
+    action: "overlay",
+    enabled,
+    shape: s.notchShape,
+    bottom: s.activityPlacement === "bottom",
+    motion:
+      s.animations !== false &&
+      !s.reduceEffects &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  });
+}
+export async function studioRequest(kind, value = "", model = "") {
+  if (!mobile || pending.size >= 8) throw Error("Servicio no disponible");
+  const request = ++counter;
+  return new Promise((resolve, reject) => {
+    const done = () => {
+      pending.delete(request);
+      clearTimeout(timer);
+    };
+    const timer = setTimeout(
+      () => {
+        done();
+        reject(Error("Tiempo agotado"));
+      },
+      kind === "studio-ai" ? 95000 : 18000,
+    );
+    pending.set(request, (m) => {
+      done();
+      if (m.error) reject(Error("No se pudo completar la consulta"));
+      else resolve(m.value);
+    });
+    nativeMessage({ action: "studio", request, kind, value, model }).catch((e) => {
+      done();
+      reject(e);
+    });
+  });
+}
+export async function studioFetch(url, opts) {
+  if (!mobile) return fetch(url, opts);
+  const r = await studioRequest("get", String(url));
+  if (opts?.signal?.aborted) throw Error("Cancelado");
+  return new Response(r.body, { status: r.status });
 }

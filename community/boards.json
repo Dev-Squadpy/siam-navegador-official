@@ -1,0 +1,28 @@
+[
+  {
+    "schema": 1,
+    "name": "Jardín de estudio",
+    "widgets": ["garden", "tasks", "focus", "flash", "habits", "notes"],
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "style": {
+      "widgetPack": "Zen",
+      "studioLayout": "masonry",
+      "studioTint": "#aadfa1"
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Turno de noche",
+    "widgets": ["world", "github", "issues", "snippets", "cpu", "ram", "agents"],
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "style": {
+      "widgetPack": "Developer",
+      "studioLayout": "bento",
+      "studioTint": "#938afa"
+    }
+  }
+]

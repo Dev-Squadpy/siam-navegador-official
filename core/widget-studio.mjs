@@ -35,6 +35,25 @@ export const packs = {
 };
 export function cleanStudio(input) {
   return {
+    studioLayout: ["grid", "bento", "masonry"].includes(input.studioLayout)
+      ? input.studioLayout
+      : "grid",
+    studioRadius: Number.isInteger(input.studioRadius)
+      ? Math.max(0, Math.min(40, input.studioRadius))
+      : 24,
+    studioBlur: Number.isInteger(input.studioBlur)
+      ? Math.max(0, Math.min(32, input.studioBlur))
+      : 16,
+    studioOpacity: Number.isInteger(input.studioOpacity)
+      ? Math.max(55, Math.min(100, input.studioOpacity))
+      : 90,
+    studioTint:
+      typeof input.studioTint === "string" && /^#[a-f0-9]{6}$/i.test(input.studioTint)
+        ? input.studioTint
+        : "",
+    studioFont: ["system-ui", "serif", "monospace", "inherit"].includes(input.studioFont)
+      ? input.studioFont
+      : "inherit",
     widgetPack: Object.hasOwn(packs, input.widgetPack) ? input.widgetPack : "Glass",
     wideWidgets: Array.isArray(input.wideWidgets)
       ? [...new Set(input.wideWidgets.filter((k) => Object.hasOwn(modules, k)))]

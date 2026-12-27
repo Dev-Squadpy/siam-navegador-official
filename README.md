@@ -1,8 +1,14 @@
 # Siam
 
-[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.29.md) · [Cambios](CHANGELOG.md)
+[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.30.md) · [Cambios](CHANGELOG.md)
 
 Siam es un navegador de código abierto para Windows y Android. Personaliza tu espacio y usa la isla flotante para controlar música, consultar tareas o convertir unidades sin dejar la página.
+
+## Android 0.30.0 · Studio
+
+[Descargar APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.30.0/Siam-0.30.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.30.0/Siam-0.30.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.30.0/SHA256SUMS.txt) · [Crear y compartir tableros](community/README.md)
+
+En Inicio abre **Studio**. Explora diseños en Store, configura un tablero en Creator o inicia hasta tres tareas independientes en Agent Lab. Para tener reloj, batería y enfoque fuera del navegador, abre **Store → Isla al salir de Siam** y concede el permiso de superposición. [Guía y límites de Android](docs/RELEASE-0.30.md).
 
 ## Widget Studio · 54 tarjetas
 
@@ -16,9 +22,9 @@ En Windows, el asistente inicial permite importar CSV y exportar una copia cifra
 
 La tienda local ofrece cuatro estilos HTTPS con revisión de permisos. También puedes revisar carpetas, ZIP o XPI sin firma con un manifiesto en la raíz. Se admiten extensiones de contenido Manifest V3 compatibles con Electron y algunos estilos V2 de Firefox con metadatos Gecko. No hay instalación directa desde tiendas externas. El límite actual es de cuatro extensiones por espacio.
 
-## Siam 0.29.0 · Alfa
+## Versión anterior · Siam 0.29.0 · Windows y Android
 
-[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-windows.zip) · [Android Beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/SHA256SUMS.txt)
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-windows.zip) · [Android 0.29.0 · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/SHA256SUMS.txt)
 
 ![Isla de Siam con accesos a reconocimiento, transcripción, cálculo y conversión](docs/screenshots/isla-0.28.png)
 
@@ -86,7 +92,7 @@ El inicio viene sin imagen de fondo y con los widgets apagados. Gestiona los acc
 
 ## Descargar e instalar
 
-[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-windows.zip) · [Android Beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/SHA256SUMS.txt)
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-windows.zip) · [Android 0.29.0 · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/Siam-0.29.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.29.0/SHA256SUMS.txt)
 
 [Release v0.29.0](https://github.com/Dev-Squadpy/siam-navegador-official/releases/tag/v0.29.0) · [Copia en Dropbox](https://www.dropbox.com/scl/fo/p0994sivxvquctg0tr18v/AEYbPMwGQSvBIOW8oh8mxRg?rlkey=wd7gplcu0ywvbykwv4f29sxjy&dl=0)
 

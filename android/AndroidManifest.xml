@@ -2,14 +2,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.devsquadpy.siam">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
   <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
   <queries>
+    <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     <package android:name="ch.protonvpn.android" />
     <package android:name="net.thunderbird.android" />
     <package android:name="org.adaway" />
     <package android:name="com.streak.app" />
   </queries>
   <application android:label="Siam" android:icon="@drawable/siam" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="true" android:supportsRtl="true">
+    <service android:name=".FloatingIsland" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started floating focus timer, clock and battery controls visible over other apps until dismissed" />
+    </service>
     <activity android:name=".IslandActivity" android:exported="false" android:supportsPictureInPicture="true" android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation" />
     <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>

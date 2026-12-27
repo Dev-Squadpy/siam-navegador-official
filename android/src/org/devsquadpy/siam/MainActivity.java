@@ -23,6 +23,25 @@ public class MainActivity extends Activity {
     private boolean pageOpen;
     private boolean privateOpen;
     private String pendingSave;
+    private android.speech.tts.TextToSpeech voice;
+    private String speech;
+    private void speak(String text){
+        speech=text;
+        if(voice!=null){voice.stop();if(!text.isEmpty())voice.speak(text,0,null,"studio");return;}
+        if(!text.isEmpty())voice=new android.speech.tts.TextToSpeech(this,status->{
+            if(status==0&&voice!=null&&!speech.isEmpty())voice.speak(speech,0,null,"studio");
+        });
+    }
+    private Intent overlay;
+    private final StudioHost studio=new StudioHost();
+    private void activateIsland(){
+        if(overlay==null)return;
+        try {
+            if(android.provider.Settings.canDrawOverlays(this)){startForegroundService(overlay);Toast.makeText(this,"Isla activa al salir de Siam",Toast.LENGTH_SHORT).show();}
+            else Toast.makeText(this,"Activa Mostrar sobre otras apps para usar la isla",Toast.LENGTH_LONG).show();
+        } catch(RuntimeException e){Toast.makeText(this,"No se pudo iniciar la isla",Toast.LENGTH_SHORT).show();}
+        overlay=null;
+    }
     private void openIntegration(String id) throws Exception {
         org.json.JSONArray items;
         try(java.io.InputStream input=getAssets().open("integrations.json");java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream()) {byte[] buffer=new byte[4096];int read;while((read=input.read(buffer))!=-1){bytes.write(buffer,0,read);if(bytes.size()>65536)throw new java.io.IOException("Catalog too large");}items=new org.json.JSONArray(new String(bytes.toByteArray(),java.nio.charset.StandardCharsets.UTF_8));}
@@ -85,6 +104,29 @@ public class MainActivity extends Activity {
                         if (message.getData() == null || message.getData().length() > 10700000) return;
                         try {
                             JSONObject data = new JSONObject(message.getData());
+                            if("studio".equals(data.optString("action"))){
+                                if(!pageOpen && !privateOpen && port==nativePort){
+                                    if("speak".equals(data.optString("kind"))&&hasWindowFocus()&&data.optString("value").length()<=2000){
+                                        speak(data.optString("value"));
+                                        port.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("value",true).toString()));
+                                    }else if("downloads".equals(data.optString("kind"))&&hasWindowFocus()){
+                                        port.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("value",true).toString()));
+                                        startActivity(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS));
+                                    }else studio.dispatch(home,port,data);
+                                }
+                                return;
+                            }
+                            if("overlay".equals(data.optString("action"))){
+                                if(!hasWindowFocus()||pageOpen||privateOpen)return;
+                                Intent service=new Intent(MainActivity.this,FloatingIsland.class);
+                                if(!data.optBoolean("enabled")){stopService(service);return;}
+                                overlay=service.putExtra("shape",data.optString("shape"))
+                                    .putExtra("bottom",data.optBoolean("bottom")).putExtra("motion",data.optBoolean("motion"));
+                                if(!android.provider.Settings.canDrawOverlays(MainActivity.this))
+                                    startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())),83);
+                                else activateIsland();
+                                return;
+                            }
                             if("island-window".equals(data.optString("action"))){
                                 if(hasWindowFocus()&&!pageOpen)startActivity(new Intent(MainActivity.this,IslandActivity.class));
                                 return;
@@ -118,7 +160,7 @@ public class MainActivity extends Activity {
                             intent.putExtra("focusDeadline",privateOpen?0:data.optLong("focusDeadline"));
                             intent.putExtra("background",data.optString("background"));
                             intent.putExtra("foreground",data.optString("foreground"));
-                            intent.putExtra("blockDomains",data.optBoolean("blockDomains",true));
+                            intent.putExtra("trackTime",!privateOpen&&data.optBoolean("trackTime",false));intent.putExtra("blockDomains",data.optBoolean("blockDomains",true));
                             startActivityForResult(intent, 10);
                         } catch (Exception error) { ActivityDock.artwork=null; pageOpen=false; Toast.makeText(MainActivity.this,"No se pudo abrir la página",Toast.LENGTH_SHORT).show(); }
                     }
@@ -145,7 +187,7 @@ public class MainActivity extends Activity {
         return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
-        super.onActivityResult(request,result,data);
+        super.onActivityResult(request,result,data); if(request==83){activateIsland();return;}
         if(request==21) {
             final String text=pendingSave;pendingSave=null;
             if(result==RESULT_OK&&text!=null&&data!=null&&data.getData()!=null&&"content".equals(data.getData().getScheme())) {
@@ -174,7 +216,7 @@ public class MainActivity extends Activity {
                 boolean dockAction=!wasPrivate && ("activity-ai".equals(action)||"activity-focus".equals(action));
                 response.put("type", bookmark ? "bookmark" : ("tabs".equals(action)||"new-tab".equals(action)||dockAction?action:"home"));
                 response.put("privateClosed",wasPrivate);
-                if(!wasPrivate && data!=null && SafeUrl.web(data.getStringExtra("url"))) { response.put("url",data.getStringExtra("url")); response.put("title",data.getStringExtra("title")); }
+                if(!wasPrivate && data!=null && SafeUrl.web(data.getStringExtra("url"))) { response.put("blocked",data.getIntExtra("blocked",0));response.put("visits",new JSONObject(data.getStringExtra("visits")==null?"{}":data.getStringExtra("visits")));response.put("url",data.getStringExtra("url")); response.put("title",data.getStringExtra("title")); }
                 nativePort.postMessage(new WebMessage(response.toString()));
             } catch(Exception error) { Toast.makeText(this,"Vuelve al inicio para continuar",Toast.LENGTH_SHORT).show(); }
         }
@@ -182,7 +224,10 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if(selectedFile != null) selectedFile.onReceiveValue(null);
         if(nativePort != null) nativePort.close();
-        if(home != null) home.destroy();
+        if(voice!=null){voice.shutdown();voice=null;}studio.close();if(home != null) home.destroy();
         super.onDestroy();
     }
+
+    @Override protected void onStart(){super.onStart();FloatingIsland.foreground(true);}
+    @Override protected void onStop(){FloatingIsland.foreground(false);super.onStop();}
 }

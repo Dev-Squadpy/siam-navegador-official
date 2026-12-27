@@ -8,7 +8,7 @@ const server = spawn(
 );
 try {
   let ready = false;
-  for (let attempt = 0; attempt < 100; attempt++) {
+  for (let attempt = 0; attempt < 600; attempt++) {
     if (server.exitCode !== null) throw new Error("Vite exited before readiness.");
     try {
       ready = (await fetch("http://127.0.0.1:5173")).ok;
