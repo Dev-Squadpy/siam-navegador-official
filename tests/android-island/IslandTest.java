@@ -33,12 +33,12 @@ public class IslandTest extends Instrumentation {
     public void onStart(){
         Bundle out=new Bundle();
         try {
-            Activity a=startActivitySync(new Intent().setClassName(pkg,pkg+".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Activity a=startActivitySync(new Intent().setClassName(pkg+".beta",pkg+".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             home=(WebView)get("MainActivity",a,"home");
             waitFor("document.querySelector('.app')");
             js("localStorage.setItem('bruma-preferences',JSON.stringify({settings:{setupComplete:true,homeWidgets:['focus']}})); location.reload()");
             waitFor("document.querySelector('.focus-widget')");
-            runOnMainSync(()->a.startForegroundService(new Intent().setClassName(pkg,pkg+".FloatingIsland").putExtra("shape","edge")));
+            runOnMainSync(()->a.startForegroundService(new Intent().setClassName(pkg+".beta",pkg+".FloatingIsland").putExtra("shape","edge")));
             Thread.sleep(1800);
             Object service=get("FloatingIsland",null,"current");
             pill=(View)get("FloatingIsland",service,"headline");

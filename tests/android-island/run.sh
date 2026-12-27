@@ -39,6 +39,6 @@ timeout 180 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | gr
 adb shell input keyevent 82
 adb install original-ci.apk
 adb install test-ci.apk
-adb shell appops set org.devsquadpy.siam SYSTEM_ALERT_WINDOW allow
+adb shell appops set org.devsquadpy.siam.beta SYSTEM_ALERT_WINDOW allow
 adb shell am instrument -w test.siam/check.IslandTest | tee result
 grep -q 'PASS 65' result || { adb logcat -d -s AndroidRuntime chromium | tail -70; exit 1; }
