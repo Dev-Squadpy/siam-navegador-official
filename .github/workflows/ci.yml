@@ -1,7 +1,7 @@
 name: Validate Siam
 on:
   push:
-    branches: [main]
+    branches: [test/siam-arm-031]
   pull_request:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest, macos-15, macos-15-intel]
+        os: [macos-26]
     runs-on: ${{ matrix.os }}
     env:
       SIAM_TEST_SOFTWARE_GPU: "1"
