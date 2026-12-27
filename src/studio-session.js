@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 export const sessionTime = new Map();
-export const mobileShield={blocked:0};
+export const mobileShield = { blocked: 0 };
 export const currentSong = { value: null };
 export function useScreenTime(state, tab) {
   const host =
