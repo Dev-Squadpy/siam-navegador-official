@@ -15,7 +15,7 @@ fi
 avdmanager list avd
 emulator -list-avds
 adb start-server
-"$ANDROID_HOME/emulator/emulator" -avd siam -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -no-metrics >"$RUNNER_TEMP/emulator.log" 2>&1 &
+"$ANDROID_HOME/emulator/emulator" -avd siam -no-window -no-audio -no-snapshot -no-boot-anim -memory 2048 -cores 2 -gpu off -no-metrics >"$RUNNER_TEMP/emulator.log" 2>&1 &
 pid=$!
 sleep 10
 if ! kill -0 "$pid"; then cat "$RUNNER_TEMP/emulator.log"; exit 1; fi
@@ -36,9 +36,11 @@ for name in original test; do
   apksigner sign --ks ci.jks --ks-pass pass:android --out "$name-ci.apk" "$name.apk"
 done
 timeout 180 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -90 "$RUNNER_TEMP/emulator.log"; exit 1; }
+adb shell wm size 720x1440
+adb shell wm density 320
 adb shell input keyevent 82
 adb install original-ci.apk
 adb install test-ci.apk
 adb shell appops set org.devsquadpy.siam.beta SYSTEM_ALERT_WINDOW allow
-adb shell am instrument -w test.siam/check.IslandTest | tee result
+timeout 320 adb shell am instrument -w test.siam/check.IslandTest | tee result || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
 grep -q 'PASS 65' result || { adb logcat -d -s AndroidRuntime chromium | tail -70; exit 1; }

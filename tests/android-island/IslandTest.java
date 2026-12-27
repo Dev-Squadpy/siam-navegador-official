@@ -50,8 +50,8 @@ public class IslandTest extends Instrumentation {
             if(!home.isShown())throw new Exception("WebView not attached");
             js("window.pick=i=>{let s=document.querySelector('.pocket select');s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}));return s.value}");
             for(int i=0;i<65;i++){
-                String id=js("pick("+i+")");
-                waitFor("document.querySelector('.pocket main article,.pocket main .dashboard-tools')?.offsetHeight>0 && !document.querySelector('.studio-body')?.innerText.includes('Cargando')");
+                String id=js("pick("+i+")");Thread.sleep(350);
+                waitFor("(!document.querySelector('.pocket [data-key]') || document.querySelector('.pocket [data-key]').dataset.key==="+id+") && document.querySelector('.pocket main article,.pocket main .dashboard-tools')?.offsetHeight>0 && !document.querySelector('.studio-body')?.innerText.includes('Cargando')");
                 if(i==0){
                     js("document.querySelector('.focus-widget .secondary-button').click()");
                     waitFor("document.querySelector('.focus-widget').innerText.includes('Pausar')");
