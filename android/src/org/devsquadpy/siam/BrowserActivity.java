@@ -37,9 +37,23 @@ public class BrowserActivity extends Activity {
     private Button forward;
     private ProgressBar progress;
     private ActivityDock activityDock, secondaryDock;
-    private void updateNavigation(){if(page==null)return;back.setEnabled(true);back.setContentDescription(page.canGoBack()?"Atrás":"Volver al inicio");forward.setEnabled(page.canGoForward());forward.setAlpha(page.canGoForward()?1f:0.35f);}
+    private void updateNavigation(){if(page==null)return;if(resumed)track(true);back.setEnabled(true);back.setContentDescription(page.canGoBack()?"Atrás":"Volver al inicio");forward.setEnabled(page.canGoForward());forward.setAlpha(page.canGoForward()?1f:0.35f);}
     private void goBack(){if(collapseDocks())return;if(page!=null && page.canGoBack())page.goBack();else returnHome("home");}
-    private void returnHome(String action){Intent result=new Intent();result.putExtra("action",action);if(!privateSession()&&page!=null&&SafeUrl.web(page.getUrl())){result.putExtra("url",page.getUrl());String title=page.getTitle();result.putExtra("title",title==null?"":title.substring(0,Math.min(title.length(),200)));}setResult(RESULT_OK,result);finish();}
+    private long since;
+    private String activeHost="";
+    private final java.util.LinkedHashMap<String,Long> visits=new java.util.LinkedHashMap<>();
+    private void track(boolean active){
+        if(privateSession()||!getIntent().getBooleanExtra("trackTime",false))return;
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(since>0&&!activeHost.isEmpty()){
+            if(visits.size()>=100&&!visits.containsKey(activeHost))visits.remove(visits.keySet().iterator().next());
+            visits.put(activeHost,visits.getOrDefault(activeHost,0L)+(now-since));
+        }
+        String host=active&&page!=null&&SafeUrl.web(page.getUrl())?android.net.Uri.parse(page.getUrl()).getHost():null;
+        activeHost=host==null?"":host;
+        since=active?now:0;
+    }
+    private void returnHome(String action){Intent result=new Intent();result.putExtra("action",action);if(!privateSession()&&page!=null&&SafeUrl.web(page.getUrl())){track(false);result.putExtra("visits",new org.json.JSONObject(visits).toString());result.putExtra("blocked",blocked.get());result.putExtra("url",page.getUrl());String title=page.getTitle();result.putExtra("title",title==null?"":title.substring(0,Math.min(title.length(),200)));}setResult(RESULT_OK,result);finish();}
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
     private int color(String value, int fallback) {
         return value != null && value.matches("#[a-fA-F0-9]{6}") ? Color.parseColor(value) : fallback;
@@ -225,11 +239,11 @@ public class BrowserActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
-        resumed=true; if(tabLyrics!=null)tabLyrics.start();
+        resumed=true;track(true); if(tabLyrics!=null)tabLyrics.start();
         if (activityDock != null) activityDock.setForeground(true); if(secondaryDock!=null)secondaryDock.setForeground(true);
     }
     @Override protected void onPause() {
-        resumed=false; if(tabLyrics!=null)tabLyrics.stop();
+        resumed=false;track(false); if(tabLyrics!=null)tabLyrics.stop();
         if (activityDock != null) activityDock.setForeground(false); if(secondaryDock!=null)secondaryDock.setForeground(false);
         super.onPause();
     }
@@ -310,4 +324,7 @@ public class BrowserActivity extends Activity {
         }
         super.onDestroy();
     }
+
+    @Override protected void onStart(){super.onStart();FloatingIsland.foreground(true);}
+    @Override protected void onStop(){FloatingIsland.foreground(false);super.onStop();}
 }

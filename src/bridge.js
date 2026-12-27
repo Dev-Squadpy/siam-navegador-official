@@ -5,7 +5,8 @@ import { localWebURL, cleanOrganizer } from "../core/organizer.mjs";
 import { MOD_KEYS, cleanPersonalization } from "../core/personalization.mjs";
 import personalizationDefaults from "../core/personalization-defaults.json";
 import searchEngines from "../core/search-engines.json";
-import { mobile, openMobilePage } from "./mobile-bridge.js";
+import { sessionTime, mobileShield } from "./studio-session.js";
+import { mobile, openMobilePage, studioRequest } from "./mobile-bridge.js";
 export { mobile } from "./mobile-bridge.js";
 import { cleanSetup, freeSoftwareSettings, assertSoftwareAction } from "../core/setup.mjs";
 const defaults = {
@@ -133,6 +134,20 @@ export const subscribe = (callback) =>
 export async function invoke(action, data) {
   if (!desktop) assertSoftwareAction(state.settings, action);
   if (desktop) return window.bruma.invoke(action, data);
+  if (mobile && ["studio-ai", "studio-stats", "studio-models"].includes(action)) {
+    if (
+      state.tabs.find((t) => t.id === state.activeId)?.private ||
+      state.managed ||
+      state.tor?.enabled
+    )
+      throw Error("Perfil restringido");
+    if (
+      action !== "studio-stats" &&
+      (!state.settings.assistantEnabled || state.settings.freeSoftwareOnly)
+    )
+      throw Error("Activa la IA local en Agent Lab");
+    return studioRequest(action, data || "", state.settings.model || "llama3.2");
+  }
   const tab = state.tabs.find((t) => t.id === state.activeId);
   if (["bounds", "overlay", "reload"].includes(action)) return null;
   const previous = structuredClone(state);
@@ -487,6 +502,14 @@ if (mobile)
     try {
       if (detail.privateClosed && state.tabs.find((t) => t.id === state.activeId)?.private)
         await invoke("close-tab", state.activeId);
+      if (detail.url && !detail.privateClosed && localWebURL(detail.url)) {
+        mobileShield.blocked += Math.max(0, Number(detail.blocked) || 0);
+        if (state.settings.homeWidgets.includes("screen"))
+          for (const [host, ms] of Object.entries(detail.visits || {})) {
+            if (host.length <= 253 && Number.isSafeInteger(ms) && ms >= 0)
+              sessionTime.set(host, (sessionTime.get(host) || 0) + ms);
+          }
+      }
       if (detail.url && detail.type !== "bookmark" && !detail.privateClosed)
         await invoke("native-location", detail);
       if (detail.type === "bookmark")

@@ -1,3 +1,4 @@
+import { studioFetch, mobile } from "./mobile-bridge.js";
 import React, { useState } from "react";
 import {
   Sun,
@@ -29,7 +30,7 @@ async function requestJSON(url) {
   const controller = new AbortController(),
     timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch(url, {
+    const response = await studioFetch(url, {
       signal: controller.signal,
       credentials: "omit",
       referrerPolicy: "no-referrer",

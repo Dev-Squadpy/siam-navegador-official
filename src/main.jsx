@@ -1,3 +1,4 @@
+import Universe from "./Universe";
 import { TypeStyles } from "./type-library.jsx";
 import { HomeShortcut } from "./home-shortcut";
 import { ActivityIsland, useSystemActivity } from "./activity-island";
@@ -1363,6 +1364,7 @@ function App() {
                   )}
                 {!tab.private && (
                   <div className="home-customize-actions">
+                    <Universe state={state} act={act} navigate={navigate} />
                     <button onClick={() => openPanel("personalize")}>
                       <SlidersHorizontal size={16} />
                       Personalizar

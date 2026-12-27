@@ -59,6 +59,6 @@ public final class IslandActivity extends Activity {
         super.onPictureInPictureModeChanged(small,config);compact(small);
     }
     @Override protected void onSaveInstanceState(Bundle b){b.putLong("deadline",deadline);super.onSaveInstanceState(b);}
-    @Override protected void onStart(){super.onStart();refresh();}
-    @Override protected void onStop(){ui.removeCallbacks(draw);super.onStop();}
+    @Override protected void onStart(){super.onStart();FloatingIsland.foreground(true);refresh();}
+    @Override protected void onStop(){ui.removeCallbacks(draw);FloatingIsland.foreground(false);super.onStop();}
 }

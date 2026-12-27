@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Copy,
 } from "lucide-react";
+import { mobile, studioRequest } from "./mobile-bridge.js";
 import { extras } from "../core/widget-extras.mjs";
 const Extra = lazy(() => import("./ExtraCards.jsx"));
 import { modules, moveWidget } from "../core/widget-studio.mjs";
@@ -510,6 +511,19 @@ function Tile({ id, state, clock, data, act, open, navigate }) {
         </button>
       </>
     );
+  if (mobile && id === "audio")
+    return (
+      <>
+        <small>Reproduce en la pestaña para usar la isla, o elige audio del dispositivo.</small>
+        <AudioLocal />
+      </>
+    );
+  if (mobile && id === "transfers")
+    return (
+      <button onClick={() => studioRequest("downloads").catch(() => {})}>
+        Descargas de Android
+      </button>
+    );
   if (id === "audio" || id === "tabs") {
     const list = tabs.filter((t) => id === "tabs" || t.audible);
     return (
@@ -678,6 +692,14 @@ export default function Studio(props) {
   return (
     <div
       className="si-studio"
+      data-layout={settings.studioLayout}
+      style={{
+        "--studio-radius": settings.studioRadius + "px",
+        "--studio-opacity": settings.studioOpacity + "%",
+        "--studio-blur": settings.studioBlur + "px",
+        "--studio-tint": settings.studioTint || undefined,
+        fontFamily: settings.studioFont,
+      }}
       data-pack={settings.widgetPack || "Glass"}
       ref={ref}
       data-still={!!reduce}
@@ -737,5 +759,29 @@ export default function Studio(props) {
         </motion.article>
       ))}
     </div>
+  );
+}
+
+function AudioLocal() {
+  const [uri, set] = useState("");
+  useEffect(
+    () => () => {
+      if (uri) URL.revokeObjectURL(uri);
+    },
+    [uri],
+  );
+  return (
+    <>
+      <input
+        type="file"
+        aria-label="Audio del dispositivo"
+        accept="audio/*"
+        onChange={(e) => {
+          const f = e.target.files[0];
+          if (f) set(URL.createObjectURL(f));
+        }}
+      />
+      {uri && <audio controls style={{ width: "100%" }} src={uri} />}
+    </>
   );
 }

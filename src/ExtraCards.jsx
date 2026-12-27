@@ -1,6 +1,7 @@
+import { studioFetch, mobile, studioRequest } from "./mobile-bridge.js";
 import React, { useEffect, useRef, useState } from "react";
 import { desktop } from "./bridge";
-import { currentSong, sessionTime } from "./studio-session";
+import { currentSong, sessionTime, mobileShield } from "./studio-session";
 import { chooseCards, publicAddress, repoPath } from "../core/widget-extras.mjs";
 import { WIDGETS } from "../core/appearance.mjs";
 import "./extras.css";
@@ -14,7 +15,7 @@ function Monitor({ id, state, act, open }) {
   const [metrics, update] = useState(stats);
   const box = useRef();
   useEffect(() => {
-    if (!desktop || state.managed || state.tor?.enabled) return;
+    if ((!desktop && !mobile) || state.managed || state.tor?.enabled) return;
     let timer,
       active = false,
       disposed = false;
@@ -50,14 +51,21 @@ function Monitor({ id, state, act, open }) {
       document.removeEventListener("visibilitychange", sample);
     };
   }, [state.managed, state.tor?.enabled]);
-  const m = desktop && !state.managed && !state.tor?.enabled && metrics;
+  const m = (desktop || mobile) && !state.managed && !state.tor?.enabled && metrics;
   return (
     <div ref={box} className="monitor-panel">
       {!m ? (
-        <small>{desktop ? "Sin lectura disponible" : "Disponible en escritorio"}</small>
+        <small>{desktop || mobile ? "Sin lectura disponible" : "Disponible en escritorio"}</small>
       ) : id === "tabRam" ? (
         <>
-          <small>Proceso de cada pestaña · puede ser compartido</small>
+          {mobile ? (
+            <>
+              <output>{m.ram} MB</output>
+              <small>Proceso principal compartido · Android no separa la memoria por pestaña</small>
+            </>
+          ) : (
+            <small>Proceso de cada pestaña · puede ser compartido</small>
+          )}
           {m.tabs.map((t) => {
             const tab = state.tabs.find((x) => x.id === t.id && !x.private);
             return (
@@ -77,11 +85,13 @@ function Monitor({ id, state, act, open }) {
           </output>
           {id === "cpu" && <progress max="100" value={m.cpu} />}
           <small>
-            {id === "gpu"
-              ? "Composición de Chromium"
-              : id === "cpu"
-                ? "Procesos de Siam"
-                : "Memoria residente de procesos"}
+            {mobile
+              ? "Proceso principal de Android"
+              : id === "gpu"
+                ? "Composición de Chromium"
+                : id === "cpu"
+                  ? "Procesos de Siam"
+                  : "Memoria residente de procesos"}
           </small>
         </>
       )}
@@ -204,7 +214,7 @@ function Developer({ id, navigate }) {
         if (!["api.github.com", "hn.algolia.com"].includes(new URL(url).hostname))
           throw Error("Solo api.github.com o hn.algolia.com");
       }
-      const r = await fetch(url, {
+      const r = await studioFetch(url, {
         credentials: "omit",
         redirect: "error",
         referrerPolicy: "no-referrer",
@@ -339,7 +349,11 @@ function Assistant({ id, state, act, open }) {
     [busy, wait] = useState(false),
     [cards, choose] = useState([]);
   const enabled =
-    desktop && state.settings.assistantEnabled && !state.managed && !state.tor?.enabled;
+    (desktop || mobile) &&
+    !state.settings.freeSoftwareOnly &&
+    state.settings.assistantEnabled &&
+    !state.managed &&
+    !state.tor?.enabled;
   if (id === "agents")
     return (
       <>
@@ -361,7 +375,7 @@ function Assistant({ id, state, act, open }) {
     ) : (
       <small>Sin avisos de Studio</small>
     );
-  if (id === "models" || id === "molly")
+  if (!mobile && (id === "models" || id === "molly"))
     return (
       <>
         <strong>{id === "models" ? state.settings.model : "Molly"}</strong>
@@ -381,8 +395,9 @@ function Assistant({ id, state, act, open }) {
         />
         <div className="studio-row">
           <button
-            disabled={!window.speechSynthesis || !text}
+            disabled={(!mobile && !window.speechSynthesis) || !text}
             onClick={() => {
+              if (mobile) return studioRequest("speak", text).catch(() => say("Voz no disponible"));
               const u = new SpeechSynthesisUtterance(text);
               u.lang = "es";
               speechSynthesis.speak(u);
@@ -390,14 +405,20 @@ function Assistant({ id, state, act, open }) {
           >
             Leer
           </button>
-          <button onClick={() => window.speechSynthesis?.cancel()}>Parar</button>
+          <button
+            onClick={() =>
+              mobile ? studioRequest("speak").catch(() => {}) : window.speechSynthesis?.cancel()
+            }
+          >
+            Parar
+          </button>
         </div>
       </>
     );
   if (!enabled)
     return (
       <>
-        <small>Requiere Ollama local y un perfil de escritorio sin restricciones.</small>
+        <small>Activa Ollama local en Agent Lab con un perfil sin restricciones.</small>
         <button onClick={() => open("assistant")}>Abrir asistente</button>
       </>
     );
@@ -407,7 +428,7 @@ function Assistant({ id, state, act, open }) {
     choose([]);
     say("");
     try {
-      if (id === "monitor") {
+      if (id === "monitor" || id === "models") {
         const data = await act("studio-models");
         say(
           data
@@ -446,7 +467,7 @@ function Assistant({ id, state, act, open }) {
   }
   return (
     <>
-      {id !== "monitor" && (
+      {id !== "monitor" && id !== "models" && (
         <textarea
           placeholder={
             id === "creator"
@@ -459,8 +480,15 @@ function Assistant({ id, state, act, open }) {
           onChange={(e) => set(e.target.value)}
         />
       )}
-      <button disabled={busy || (!text.trim() && id !== "monitor")} onClick={run}>
-        {busy ? "Procesando…" : id === "monitor" ? "Consultar Ollama" : "Consultar modelo local"}
+      <button
+        disabled={busy || (!text.trim() && id !== "monitor" && id !== "models")}
+        onClick={run}
+      >
+        {busy
+          ? "Procesando…"
+          : id === "monitor" || id === "models"
+            ? "Consultar Ollama"
+            : "Consultar modelo local"}
       </button>
       <small role="status">{msg}</small>
       {cards.length > 0 && (
@@ -578,7 +606,11 @@ export default function Extra(props) {
   if (id === "shield")
     return (
       <>
-        <output>{state.tabs.reduce((n, t) => n + (t.private ? 0 : t.blocked || 0), 0)}</output>
+        <output>
+          {mobile
+            ? mobileShield.blocked
+            : state.tabs.reduce((n, t) => n + (t.private ? 0 : t.blocked || 0), 0)}
+        </output>
         <button onClick={() => open("privacy")}>Bloqueos en pestañas</button>
       </>
     );

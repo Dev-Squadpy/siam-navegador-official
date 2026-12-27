@@ -1,0 +1,76 @@
+import { chromium } from "playwright";
+import { preview } from "vite";
+import assert from "node:assert/strict";
+import { WIDGETS } from "../core/appearance.mjs";
+const server = await preview({ preview: { host: "127.0.0.1", port: 4298 } });
+const b = await chromium.launch({ channel: process.env.SIAM_CHROME || "chrome" });
+try {
+  for (const width of [360, 1280]) {
+    const p = await b.newPage({
+      viewport: { width, height: 800 },
+      reducedMotion: "reduce",
+      hasTouch: width < 600,
+    });
+    p.setDefaultTimeout(12000);
+    const errors = [];
+    p.on("pageerror", (e) => {
+      errors.push(e.message);
+      console.error(e.message);
+    });
+    const origin = "https://appassets.androidplatform.net";
+    await p.route(origin + "/**", async (r) => {
+      const u = new URL(r.request().url());
+      const result = await r.fetch({ url: new URL(u.pathname, server.resolvedUrls.local[0]).href });
+      await r.fulfill({ response: result });
+    });
+    await p.addInitScript((ids) => {
+      if (!localStorage.getItem("bruma-preferences"))
+        localStorage.setItem(
+          "bruma-preferences",
+          JSON.stringify({ settings: { setupComplete: true, homeWidgets: ids } }),
+        );
+      window.addEventListener("load", () => {
+        const c = new MessageChannel();
+        c.port1.onmessage = (e) => {
+          const { request, kind } = JSON.parse(e.data);
+          const value =
+            kind === "studio-stats"
+              ? { cpu: 3, ram: 92, tabs: [], gpu: "GPU" }
+              : kind === "studio-ai"
+                ? { text: '["world","ram"]' }
+                : null;
+          c.port1.postMessage(JSON.stringify({ type: "studio", request, value }));
+        };
+        window.postMessage("siam-native-port", location.origin, [c.port2]);
+      });
+    }, Object.keys(WIDGETS));
+    await p.goto(origin + "/index.html?siam-android=1");
+    await p.locator('.si-studio [data-key="cpu"]').scrollIntoViewIfNeeded();
+    await p.getByText("3.0 %", { exact: true }).first().waitFor();
+    const click = (name) => p.getByRole("button", { name, exact: true }).click();
+    await click("Studio");
+    await p.locator(".uni-gallery article button").first().click();
+    await p.getByLabel("Nombre del tablero").fill("Mis pruebas");
+    await click("Guardar");
+    await click("Agent Lab");
+    await click("Activar modelo");
+    await click("Creator");
+    await p.getByLabel("Instrucción de Creator").fill("Mi reloj");
+    await click("Proponer con Ollama");
+    await click("Agent Lab");
+    await click("Revisar en Creator");
+    assert.equal(await p.locator(".uni-sample button").count(), 2);
+    assert.ok(await p.locator("dialog.uni").evaluate((d) => d.scrollWidth <= d.clientWidth + 2));
+    await click("Aplicar al inicio");
+    await p.waitForFunction(() => document.querySelectorAll(".si-studio article").length === 2);
+    await p.reload();
+    await click("Studio");
+    await p.getByText("Mis pruebas", { exact: true }).waitFor();
+    assert.deepEqual(errors, []);
+    console.log("OK", width, "Android bridge simulation, library, AI preview, persistence");
+    await p.close();
+  }
+} finally {
+  await b.close();
+  await server.close();
+}
