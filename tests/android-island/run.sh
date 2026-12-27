@@ -3,8 +3,15 @@ set -euo pipefail
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/35.0.0:$PATH"
 sudo chmod 666 /dev/kvm
 sdkmanager "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64" >/dev/null
+export ANDROID_USER_HOME="$RUNNER_TEMP/siam-user"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 echo no | avdmanager create avd -f -n siam -k "system-images;android-35;google_apis;x86_64"
-export ANDROID_AVD_HOME="$HOME/.android/avd"
+if [[ ! -f "$ANDROID_AVD_HOME/siam.ini" ]]; then
+  ini=$(find "$HOME" "$RUNNER_TEMP" -name siam.ini -print -quit)
+  test -n "$ini"
+  export ANDROID_AVD_HOME=$(dirname "$ini")
+fi
 avdmanager list avd
 emulator -list-avds
 adb start-server
