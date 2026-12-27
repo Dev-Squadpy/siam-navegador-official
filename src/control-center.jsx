@@ -40,7 +40,9 @@ export function SharingBanner({ sharing, act }) {
     </div>
   );
 }
+import "./studio.css";
 export function ControlCenter({ section, state, tab, act, notify, onClose, desktop }) {
+  const [exportProfile, chooseExport] = useState("");
   const [extensionSources, setExtensionSources] = useState(null);
   const [pass, setPass] = useState(""),
     [mode, setMode] = useState("passphrase"),
@@ -172,6 +174,17 @@ export function ControlCenter({ section, state, tab, act, notify, onClose, deskt
           )}
           {!vault.locked && (
             <>
+              <label className="field-label">
+                Copia cifrada de contraseñas
+                <select value={exportProfile} onChange={(e) => chooseExport(e.target.value)}>
+                  <option value="">Todos los perfiles</option>
+                  {[...new Set(vault.entries.map((r) => r.profile))].map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <div className="card-actions">
                 <button
                   className="secondary-button"
@@ -185,7 +198,10 @@ export function ControlCenter({ section, state, tab, act, notify, onClose, deskt
                 <button
                   className="text-button"
                   disabled={state.managed?.downloads === false}
-                  onClick={() => call("vault-export")}
+                  onClick={async () => {
+                    if (await call("vault-export", exportProfile ? { profile: exportProfile } : {}))
+                      notify("Copia cifrada guardada");
+                  }}
                 >
                   Exportar bóveda cifrada
                 </button>
@@ -317,7 +333,39 @@ export function ControlCenter({ section, state, tab, act, notify, onClose, deskt
         <>
           <div className="control-title">
             <Puzzle />
-            <h2>Extensiones locales</h2>
+            <h2>Tienda de extensiones</h2>
+          </div>
+          <p className="drawer-intro">
+            Colección de Siam · Solo estilos para páginas HTTPS. Revisa los sitios antes de
+            instalar.
+          </p>
+          <div className="si-catalog">
+            {[
+              ["reading", "Lectura cómoda", "Más aire entre líneas", "Aa"],
+              ["motion", "Menos movimiento", "Reduce las animaciones", "Ⅱ"],
+              ["links", "Enlaces visibles", "Subrayado y foco de teclado", "↗"],
+              ["print", "Impresión limpia", "Oculta menús al imprimir", "▤"],
+            ].map(([id, name, desc, icon]) => {
+              const installed = state.extensions?.entries?.some((e) => e.name === name);
+              return (
+                <button
+                  key={id}
+                  disabled={installed || busy || !allowed("extensions")}
+                  onClick={async () => {
+                    const result = await call("extensions-store", { id });
+                    if (result) {
+                      setPendingExt(result);
+                      setApproveExt(false);
+                    }
+                  }}
+                >
+                  <b>{icon}</b>
+                  <strong>{name}</strong>
+                  <small>{desc}</small>
+                  <span>{installed ? "Instalada" : "Revisar →"}</span>
+                </button>
+              );
+            })}
           </div>
           {state.settings.freeSoftwareOnly && (
             <p role="status">
@@ -326,9 +374,10 @@ export function ControlCenter({ section, state, tab, act, notify, onClose, deskt
             </p>
           )}
           <p className="drawer-intro">
-            Carga extensiones Manifest V3 de contenido revisadas. Se admiten JavaScript/CSS de
-            página y storage; no background, APIs privilegiadas ni acceso a archivos. Solo en
-            pestañas normales de este espacio.
+            Importa carpetas compatibles de Chrome, Opera o Firefox. Se admite Manifest V3 y estilos
+            de Firefox V2 con metadatos Gecko. Se admiten JavaScript/CSS de página y storage; no
+            background, APIs privilegiadas ni acceso a archivos. Solo en pestañas normales de este
+            espacio.
           </p>
           <button
             className="primary-button full"
@@ -342,6 +391,19 @@ export function ControlCenter({ section, state, tab, act, notify, onClose, deskt
             }}
           >
             Elegir carpeta desempaquetada
+          </button>
+          <button
+            className="secondary-button full"
+            disabled={!allowed("extensions") || busy}
+            onClick={async () => {
+              const result = await call("extensions-package");
+              if (result) {
+                setPendingExt(result);
+                setApproveExt(false);
+              }
+            }}
+          >
+            Revisar ZIP o XPI sin firma
           </button>
           <button
             className="secondary-button full"
@@ -448,8 +510,8 @@ export function ControlCenter({ section, state, tab, act, notify, onClose, deskt
           ))}
           <p className="fineprint">
             Máximo cuatro extensiones, 8 MB cada una. Se comprueba la integridad al arrancar. No se
-            instalan CRX, extensiones de las tiendas ni complementos Firefox; Electron no ofrece
-            compatibilidad universal. Para temas y mods de apariencia usa Personalizar.
+            instalan directamente archivos CRX ni XPI firmados. Electron no ofrece compatibilidad
+            universal. Para temas y mods de apariencia usa Personalizar.
           </p>
         </>
       )}

@@ -1,3 +1,4 @@
+import { currentSong } from "./studio-session";
 import { identify, lyrics } from "./island/song.mjs";
 import { Skin } from "./island/Deck";
 import { motion, useReducedMotion } from "motion/react";
@@ -262,7 +263,8 @@ export function ActivityIsland({
     onDismiss();
     open(panel);
   };
-  const audible = state.tabs.find((tab) => !tab.private && tab.audible && !tab.muted);
+  const sounding = state.tabs.filter((tab) => !tab.private && tab.audible && !tab.muted);
+  const audible = sounding.find((t) => t.id === state.activeId) || sounding[0];
   const still = useReducedMotion() || prefs.animations === false || prefs.reduceEffects;
   const [track, setTrack] = useState(null),
     [song, setSong] = useState(null);
@@ -275,22 +277,87 @@ export function ActivityIsland({
     desktop &&
     !privateView &&
     visible("media") &&
-    (audible || state.tabs.find((t) => t.id === track?.id && !t.private && !t.muted));
-  const player = source && track?.id === source.id ? track : null;
-  const [autoLyrics, setAuto] = useState(false),
+    (audible ||
+      state.tabs.find((t) => t.id === track?.id && track.url === t.url && !t.private && !t.muted));
+  const player = source && track?.id === source.id && track.url === source.url ? track : null;
+  const [autoLyrics, setAuto] = useState(() => {
+      try {
+        return localStorage.getItem("siam-auto-lyrics") !== "off";
+      } catch {
+        return false;
+      }
+    }),
     [lookupStatus, status] = useState(""),
     [request, ask] = useState(null);
-  const query = identify(player);
-  const synced = song?.key === query.key ? song : null;
-  const lyric = player && synced ? currentLyric(synced.lines, player.time) : "";
   useEffect(() => {
-    if (
-      privateView ||
-      !player ||
-      !query.title ||
-      (!autoLyrics && request?.key !== query.key) ||
-      (!query.artist && request?.key !== query.key)
-    ) {
+    const sync = (e) => {
+      setAuto(e.detail);
+      ask(null);
+      if (!e.detail) setSong(null);
+    };
+    window.addEventListener("siam-auto-lyrics-change", sync);
+    return () => window.removeEventListener("siam-auto-lyrics-change", sync);
+  }, []);
+  const query = identify(player);
+  useEffect(() => {
+    ask(null);
+  }, [query.key]);
+  const synced =
+    (autoLyrics || request?.key === query.key) && song?.key === query.key ? song : null;
+  const [positionTime, tick] = useState(null);
+  useEffect(() => {
+    if (!player?.playing || !synced?.lines.length) return;
+    let timer;
+    const start = () => {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      const seconds = player.time + ((performance.now() - player.stamp) / 1000) * player.rate;
+      tick({ player, seconds });
+      const next = synced.lines.find((line) => line.at > seconds);
+      if (next && player.rate > 0)
+        timer = setTimeout(start, Math.max(20, (1000 * (next.at - seconds)) / player.rate));
+    };
+    start();
+    document.addEventListener("visibilitychange", start);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", start);
+    };
+  }, [player, synced]);
+  const playTime = positionTime?.player === player ? positionTime.seconds : player?.time || 0;
+  const lyric = player && synced ? currentLyric(synced.lines, playTime) : "";
+  useEffect(() => {
+    if (paired && position === "bottom") return;
+    currentSong.value =
+      player && !privateView
+        ? {
+            title: query.title,
+            lyric,
+            artist: query.artist,
+            id: player.id,
+            playing: player.playing,
+          }
+        : null;
+    return () => {
+      currentSong.value = null;
+    };
+  }, [player, privateView, lyric, paired, position, query.title, query.artist]);
+  const cache = useRef(new Map());
+  const automatic =
+    (!paired || position !== "bottom" || expanded) &&
+    autoLyrics &&
+    !!player?.eligible &&
+    !player?.muted;
+
+  useEffect(() => {
+    if (privateView || !player || !query.title || (!automatic && request?.key !== query.key)) {
+      status("");
+      return;
+    }
+    const key = JSON.stringify([query.title, query.artist, Math.round(query.duration)]);
+    const saved = cache.current.get(key);
+    if (saved && request?.key !== query.key) {
+      setSong({ ...saved, key: query.key });
       status("");
       return;
     }
@@ -304,6 +371,10 @@ export function ActivityIsland({
             AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
           );
           if (controller.signal.aborted) return;
+          if (result.lines.length || result.plain) {
+            if (cache.current.size >= 12) cache.current.delete(cache.current.keys().next().value);
+            cache.current.set(key, result);
+          }
           setSong(result);
           status(result.lines.length || result.plain ? "" : "Sin coincidencia");
         } catch {
@@ -316,29 +387,43 @@ export function ActivityIsland({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query.key, autoLyrics, request, privateView]);
+  }, [query.key, automatic, request, privateView]);
 
   const seq = useRef(0);
   async function control(op) {
     if (!source) return;
     const token = ++seq.current;
-    const data = await act("island-player", { id: source.id, op });
-    if (token === seq.current) setTrack(data ? { ...data, id: source.id } : null);
+    const data = await act("island-player", { id: source.id, op }).catch(() => null);
+    if (token === seq.current)
+      setTrack(
+        data
+          ? {
+              ...data,
+              id: source.id,
+              url: source.url,
+              stamp: performance.now(),
+              rate: data.rate || 1,
+            }
+          : null,
+      );
   }
   useEffect(() => {
     if (!source) {
       setTrack(null);
       setSong(null);
+      ask(null);
+      if (privateView) cache.current.clear();
       return;
     }
+    if (paired && position === "bottom" && !expanded) return;
     if (!expanded && !audible && !track?.playing) return;
-    if (!expanded && !autoLyrics && (!synced || !track?.playing)) return;
+
     let timer;
     const sync = () => {
       clearInterval(timer);
       if (document.hidden) return;
       control("read");
-      timer = setInterval(() => control("read"), 1000);
+      timer = setInterval(() => control("read"), expanded || synced?.lines.length ? 850 : 1800);
     };
     sync();
     document.addEventListener("visibilitychange", sync);
@@ -347,7 +432,17 @@ export function ActivityIsland({
       clearInterval(timer);
       seq.current++;
     };
-  }, [source?.id, audible?.id, expanded, synced, autoLyrics, track?.playing, track?.title]);
+  }, [
+    paired,
+    position,
+    source?.id,
+    source?.url,
+    audible?.id,
+    expanded,
+    synced,
+    privateView,
+    track?.playing,
+  ]);
   const now = clock.getTime();
   const downloads = state.downloads?.filter((item) => !item.private) || [];
   const download =
@@ -382,16 +477,16 @@ export function ActivityIsland({
     action: go(download.status === "ready" ? "media" : "downloads"),
   };
   const browserMedia = !privateView &&
-    audible && {
-      id: audible.id,
+    (audible || player) && {
+      id: source?.id || audible?.id,
       kind: "media",
       icon: AudioLines,
-      title: audible.title || "Audio de la pestaña",
-      detail: "Audio en Siam",
-      playing: true,
+      title: query.title || audible?.title || "Audio de la pestaña",
+      detail: player && !player.playing ? "En pausa" : query.artist || "Audio en Siam",
+      playing: player?.playing ?? true,
       action: () => {
         onDismiss();
-        act("activate", audible.id);
+        act("activate", source?.id || audible?.id);
       },
     };
   const systemMedia = external?.title && {
@@ -616,7 +711,16 @@ export function ActivityIsland({
               </span>
             )}
             <span className="activity-title" key={"title-" + visualKey}>
-              <strong>{expanded ? hour.format(clock) : lyric || title}</strong>
+              <motion.strong
+                key={summary?.kind === "media" && summary?.id === player?.id ? lyric : title}
+                initial={still ? false : { opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                {expanded
+                  ? hour.format(clock)
+                  : (summary?.kind === "media" && summary?.id === player?.id && lyric) || title}
+              </motion.strong>
               {!expanded && summary && <small>{summary.detail}</small>}
               {!summary && <span className="sr-only">Actividades</span>}
             </span>
@@ -655,10 +759,16 @@ export function ActivityIsland({
                     trackInfo: {
                       query,
                       synced,
+                      playTime,
                       autoLyrics,
                       setAuto: (v) => {
                         ask(null);
-                        setAuto(v);
+                        try {
+                          localStorage.setItem("siam-auto-lyrics", v ? "on" : "off");
+                        } catch {}
+                        window.dispatchEvent(
+                          new CustomEvent("siam-auto-lyrics-change", { detail: v }),
+                        );
                       },
                       lookupStatus,
                       lookup: () => ask({ ...query }),

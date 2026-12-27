@@ -190,6 +190,7 @@ module.exports = function attachNotch(owner, source) {
       tick();
     }
   }
+  owner.on("hide", start);
   owner.on("blur", start);
   owner.on("minimize", start);
   owner.on("focus", stop);

@@ -85,6 +85,10 @@ public class MainActivity extends Activity {
                         if (message.getData() == null || message.getData().length() > 10700000) return;
                         try {
                             JSONObject data = new JSONObject(message.getData());
+                            if("island-window".equals(data.optString("action"))){
+                                if(hasWindowFocus()&&!pageOpen)startActivity(new Intent(MainActivity.this,IslandActivity.class));
+                                return;
+                            }
                             if("integration".equals(data.optString("action"))) {openIntegration(data.optString("id"));return;}
                             if("save-file".equals(data.optString("action"))) {
                                 String kind=data.optString("kind"),text=data.optString("text");

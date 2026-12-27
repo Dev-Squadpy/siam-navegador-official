@@ -1,5 +1,7 @@
 import { readableText } from "./colors.mjs";
+import { modules, cleanStudio } from "./widget-studio.mjs";
 export const WIDGETS = {
+  ...modules,
   agenda: "Agenda",
   tasks: "Tareas",
   notes: "Notas",
@@ -25,6 +27,7 @@ export const SURFACES = {
 };
 export const APPEARANCE_DEFAULTS = {
   homeWidgets: [],
+  ...cleanStudio({}),
   sidebarWidth: 240,
   sidebarMode: "full",
   shortcutGap: 8,
@@ -77,6 +80,7 @@ export function cleanAppearance(input = {}, image = () => "") {
     };
   }
   return {
+    ...cleanStudio(input),
     homeReadability: input.homeReadability === "glass" ? "glass" : "solid",
     homeWidgets: Array.isArray(input.homeWidgets)
       ? [...new Set(input.homeWidgets.filter((k) => Object.hasOwn(WIDGETS, k)))]

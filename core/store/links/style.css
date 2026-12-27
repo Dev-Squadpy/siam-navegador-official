@@ -1,0 +1,8 @@
+a[href] {
+  text-decoration: underline !important;
+  text-underline-offset: 0.2em !important;
+}
+a:focus-visible {
+  outline: 3px solid #00a6ac !important;
+  outline-offset: 3px !important;
+}

@@ -115,6 +115,7 @@ export function cleanExperience(input, cleanImage, defaults) {
     notchSize: ["mini", "wide"].includes(input.notchSize) ? input.notchSize : "normal",
     notchContent: ["clean", "picture"].includes(input.notchContent) ? input.notchContent : "live",
     notchDesktop: input.notchDesktop === true,
+    keepIsland: input.notchDesktop === true && input.keepIsland === true,
     notchHover: input.notchHover === true,
     notchWidgets: Array.isArray(input.notchWidgets)
       ? Object.keys(notchOptions).filter((k) => input.notchWidgets.includes(k))

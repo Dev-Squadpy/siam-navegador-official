@@ -20,6 +20,8 @@ public class BrowserActivity extends Activity {
     protected boolean privateSession() { return false; }
     protected boolean prepareSession() { return true; }
     private WebView page;
+    private TabLyrics tabLyrics;
+    private boolean resumed;
     private DomainFilter domainFilter;
     private volatile boolean blockDomains;
     private final java.util.concurrent.atomic.AtomicInteger blocked=new java.util.concurrent.atomic.AtomicInteger();
@@ -127,11 +129,13 @@ public class BrowserActivity extends Activity {
                 return !SafeUrl.web(request.getUrl().toString());
             }
             @Override public void onPageStarted(WebView view, String current, android.graphics.Bitmap icon) {
+                if(tabLyrics!=null)tabLyrics.stop();
                 if(!SafeUrl.web(current)) { view.stopLoading(); return; }
                 address.setText(current);
                 updateNavigation();
             }
             @Override public void onPageFinished(WebView view, String current) {
+                if(resumed&&tabLyrics!=null)tabLyrics.start();
                 if(SafeUrl.web(current)) address.setText(current);
                 updateNavigation();
                 if(!privateSession()) CookieManager.getInstance().flush();
@@ -191,6 +195,7 @@ public class BrowserActivity extends Activity {
                     ()->returnHome("activity-ai"),()->returnHome("home"),()->returnHome("tabs"),()->returnHome("activity-focus"),page::reload);
                 addActivityDock(frame,secondaryDock,false,true);
             }
+            if(activityDock.acceptsSongs())try{tabLyrics=new TabLyrics(page,activityDock,secondaryDock);}catch(java.io.IOException ignored){}
             page.setOnTouchListener((v,event)->{if(event.getActionMasked()==0)collapseDocks();return false;});
         }
         root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
@@ -220,9 +225,11 @@ public class BrowserActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        resumed=true; if(tabLyrics!=null)tabLyrics.start();
         if (activityDock != null) activityDock.setForeground(true); if(secondaryDock!=null)secondaryDock.setForeground(true);
     }
     @Override protected void onPause() {
+        resumed=false; if(tabLyrics!=null)tabLyrics.stop();
         if (activityDock != null) activityDock.setForeground(false); if(secondaryDock!=null)secondaryDock.setForeground(false);
         super.onPause();
     }
@@ -291,6 +298,7 @@ public class BrowserActivity extends Activity {
     }
     @Override public void onBackPressed() {goBack();}
     @Override protected void onDestroy() {
+        if(tabLyrics!=null)tabLyrics.close();
         if(page!=null) {
             page.stopLoading();
             if(privateSession()) {

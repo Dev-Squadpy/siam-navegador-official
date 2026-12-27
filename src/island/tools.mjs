@@ -57,17 +57,33 @@ export function solve(source, group, from, to) {
   return String(Number(n.toPrecision(12)));
 }
 export function parseLyrics(text) {
-  return (text || "")
-    .slice(0, 60000)
+  if (typeof text !== "string") return [];
+  const part = text.slice(0, 60000);
+  const offset = Number(part.match(/\[offset:([+-]?\d+)\]/i)?.[1] || 0) / 1000;
+  return part
     .split("\n")
-    .flatMap((line) => {
-      let m = /^\[(\d{1,3}):(\d{2}(?:\.\d+)?)\]\s*(.+)/.exec(line);
-      return m ? [{ at: +m[1] * 60 + Number(m[2]), line: m[3].trim() }] : [];
+    .flatMap((row) => {
+      const line = row.replace(/^(?:\[\d{1,3}:\d{2}(?:\.\d+)?\])+/, "").trim();
+      if (!line) return [];
+      return Array.from(row.matchAll(/\[(\d{1,3}):(\d{2}(?:\.\d+)?)\]/g), (m) => ({
+        at: Math.max(0, +m[1] * 60 + Number(m[2]) - offset),
+        line,
+      }));
     })
     .sort((a, b) => a.at - b.at);
 }
+export function lyricIndex(lines, seconds) {
+  let lo = 0,
+    hi = lines.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (lines[mid].at <= seconds) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo - 1;
+}
 export function currentLyric(lines, seconds) {
-  return lines.findLast((x) => x.at <= seconds)?.line || "";
+  return lines[lyricIndex(lines, seconds)]?.line || "";
 }
 export function activityBus(allowed, notify) {
   const events = new Map(),

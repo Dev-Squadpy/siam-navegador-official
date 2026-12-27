@@ -27,7 +27,7 @@ import {
   Trash2,
   Languages,
 } from "lucide-react";
-import { activityBus, units, solve, parseLyrics, currentLyric } from "./tools.mjs";
+import { activityBus, units, solve, lyricIndex } from "./tools.mjs";
 import { continuousRectPath } from "./path";
 import { shelfFiles } from "../../core/island-manager.mjs";
 const spring = { type: "spring", stiffness: 360, damping: 27, mass: 0.8 };
@@ -139,7 +139,8 @@ export function Deck({
       notifications.send({ kind: "action", status: "done", title: "Copiado" });
     });
   }
-  const { query, synced, autoLyrics, setAuto, lookupStatus, lookup } = trackInfo;
+  const { query, synced, playTime, autoLyrics, setAuto, lookupStatus, lookup } = trackInfo;
+  const lineNumber = lyricIndex(synced?.lines || [], playTime || 0);
   const swipe = useRef(null);
   const openShelf = () => choose("Estante");
   return (
@@ -399,7 +400,7 @@ export function Deck({
           player ? (
             <>
               <div className="si-track">
-                <div className="vinyl">
+                <div className="vinyl" data-spin={player.playing && !reduce}>
                   <Music size={16} />
                 </div>
                 <strong>
@@ -416,8 +417,16 @@ export function Deck({
                 </button>
               </div>
               {synced?.lines.length ? (
-                <div className="si-line" aria-live="off">
-                  {lyric || "♪"}
+                <div className="si-verses" aria-live="off">
+                  <motion.div
+                    key={query.key + lineNumber}
+                    initial={reduce ? false : { opacity: 0.2, y: 9 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={spring}
+                  >
+                    <div className="si-line">{lyric || "♪"}</div>
+                    <small>{synced.lines[lineNumber + 1]?.line || " "}</small>
+                  </motion.div>
                 </div>
               ) : synced?.plain ? (
                 <div className="si-line" tabIndex={0}>
@@ -448,14 +457,28 @@ export function Deck({
                   checked={autoLyrics}
                   onChange={(e) => setAuto(e.target.checked)}
                 />
-                Buscar cada canción en LRCLIB · enviar título y artista
+                <span aria-hidden="true" className="lyrics-switch" />
+                Letras automáticas · título y artista a LRCLIB
               </label>
               <small role="status">{lookupStatus}</small>
             </>
           ) : (
-            <button onClick={music.toggle}>
-              {music.playing ? "Pausar" : "Reproducir"} sonido ambiente
-            </button>
+            <>
+              <small>Reproduce una canción en una pestaña de Siam.</small>
+              <label className="auto-lyrics">
+                <input
+                  type="checkbox"
+                  disabled={locked}
+                  checked={autoLyrics}
+                  onChange={(e) => setAuto(e.target.checked)}
+                />
+                <span aria-hidden="true" className="lyrics-switch" />
+                Letras automáticas · título y artista a LRCLIB
+              </label>
+              <button onClick={music.toggle}>
+                {music.playing ? "Pausar" : "Reproducir"} sonido ambiente
+              </button>
+            </>
           )
         ) : name === "Pomodoro" ? (
           <div className="si-split">

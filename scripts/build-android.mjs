@@ -1,3 +1,4 @@
+import tabTrack from "../core/tab-track.cjs";
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile, mkdir, readdir, cp, rm } from "node:fs/promises";
 import path from "node:path";
@@ -23,6 +24,7 @@ for (const dir of ["generated", "classes", "dex", "assets", "res/drawable-nodpi"
   await rm(generated, { recursive: true, force: true });
   await mkdir(path.join(output, dir), { recursive: true });
 }
+await writeFile(path.join(output, "assets", "tab-track.js"), "(" + tabTrack.toString() + ")()");
 await cp("dist", path.join(output, "assets", "web"), { recursive: true });
 await cp("public/brand/siam.png", path.join(output, "res/drawable-nodpi/siam.png"));
 await cp("artifacts/THIRD_PARTY_NOTICES.txt", path.join(output, "assets/THIRD_PARTY_NOTICES.txt"));

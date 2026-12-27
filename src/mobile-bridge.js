@@ -94,6 +94,9 @@ async function nativeMessage(message) {
   }
   port.postMessage(JSON.stringify(message));
 }
+export function mobileIsland() {
+  return nativeMessage({ action: "island-window" });
+}
 export async function openMobileIntegration(id) {
   if (typeof id !== "string" || !/^[a-z-]{1,40}$/.test(id)) throw Error("Servicio no válido.");
   return nativeMessage({ action: "integration", id });

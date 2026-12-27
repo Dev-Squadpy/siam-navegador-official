@@ -152,7 +152,7 @@ function createVault({ read, write, storage, now = Date.now, onLock = () => {} }
       ? await storage.isAsyncEncryptionAvailable()
       : storage.isEncryptionAvailable();
   }
-  async function save() {
+  async function seal(records) {
     if (Buffer.byteLength(JSON.stringify(records)) > 4000000) throw Error("La bóveda supera 4 MB.");
     let out;
     if (document.mode === "os") {
@@ -177,6 +177,10 @@ function createVault({ read, write, storage, now = Date.now, onLock = () => {} }
         data: data.toString("base64"),
       };
     }
+    return out;
+  }
+  async function save() {
+    const out = await seal(records);
     await write(JSON.stringify(out));
     document = out;
   }
@@ -316,6 +320,12 @@ function createVault({ read, write, storage, now = Date.now, onLock = () => {} }
         records = old;
         throw e;
       }
+    },
+    async exportProfile(profile) {
+      ready();
+      const chosen = records.filter((r) => r.profile === profile);
+      if (!chosen.length) throw Error("Perfil sin contraseñas.");
+      return JSON.stringify(await seal(chosen));
     },
     exportEncrypted() {
       if (!document || document.mode === "invalid") throw Error("Bóveda no disponible.");
