@@ -1,0 +1,15 @@
+name: Android Island
+on:
+  workflow_dispatch:
+  push:
+    branches: [test/android-island-031]
+permissions:
+  contents: read
+jobs:
+  island:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Boot isolated device and test signed release payload
+        run: bash tests/android-island/run.sh
