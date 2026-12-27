@@ -1,6 +1,6 @@
 const { BrowserWindow, screen } = require("electron");
 const { readSystemMedia } = require("./system-media.cjs");
-module.exports = function attachNotch(owner, source) {
+module.exports = function attachNotch(owner, source, openBoard) {
   if (process.platform !== "win32") return;
   let view,
     timer,
@@ -116,6 +116,10 @@ module.exports = function attachNotch(owner, source) {
         });
         view.on("focus", () => {
           if (!owner.isDestroyed()) {
+            if (!owner.isVisible() || owner.isMinimized()) {
+              openBoard();
+              return;
+            }
             owner.restore();
             owner.show();
             owner.focus();

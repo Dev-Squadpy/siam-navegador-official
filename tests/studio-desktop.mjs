@@ -52,6 +52,17 @@ try {
   );
   assert.ok(result.some((x) => x.visible && x.floating));
   assert.ok(result.some((x) => !x.visible && !x.floating));
+  await app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()
+      .find((w) => w.isAlwaysOnTop())
+      .emit("focus"),
+  );
+  const picker = page.getByLabel("Widget", { exact: true });
+  await picker.selectOption("tasks");
+  assert.ok((await picker.locator("option").count()) >= 60);
+  await page.getByLabel("Siguiente", { exact: true }).first().click();
+  await page.getByLabel("Abrir Siam", { exact: true }).click();
+  await page.locator(".pocket").waitFor({ state: "detached" });
   console.log("Tray + floating notch OK");
 } finally {
   if (app) await app.close();

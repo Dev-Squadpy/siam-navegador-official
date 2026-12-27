@@ -1,14 +1,14 @@
 # Siam
 
-[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.30.md) · [Cambios](CHANGELOG.md)
+[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.31.md) · [Cambios](CHANGELOG.md)
 
 Siam es un navegador de código abierto para Windows y Android. Personaliza tu espacio y usa la isla flotante para controlar música, consultar tareas o convertir unidades sin dejar la página.
 
-## Android 0.30.0 · Studio
+## Siam 0.31.0 · Isla y agentes
 
-[Descargar APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.30.0/Siam-0.30.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.30.0/Siam-0.30.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.30.0/SHA256SUMS.txt) · [Crear y compartir tableros](community/README.md)
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.31.0/Siam-0.31.0-windows.zip) · [Android beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.31.0/Siam-0.31.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.31.0/Siam-0.31.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.31.0/SHA256SUMS.txt) · [Crear y compartir tableros](community/README.md)
 
-En Inicio abre **Studio**. Explora diseños en Store, configura un tablero en Creator o inicia hasta tres tareas independientes en Agent Lab. Para tener reloj, batería y enfoque fuera del navegador, abre **Store → Isla al salir de Siam** y concede el permiso de superposición. [Guía y límites de Android](docs/RELEASE-0.30.md).
+En Inicio abre **Studio**. Explora diseños en Store, configura un tablero en Creator o inicia hasta tres tareas independientes en Agent Lab. Pulsa la cápsula con la ventana cerrada para cambiar de widget o revisar los agentes. En Android abre **Store → Isla al salir de Siam** y concede el permiso de superposición. [Guía y límites por plataforma](docs/RELEASE-0.31.md).
 
 ## Widget Studio · 54 tarjetas
 

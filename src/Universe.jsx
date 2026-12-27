@@ -1,3 +1,5 @@
+import { plan, investigate } from "../core/autonomous.mjs";
+import { active, useAgentJobs } from "./agent-session";
 import React, { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -13,7 +15,7 @@ import { WIDGETS } from "../core/appearance.mjs";
 import { board, catalog, snapshot, settingsFor, fromPrompt } from "../core/board-sdk.mjs";
 import { studioFetch, mobile, overlayIsland } from "./mobile-bridge.js";
 import { desktop } from "./bridge.js";
-import { repoPath } from "../core/widget-extras.mjs";
+
 import "./universe.css";
 
 const key = "siam.boards.1";
@@ -39,10 +41,10 @@ async function request(url) {
   return JSON.parse(text);
 }
 const pages = ["Store", "Creator", "Agent Lab"];
-export default function Universe({ state, act, navigate }) {
+export default function Universe({ state, act, navigate, compact = false }) {
   const s = state.settings,
     ref = useRef();
-  const [page, go] = useState(0),
+  const [page, go] = useState(compact ? 2 : 0),
     [saved, save] = useState(stored),
     [shared, share] = useState([]),
     [message, tell] = useState(""),
@@ -52,7 +54,7 @@ export default function Universe({ state, act, navigate }) {
     [prompt, type] = useState(""),
     [model, change] = useState(s.model || "llama3.2"),
     [role, select] = useState("Resumen"),
-    [jobs, record] = useState([]);
+    [jobs, record] = useAgentJobs();
   const running = jobs.filter((j) => j.active).length;
   const limited = state.managed || state.tor?.enabled;
   const canAI = (mobile || desktop) && s.assistantEnabled && !limited && !s.freeSoftwareOnly;
@@ -120,16 +122,19 @@ export default function Universe({ state, act, navigate }) {
     type("");
     try {
       let output, proposal;
+      function step(text) {
+        if (!active(id)) throw Error("Cancelado");
+        update({ text });
+      }
       if (task === "GitHub") {
-        const d = await request("https://api.github.com/repos/" + repoPath(input));
-        output =
-          d.full_name +
-          " · ★ " +
-          d.stargazers_count +
-          " · " +
-          d.open_issues_count +
-          " incidencias y PR abiertos\n" +
-          (d.description || "");
+        output = await investigate(input, request, step);
+      } else if (task === "Autónomo") {
+        if (!canAI) throw Error("Activa Ollama");
+        ({ proposal, output } = await plan(
+          input,
+          async (q) => (await act("studio-ai", q))?.text,
+          step,
+        ));
       } else {
         if (!canAI) throw Error("Activa Ollama local en Agent Lab");
         const instruction = create
@@ -342,7 +347,8 @@ export default function Universe({ state, act, navigate }) {
         }}
       >
         <Layers3 size={16} />
-        Studio{running ? " · " + running : ""}
+        {compact ? "Agentes" : "Studio"}
+        {running ? " · " + running : ""}
       </button>
       {createPortal(
         <dialog
@@ -496,7 +502,7 @@ export default function Universe({ state, act, navigate }) {
                 value={role}
                 onChange={(e) => select(e.target.value)}
               >
-                {["Resumen", "Comparar", "Consulta", "GitHub"].map((x) => (
+                {["Resumen", "Comparar", "Consulta", "Autónomo", "GitHub"].map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
@@ -507,8 +513,10 @@ export default function Universe({ state, act, navigate }) {
                 maxLength={7000}
                 placeholder={
                   role === "GitHub"
-                    ? "propietario/repositorio"
-                    : "Pega el texto que quieres analizar"
+                    ? "Hasta 3 propietario/repositorio separados por comas"
+                    : role === "Autónomo"
+                      ? "Describe un objetivo. Puedo calcular, analizar y preparar un tablero."
+                      : "Pega el texto que quieres analizar"
                 }
               />
               <button
@@ -524,7 +532,27 @@ export default function Universe({ state, act, navigate }) {
                 <article className="uni-job" key={j.id}>
                   <strong>{j.task}</strong>
                   {j.active ? (
-                    <progress aria-label="En curso" />
+                    <>
+                      <progress aria-label="En curso" />
+                      <button
+                        onClick={() =>
+                          record((list) =>
+                            list.map((x) =>
+                              x.id === j.id
+                                ? {
+                                    ...x,
+                                    id: crypto.randomUUID(),
+                                    active: false,
+                                    text: "Cancelado",
+                                  }
+                                : x,
+                            ),
+                          )
+                        }
+                      >
+                        Cancelar
+                      </button>
+                    </>
                   ) : (
                     <button onClick={() => record((old) => old.filter((x) => x.id !== j.id))}>
                       Quitar

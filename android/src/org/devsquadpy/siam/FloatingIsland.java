@@ -1,6 +1,9 @@
 package org.devsquadpy.siam;
 
 import android.app.*;
+import android.webkit.*;
+import org.json.JSONObject;
+import java.lang.ref.WeakReference;
 import android.content.*;
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
@@ -12,7 +15,84 @@ import java.util.Locale;
 
 public final class FloatingIsland extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private static int foregroundCount;
+
+ private static int foregroundCount;
+ private static WeakReference<MainActivity> owner=new WeakReference<>(null);
+ private WebView saved,board;
+ private WebMessagePort port;
+ private StudioHost host;
+ private static long focusUntil;
+
+ static boolean using(WebView view){return current!=null&&current.board==view;}
+ static boolean claim(MainActivity activity){
+ owner=new WeakReference<>(activity);
+ if(current==null||current.saved==null)return false;
+ current.fold();
+ activity.home=current.saved;activity.nativePort=current.port;activity.studio=current.host;
+ ((MutableContextWrapper)activity.home.getContext()).setBaseContext(activity);
+ current.saved=null;current.port=null;current.host=null;
+ return true;
+ }
+ static boolean retain(MainActivity activity){
+ if(owner.get()!=activity)return false;
+ owner.clear();
+ if(current==null||activity.nativePort==null||activity.isPrivate())return false;
+ current.take(activity);
+ return true;
+ }
+ private void take(MainActivity activity){
+ saved=activity.home;port=activity.nativePort;host=activity.studio;
+ activity.root.removeView(saved);
+ saved.setWebChromeClient(null);
+ saved.setWebViewClient(new MainActivity.AssetClient(getApplicationContext()));
+ ((MutableContextWrapper)saved.getContext()).setBaseContext(getApplicationContext());
+ port.setWebMessageCallback(new WebMessagePort.WebMessageCallback(){
+ public void onMessage(WebMessagePort channel,WebMessage msg){
+ if(channel!=port||msg.getData()==null||msg.getData().length()>50000)return;
+ try{
+ JSONObject data=new JSONObject(msg.getData());
+ if("studio".equals(data.optString("action"))&&!control(data,channel))host.dispatch(saved,channel,data);
+ }catch(Exception ignored){}
+ }
+ },handler);
+ }
+ static boolean control(JSONObject data,WebMessagePort channel)throws Exception{
+ String kind=data.optString("kind");
+ if("deadline".equals(kind)){
+ focusUntil=data.optLong("value",0);
+ if(current!=null&&foregroundCount==0)current.tick.run();
+ }else if(current!=null&&current.board!=null&&("restore".equals(kind)||"hide".equals(kind))){
+ FloatingIsland service=current;
+ service.fold();
+ if("restore".equals(kind)) service.startActivity(new Intent(service,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+ }else return false;
+ channel.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("value",true).toString()));
+ return true;
+ }
+ private void fold(){
+ if(board==null)return;
+ card.removeView(board);
+ MainActivity a=owner.get();
+ if(a!=null&&board==a.home)a.root.addView(board,new FrameLayout.LayoutParams(-1,-1));
+ board.evaluateJavascript("window.dispatchEvent(new CustomEvent('siam-floating',{detail:false}))",null);
+ board=null;expanded=false;
+ params.flags|=WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+ if(attached)wm.updateViewLayout(card,params);
+ }
+ private void unfold(){
+ MainActivity a=owner.get();
+ if(a!=null&&a.isPrivate())return;
+ board=a!=null?a.home:saved;
+ if(board==null)return;
+ if(a!=null)a.root.removeView(board);
+ android.util.DisplayMetrics metrics=getResources().getDisplayMetrics();
+ params.flags&=~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+ params.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+ card.addView(board,new LinearLayout.LayoutParams(Math.min(dp(420),metrics.widthPixels-dp(34)),Math.min(dp(490),metrics.heightPixels-dp(135))));
+ board.evaluateJavascript("window.dispatchEvent(new CustomEvent('siam-floating',{detail:true}))",null);
+ expanded=true;
+ }
+
     private static FloatingIsland current;
     static void foreground(boolean visible){
         foregroundCount=Math.max(0,foregroundCount+(visible?1:-1));
@@ -20,29 +100,27 @@ public final class FloatingIsland extends Service {
     }
     private void visibility(){
         boolean show=foregroundCount==0;
-        card.setVisibility(show?View.VISIBLE:View.GONE);
+        if(!show)fold();card.setVisibility(show?View.VISIBLE:View.GONE);
         handler.removeCallbacks(tick);
         if(show)tick.run();
     }
     private WindowManager wm;
     private WindowManager.LayoutParams params;
     private LinearLayout card;
-    private TextView headline, detail, timer;
+    private TextView headline;
     private boolean expanded, edge, pet, motion, bottom, attached;
-    private long deadline;
+
     private int dp(int px){return Math.round(px*getResources().getDisplayMetrics().density);}
     private final Runnable tick = new Runnable(){
         public void run(){
             handler.removeCallbacks(this);
             if(!Settings.canDrawOverlays(FloatingIsland.this)){stopSelf();return;}
-            long left=Math.max(0, (deadline-SystemClock.elapsedRealtime()+999)/1000);
+            long left=Math.max(0, (focusUntil-System.currentTimeMillis()+999)/1000);
             String time=android.text.format.DateFormat.getTimeFormat(FloatingIsland.this).format(new java.util.Date());
             int battery=getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
             String charge=battery>=0&&battery<=100?battery+" %":"";
             String focus=String.format(Locale.ROOT,"%02d:%02d",left/60,left%60);
             headline.setText((pet?"ฅ  ":"●  ")+(left>0?focus:time)+"   "+charge+(expanded?"  ⌃":"  ⌄"));
-            detail.setText(left>0?"Enfoque   ·   "+time:deadline>0?"Sesión completada":"Enfoque   ·   25 minutos");
-            timer.setText(left>0?"Cancelar":"Iniciar");
             handler.postDelayed(this,left>0?1000:60000-System.currentTimeMillis()%60000);
         }
     };
@@ -61,8 +139,6 @@ public final class FloatingIsland extends Service {
         float a=edge&&!bottom?0:dp(24), b=edge&&bottom?0:dp(24);
         bg.setCornerRadii(new float[]{a,a,a,a,b,b,b,b});
         card.setBackground(bg);
-        detail.setVisibility(expanded?View.VISIBLE:View.GONE);
-        card.getChildAt(2).setVisibility(expanded?View.VISIBLE:View.GONE);
         params.gravity=Gravity.CENTER_HORIZONTAL|(bottom?Gravity.BOTTOM:Gravity.TOP);
         params.y=edge?0:dp(10);
         try{
@@ -82,7 +158,7 @@ public final class FloatingIsland extends Service {
         Intent home=new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         Notification notification=new Notification.Builder(this,"island")
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Isla de Siam activa")
-            .setContentText("Reloj, batería y enfoque").setContentIntent(PendingIntent.getActivity(this,1,home,immutable))
+            .setContentText("Widgets y Agent Lab · toca para abrir Siam").setContentIntent(PendingIntent.getActivity(this,1,home,immutable))
             .addAction(new Notification.Action.Builder(null,"Detener",stop).build()).setOngoing(true).build();
         startForeground(301,notification);
         edge="edge".equals(i.getStringExtra("shape"));pet="siamese".equals(i.getStringExtra("shape"));
@@ -94,23 +170,21 @@ public final class FloatingIsland extends Service {
             card=new LinearLayout(this);card.setOrientation(LinearLayout.VERTICAL);card.setGravity(Gravity.CENTER);
             card.setPadding(dp(8),0,dp(8),0);
             headline=label(card,"",Color.WHITE,v->{
-                expanded=!expanded;
+                if(board!=null)fold();else unfold();
                 if(motion&&android.animation.ValueAnimator.areAnimatorsEnabled()){card.setScaleX(.92f);card.setScaleY(.93f);}
                 display();
             });
             headline.setOnLongClickListener(v->{bottom=!bottom;display();return true;});
-            detail=label(card,"",0xffb6c1dc,null);
-            LinearLayout row=new LinearLayout(this);card.addView(row);
-            timer=label(row,"Iniciar",0xffbafd88,v->{deadline=deadline>SystemClock.elapsedRealtime()?0:SystemClock.elapsedRealtime()+1500000L;tick.run();});
-            label(row,"Siam",0xffb9b1ff,v->{expanded=false;display();startActivity(home);});
-            label(row,"Cerrar",0xffffabb2,v->stopSelf());
+
         }
         display();return START_NOT_STICKY;
     }
     @Override public IBinder onBind(Intent i){return null;}
     @Override public void onDestroy(){
         handler.removeCallbacks(tick);
-        if(current==this)current=null;
+        fold();
+ if(saved!=null){port.close();host.close();saved.destroy();}
+ if(current==this)current=null;
         if(attached){wm.removeViewImmediate(card);attached=false;}
         stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();
     }

@@ -8,6 +8,11 @@ contextBridge.exposeInMainWorld(
         Array.from(files).map((file) => webUtils.getPathForFile(file)),
       ),
     invoke: (action, data) => ipcRenderer.invoke("bruma:command", action, data),
+    onFloating: (callback) => {
+      const listener = (_, value) => callback(value === true);
+      ipcRenderer.on("bruma:floating", listener);
+      return () => ipcRenderer.removeListener("bruma:floating", listener);
+    },
     onShortcut: (callback) => {
       const listener = (_, value) => callback(value);
       ipcRenderer.on("bruma:shortcut", listener);
