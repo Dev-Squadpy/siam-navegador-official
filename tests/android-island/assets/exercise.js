@@ -18,11 +18,24 @@ window.testCard = async (id) => {
     },
     has = (s) => check(() => body().includes(s), s);
   switch (id) {
+    case "habits":
+    case "agenda":
     case "tasks":
     case "notes":
       await input("Prueba isla", ".quick-add input");
+      if (id === "agenda") {
+        const d = new Date(Date.now() + 3600000);
+        await input(
+          new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16),
+          "input[name=when]",
+        );
+      }
       click(".quick-add button");
       await check(() => q(".workspace-dashboard").innerText.includes("Prueba isla"));
+      if (id === "habits") {
+        click(".mini-habit button");
+        await check(() => q(".mini-habit button").getAttribute("aria-pressed") === "true");
+      }
       if (id === "tasks") {
         click("input[type=checkbox]");
         await check(() => q("input[type=checkbox]").checked);
@@ -65,6 +78,11 @@ window.testCard = async (id) => {
     case "calc":
       await input("24+6*2");
       await has("36");
+      q("select").value = "Longitud";
+      q("select").dispatchEvent(new Event("change", { bubbles: true }));
+      await wait(220);
+      await input("2500");
+      await check(() => /2[,.]5/.test(body()));
       break;
 
     case "flash":
@@ -82,7 +100,12 @@ window.testCard = async (id) => {
       await input("Siam QA", "textarea");
       click(".studio-body button:last-of-type");
       await wait(400);
-      if (!body().includes("Copiado")) return "DEPENDENCIA permiso de portapapeles";
+      await has("Copiado");
+      if (id === "clip") {
+        await input("Otro", "textarea");
+        click(".studio-body button");
+        await check(() => q("textarea").value === "Siam QA");
+      }
       break;
     case "palette":
       await has("4.99");
@@ -90,7 +113,7 @@ window.testCard = async (id) => {
       break;
     case "qr":
       await input("Siam");
-      await check(() => q(".studio-body svg path")?.getAttribute("d").length > 40);
+      await check(() => q(".studio-body svg path:last-of-type")?.getAttribute("d").length > 40);
       break;
     case "ambient":
       click(".studio-body button");
@@ -132,7 +155,6 @@ window.testCard = async (id) => {
     case "countdown":
       await has(String(new Date().getDate()));
       break;
-    case "agenda":
       await has(String(new Date().getDate()));
       break;
     case "photos": {
@@ -171,8 +193,8 @@ window.testCard = async (id) => {
       await input("abc");
       await input("abcabc", "textarea");
       click(".studio-body button");
-      await wait(700);
-      return "REVISAR " + body();
+      await has("abc · abc");
+      break;
     case "translate":
     case "models":
     case "monitor":
@@ -181,8 +203,49 @@ window.testCard = async (id) => {
     case "summary":
     case "chat":
     case "searchAI":
-      await has("Ollama");
-      return "DEPENDENCIA Ollama";
+      if (q("textarea")) await input("islaQA", "textarea");
+      click(".studio-body button");
+      await has(
+        id === "creator"
+          ? "Añadir selección"
+          : ["monitor", "models"].includes(id)
+            ? "qa-model"
+            : "pet",
+      );
+      return "CONTRATO IA";
+    case "usage":
+      await has("16");
+      break;
+    case "alerts":
+      await has("listo");
+      break;
+    case "audio":
+    case "visual": {
+      const bytes = new Uint8Array(16044),
+        v = new DataView(bytes.buffer);
+      for (let [at, s] of [
+        [0, "RIFF"],
+        [8, "WAVEfmt "],
+        [36, "data"],
+      ])
+        bytes.set(new TextEncoder().encode(s), at);
+      for (let [at, n] of [
+        [4, 16036],
+        [16, 16],
+        [20, 65537],
+        [24, 8000],
+        [28, 16000],
+        [32, 1048578],
+        [40, 16000],
+      ])
+        v.setUint32(at, n, true);
+      const dt = new DataTransfer();
+      dt.items.add(new File([bytes], "silence.wav", { type: "audio/wav" }));
+      q("input").files = dt.files;
+      q("input").dispatchEvent(new Event("change", { bubbles: true }));
+      await check(() => q("audio")?.duration === 1);
+      break;
+    }
     case "github":
     case "issues":
     case "api":
@@ -191,11 +254,26 @@ window.testCard = async (id) => {
     case "weather":
       if (id !== "news")
         await input(
-          id === "weather" ? "Madrid" : id === "github" ? "octocat" : "octocat/Hello-World",
+          id === "weather"
+            ? "Madrid"
+            : id === "github"
+              ? "octocat"
+              : id === "issues"
+                ? "octocat/Hello-World"
+                : "https://api.github.com/repos/octocat/Hello-World",
         );
       click(id === "weather" ? "article button" : ".studio-body button");
-      await wait(1800);
-      return "RED " + body().slice(0, 135);
+      for (let i = 0; i < 32; i++) {
+        if (id === "weather") {
+          const city = [...q("article").querySelectorAll("button")].find((b) =>
+            b.innerText.includes("Madrid, España"),
+          );
+          if (city) city.click();
+          if (/-?\d+°C/.test(body())) return "RED OK";
+        } else if (/200 ·|Sin actividad pública reciente/.test(body())) return "RED OK";
+        await wait(320);
+      }
+      return "RED sin verificar " + body().slice(-110);
     default:
       return "PENDIENTE " + id;
   }

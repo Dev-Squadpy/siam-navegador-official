@@ -81,6 +81,26 @@ public final class FloatingIsland extends Service {
  }
  static boolean control(JSONObject data,WebMessagePort channel)throws Exception{
  String kind=data.optString("kind");
+ if(current!=null&&current.board!=null&&("copy".equals(kind)||"paste".equals(kind))){
+   JSONObject reply=new JSONObject().put("type","studio").put("request",data.getInt("request"));
+   try{
+     if(!current.board.hasWindowFocus()||!current.board.isShown())throw new SecurityException();
+     ClipboardManager manager=current.getSystemService(ClipboardManager.class);
+     if("copy".equals(kind)){
+       String text=data.getString("value");
+       if(text.length()>24000)throw new IllegalArgumentException();
+       manager.setPrimaryClip(ClipData.newPlainText("Siam",text));
+       reply.put("value",true);
+     }else{
+       ClipData clip=manager.getPrimaryClip();
+       CharSequence text=clip!=null&&clip.getItemCount()>0?clip.getItemAt(0).getText():null;
+       if(text==null)throw new IllegalArgumentException();
+       reply.put("value",text.subSequence(0,Math.min(24000,text.length())).toString());
+     }
+   }catch(RuntimeException err){reply.put("error",true);}
+   channel.postMessage(new WebMessage(reply.toString()));
+   return true;
+ }
  if(current!=null&&current.board!=null&&("downloads".equals(kind)||"speak".equals(kind))){
    if(!current.board.hasWindowFocus()||data.optString("value").length()>2000)return false;
    if("speak".equals(kind))current.readText(data.optString("value"));
