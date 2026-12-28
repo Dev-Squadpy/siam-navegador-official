@@ -10,13 +10,26 @@ Siam es un navegador de código abierto para Windows y Android. Personaliza tu e
 
 En Inicio abre **Studio**. Explora diseños en Store, configura un tablero en Creator o inicia hasta tres tareas independientes en Agent Lab. Pulsa la cápsula con la ventana cerrada para cambiar de widget o revisar los agentes. En Android abre **Store → Isla al salir de Siam** y concede el permiso de superposición. [Guía y límites por plataforma](docs/RELEASE-0.31.md).
 
+## Isla flotante · 65 widgets
+
+El panel reúne 54 tarjetas de Studio y 11 widgets de inicio. Usa el selector o las flechas para cambiar de tarjeta. Desde **Agentes** puedes consultar hasta tres trabajos de la sesión. Las herramientas que necesitan una página, un archivo o un permiso pueden pedirte volver a la ventana principal.
+
+| Plataforma | Mantener la isla al cerrar                                                                                                                                                          | Detenerla                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Android    | En Inicio → Studio → Store → Isla al salir de Siam, pulsa **Activar isla** y permite la superposición. Toca la hora para expandir la isla y mantenla pulsada para cambiar de borde. | Pulsa **Detener** en la notificación del servicio. |
+| Windows    | En Personalizar → Barras e islas, activa la isla sobre otras ventanas y la opción de mantenerla al cerrar.                                                                          | Elige **Salir de Siam** en la bandeja.             |
+
+La isla y los agentes necesitan que el proceso siga activo. Forzar la detención de Android o finalizar Siam en Windows interrumpe la sesión. Las integraciones dependen del sistema, los permisos y los servicios disponibles.
+
+[Prueba en Android 15](https://github.com/Dev-Squadpy/siam-navegador-official/actions/runs/52170019182) · En un emulador, la actividad se cerró y el servicio mostró las 65 tarjetas. El temporizador conservó su estado al contraer y abrir la isla. La prueba usa una firma temporal de instrumentación y no comprueba cada servicio externo.
+
 ## Widget Studio · 54 tarjetas
 
 Consulta el uso de memoria, organiza tus proyectos y revisa incidencias de GitHub desde la nueva pestaña. Los datos de GitHub y Hacker News se consultan bajo demanda. Las funciones de IA local requieren Ollama y un modelo instalado.
 
 En **Personalizar → Widgets**, elige tarjetas individuales o una de las seis colecciones. Aplicar una colección sustituye la selección. Arrastra las 54 tarjetas de Studio desde el tirador, cambia su ancho o usa las flechas para moverlas. Las tarjetas de estudio, el dibujo, el temporizador de proyecto, el color y los fragmentos se guardan localmente en el perfil. Evita guardar secretos en estos widgets. La galería dura una sesión. Studio se oculta en privado.
 
-En **Personalizar → Barras e islas** de Windows, activa la isla sobre otras ventanas y elige mantenerla al cerrar la ventana. La bóveda se bloquea y las pestañas siguen abiertas. Usa la bandeja para volver o salir por completo. Se excluyen las sesiones privadas, administradas, compartidas o con Tor. En Android, abre la isla y toca **Hacer flotante** para ver reloj, batería y un temporizador independiente de 25 minutos en dispositivos con Imagen en imagen.
+En **Personalizar → Barras e islas** de Windows, activa la isla sobre otras ventanas y elige mantenerla al cerrar la ventana. La bóveda se bloquea y las pestañas siguen abiertas. Usa la bandeja para volver o salir por completo. Se excluyen las sesiones privadas, administradas, compartidas o con Tor. Como alternativa al servicio de Android, abre la isla y toca **Hacer flotante** para ver reloj, batería y un temporizador independiente de 25 minutos en dispositivos con Imagen en imagen.
 
 En Windows, el asistente inicial permite importar CSV y exportar una copia cifrada de toda la bóveda o de un perfil de origen. Las copias protegidas por el sistema dependen de su almacén original. Para traer contraseñas de otro navegador, utiliza su función de exportación y elimina el CSV tras la importación.
 
