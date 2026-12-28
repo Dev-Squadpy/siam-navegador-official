@@ -32,6 +32,9 @@ window.testCard = async (id) => {
       }
       click(".quick-add button");
       await check(() => q(".workspace-dashboard").innerText.includes("Prueba isla"));
+      const stored = JSON.parse(localStorage.getItem("bruma-preferences"));
+      if (stored.organizer[id === "agenda" ? "events" : id][0]?.title !== "Prueba isla")
+        throw Error("Persistencia");
       if (id === "habits") {
         click(".mini-habit button");
         await check(() => q(".mini-habit button").getAttribute("aria-pressed") === "true");
@@ -153,9 +156,14 @@ window.testCard = async (id) => {
       await has("example.org");
       break;
     case "countdown":
-      await has(String(new Date().getDate()));
-      break;
-      await has(String(new Date().getDate()));
+      await check(
+        () =>
+          Array.from(q(".date-strip").querySelectorAll("b")).every((b, i) => {
+            const d = new Date();
+            d.setDate(d.getDate() + i);
+            return Number(b.innerText) === d.getDate();
+          }) && q(".date-strip").children.length === 7,
+      );
       break;
     case "photos": {
       let c = document.createElement("canvas"),
@@ -334,8 +342,17 @@ window.testCard = async (id) => {
         await wait(320);
       }
       return "RED sin verificar " + body().slice(-110);
+    case "terminal":
+    case "spaces":
+    case "agents":
+    case "tools":
+    case "services":
+    case "tabs":
+    case "transfers":
+    case "trending":
+      return "COMPROBAR DESTINO";
     default:
-      return "PENDIENTE " + id;
+      throw Error("Sin prueba " + id);
   }
   return "OK";
 };

@@ -21,6 +21,10 @@ El panel reúne 54 tarjetas de Studio y 11 widgets de inicio. Usa el selector o 
 
 La isla y los agentes necesitan que el proceso siga activo. Forzar la detención de Android o finalizar Siam en Windows interrumpe la sesión. Las integraciones dependen del sistema, los permisos y los servicios disponibles.
 
+En la rama de desarrollo puedes crear tareas, eventos de 30 minutos, hábitos y notas directamente en la isla. El widget Letras acepta audio y archivos LRC locales. El selector del sistema puede abrirse aunque la ventana principal esté cerrada.
+
+[Prueba de acciones en Android 15](https://github.com/Dev-Squadpy/siam-navegador-official/actions/runs/52310695931) · La prueba compila el APK de la rama, retira la actividad principal y comprueba operaciones y destinos. Usa un servidor de prueba compatible con la API de Ollama y eventos sintéticos de navegación. No evalúa la calidad de un modelo. Consulta el detalle en [las pruebas de la isla](tests/android-island/).
+
 [Prueba en Android 15](https://github.com/Dev-Squadpy/siam-navegador-official/actions/runs/52170019182) · En un emulador, la actividad se cerró y el servicio mostró las 65 tarjetas. El temporizador conservó su estado al contraer y abrir la isla. La prueba usa una firma temporal de instrumentación y no comprueba cada servicio externo.
 
 ## Widget Studio · 54 tarjetas

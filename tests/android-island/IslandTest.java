@@ -75,7 +75,16 @@ public class IslandTest extends Instrumentation {
                 js("window.outcome=null;window.testCard("+id+").then(x=>window.outcome=x,e=>window.outcome='ERROR '+e.message);true");
                 waitFor("window.outcome");
                 String result=js("window.outcome");
-                if(result.contains("ERROR")||!a.isDestroyed()||!pill.isShown())failed++;
+                if(id.equals("\"voice\"")){
+                    js("document.querySelector('.pocket main .studio-row button').click()");
+                    Thread.sleep(350);
+                    if(!"Prueba".equals(get("FloatingIsland",service,"pendingSpeech")))failed++;
+                    js("document.querySelector('.pocket main .studio-row button:last-child').click()");
+                    Thread.sleep(350);
+                    if(!"".equals(get("FloatingIsland",service,"pendingSpeech")))failed++;
+                    android.util.Log.i("SIAMQA","TTS ready="+get("FloatingIsland",service,"ready"));
+                }
+                if(result.contains("ERROR")||result.contains("sin verificar")||!a.isDestroyed()||!pill.isShown())failed++;
                 android.util.Log.i("SIAMQA",id+" "+result+" "+js("Array.from(document.querySelectorAll('.pocket main input,.pocket main textarea,.pocket main select,.pocket main button')).filter(x=>x.offsetWidth).map(x=>x.placeholder||x.innerText||x.type).join('|').slice(0,130)+' / '+document.querySelector('.pocket main').innerText.slice(0,110)"));
                 Bundle progress=new Bundle();progress.putString("widget",id+" "+result);sendStatus(1,progress);
             }
@@ -96,6 +105,36 @@ public class IslandTest extends Instrumentation {
                 if(!restored.isDestroyed()||!pill.isShown())throw new Exception("Close "+key);
                 toggle();waitFor("document.querySelector('.pocket select')");
             }
+
+            for(String key:new String[]{"trending","local"}){
+                js("pick(Array.from(document.querySelector('.pocket select').options).findIndex(o=>o.value==='"+key+"'))");
+                waitFor("document.querySelector('.pocket main .studio-body button')");
+                if(key.equals("local")){
+                    js("window.testCard('local');true");
+                    waitFor("document.querySelector('.pocket main .studio-body button:not(:disabled)')");
+                }
+                ActivityMonitor m=addMonitor(pkg+".MainActivity",null,false);
+                ActivityMonitor browser=addMonitor(pkg+".BrowserActivity",new ActivityResult(Activity.RESULT_CANCELED,null),true);
+                js("document.querySelector('.pocket main .studio-body button').click()");
+                Activity restored=waitForMonitorWithTimeout(m,8000);
+                if(restored==null)throw new Exception("Restore "+key);
+                Thread.sleep(1700);
+                android.util.Log.i("SIAMQA","INTENT "+key+" "+browser.getHits());
+                if(browser.getHits()!=1)failed++;
+                removeMonitor(browser);
+                runOnMainSync(restored::finishAndRemoveTask);
+                Thread.sleep(1300);
+                if(!restored.isDestroyed()||!pill.isShown())throw new Exception("Close "+key);
+                toggle();waitFor("document.querySelector('.pocket select')");
+            }
+            js("pick(Array.from(document.querySelector('.pocket select').options).findIndex(o=>o.value==='transfers'))");
+            waitFor("document.querySelector('.pocket main .studio-body button')");
+            js("document.querySelector('.pocket main .studio-body button').click()");
+            Thread.sleep(2200);
+            android.view.accessibility.AccessibilityNodeInfo downloads=getUiAutomation().getRootInActiveWindow();
+            String source=downloads==null?"":String.valueOf(downloads.getPackageName());
+            android.util.Log.i("SIAMQA","DOWNLOADS "+source);
+            if(!source.contains("documentsui")&&!source.contains("downloads"))failed++;
             if(failed>0)throw new Exception("Failures "+failed);
             out.putString("result","PASS 65");
             finish(Activity.RESULT_OK,out);
