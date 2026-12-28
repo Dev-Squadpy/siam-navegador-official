@@ -1,3 +1,4 @@
+import { Choice, Options, useLocalPanel, StorageWarning } from "./personal-ui";
 import React, { useState, useEffect, useRef } from "react";
 import {
   ChevronLeft,
@@ -59,14 +60,50 @@ function blocks(events, d) {
   }
   return list;
 }
-export function MonthCalendar({ data, patch, notify, tab, children }) {
+export function MonthCalendar({ onClose, profile, data, patch, notify, tab, children }) {
+  const [prefs, set, issue] = useLocalPanel(profile, "calendar");
+  const [saved, remember, failed] = useLocalPanel(profile, "calendar-draft");
+  const offset = prefs.first === "sun" ? 0 : 6;
+  const hour = [7, 8, 9, 12, 15, 18].includes(+prefs.hour) ? +prefs.hour : 9;
+  const duration = [15, 30, 45, 60, 90, 120].includes(+prefs.duration) ? +prefs.duration : 60;
+  const initial = ["Día", "Semana", "Mes", "Agenda"].includes(prefs.view) ? prefs.view : "Semana";
   const [selected, pick] = useState(() => day(new Date())),
-    [view, mode] = useState("Semana"),
-    [draft, edit] = useState(null),
+    [view, changeView] = useState(initial),
+    [draft, show] = useState(() =>
+      typeof saved.start === "string" &&
+      typeof saved.end === "string" &&
+      typeof saved.title === "string" &&
+      (!saved.id || data.events.some((e) => e.id === saved.id))
+        ? saved
+        : null,
+    ),
     [q, search] = useState(""),
     [clock, tick] = useState(new Date()),
     [confirm, ask] = useState(false),
-    [task, setTask] = useState("");
+    [task, setTask] = useState(typeof prefs.task === "string" ? prefs.task : "");
+  function leaveEditor() {
+    if (!draft.title.trim() && !draft.notes?.trim()) return edit(null);
+    if (failed) return notify("Guarda el evento antes de salir.");
+    onClose?.();
+  }
+  function mode(view) {
+    changeView(view);
+    set({ view });
+  }
+  function edit(next) {
+    show(next);
+    remember(
+      next
+        ? {
+            id: next.id || "",
+            title: next.title,
+            notes: next.notes || "",
+            start: next.start,
+            end: next.end,
+          }
+        : null,
+    );
+  }
   const [narrow, resize] = useState(() => innerWidth < 800),
     scroll = useRef(null);
   useEffect(() => {
@@ -79,9 +116,11 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
     };
   }, []);
   const first = new Date(selected.getFullYear(), selected.getMonth(), 1),
-    monday = day(selected, -((selected.getDay() + 6) % 7)),
+    monday = day(selected, -((selected.getDay() + offset) % 7)),
     week = Array.from({ length: 7 }, (_, i) => day(monday, i));
-  const dates = Array.from({ length: 42 }, (_, i) => day(first, i - ((first.getDay() + 6) % 7)));
+  const dates = Array.from({ length: 42 }, (_, i) =>
+    day(first, i - ((first.getDay() + offset) % 7)),
+  );
   const events = data.events
     .filter(
       (e) =>
@@ -111,12 +150,12 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
         : day(selected, dir * (view === "Semana" ? 7 : 1)),
     );
   }
-  function create(d = selected, h = 9) {
+  function create(d = selected, h = hour) {
     const a = day(d);
     a.setHours(h);
     pick(day(d));
     ask(false);
-    edit({ title: "", notes: "", start: stamp(a), end: stamp(new Date(+a + 3600000)) });
+    edit({ title: "", notes: "", start: stamp(a), end: stamp(new Date(+a + duration * 60000)) });
   }
   function open(e) {
     ask(false);
@@ -134,16 +173,23 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
       id: draft.id || crypto.randomUUID(),
       start: new Date(draft.start).toISOString(),
       end: new Date(draft.end).toISOString(),
-      url: draft.id ? draft.url : tab.private ? "" : localWebURL(tab.url),
+      url: draft.id
+        ? data.events.find((item) => item.id === draft.id)?.url
+        : tab.private
+          ? ""
+          : localWebURL(tab.url),
     };
     if (e.end <= e.start || !cleanOrganizer({ events: [e] }).events.length)
       return notify(
         "Revisa las fechas. El fin debe ser posterior al inicio y el año debe estar entre 2000 y 2100.",
       );
-    await patch(
-      "events",
-      draft.id ? data.events.map((x) => (x.id === e.id ? e : x)) : [...data.events, e],
-    );
+    if (
+      !(await patch(
+        "events",
+        draft.id ? data.events.map((x) => (x.id === e.id ? e : x)) : [...data.events, e],
+      ))
+    )
+      return notify("No se guardó el evento. Revisa el espacio disponible.");
     pick(day(new Date(e.start)));
     search("");
     edit(null);
@@ -181,13 +227,15 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
   };
   const days = (
     <>
-      {["L", "M", "X", "J", "V", "S", "D"].map((x) => (
-        <small key={x}>{x}</small>
-      ))}
+      {(offset ? ["L", "M", "X", "J", "V", "S", "D"] : ["D", "L", "M", "X", "J", "V", "S"]).map(
+        (x) => (
+          <small key={x}>{x}</small>
+        ),
+      )}
     </>
   );
   return (
-    <section className="plan" aria-label="Calendario y agenda">
+    <section data-paper={prefs.tone || "lilac"} className="plan" aria-label="Calendario y agenda">
       <header>
         <h2>Mi calendario</h2>
         <div className="plan-modes">
@@ -202,6 +250,33 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
           Nuevo evento
         </button>
       </header>
+      <Options name="calendario">
+        <Choice
+          label="Inicio de semana"
+          value={prefs.first || "mon"}
+          choices={{ mon: "Lunes", sun: "Domingo" }}
+          change={(first) => set({ first })}
+        />
+        <Choice
+          label="Hora de nuevos eventos"
+          value={hour}
+          choices={Object.fromEntries([7, 8, 9, 12, 15, 18].map((x) => [x, x + ":00"]))}
+          change={(hour) => set({ hour })}
+        />
+        <Choice
+          label="Duración inicial"
+          value={duration}
+          choices={Object.fromEntries([15, 30, 45, 60, 90, 120].map((x) => [x, x + " min"]))}
+          change={(duration) => set({ duration })}
+        />
+        <Choice
+          label="Paleta"
+          value={prefs.tone || "lilac"}
+          choices={{ lilac: "Lavanda", mint: "Menta", sand: "Arena" }}
+          change={(tone) => set({ tone })}
+        />
+      </Options>
+      {issue && <StorageWarning />}
       <div className="plan-layout">
         <aside>
           <div className="plan-mini">
@@ -253,11 +328,15 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
                 e.preventDefault();
                 if (!task.trim()) return;
                 if (data.tasks.length >= 200) return notify("Máximo 200 tareas.");
-                await patch("tasks", [
-                  ...data.tasks,
-                  { id: crypto.randomUUID(), title: task.trim(), done: false },
-                ]);
+                if (
+                  !(await patch("tasks", [
+                    ...data.tasks,
+                    { id: crypto.randomUUID(), title: task.trim(), done: false },
+                  ]))
+                )
+                  return notify("No se pudo guardar la tarea.");
                 setTask("");
+                set({ task: "" });
               }}
             >
               <input
@@ -265,7 +344,10 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
                 maxLength={200}
                 placeholder="Nueva tarea"
                 value={task}
-                onChange={(e) => setTask(e.target.value)}
+                onChange={(e) => {
+                  setTask(e.target.value);
+                  set({ task: e.target.value });
+                }}
               />
               <button aria-label="Crear tarea">
                 <Plus />
@@ -388,16 +470,25 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
           onKeyDown={(ev) => {
             if (ev.key === "Escape") {
               ev.stopPropagation();
-              edit(null);
+              leaveEditor();
             }
           }}
-          onClick={() => edit(null)}
+          onClick={() => {
+            if (draft.title.trim() || draft.notes?.trim())
+              notify("Borrador guardado. Usa Cancelar para descartarlo.");
+            else edit(null);
+          }}
         >
           <form className="plan-edit" onClick={(e) => e.stopPropagation()} onSubmit={save}>
             <div className="plan-bar">
               <Clock3 />
               <strong>{draft.id ? "Editar evento" : "Nuevo evento"}</strong>
-              <button type="button" aria-label="Cancelar edición" onClick={() => edit(null)}>
+              <button
+                type="button"
+                aria-label="Cancelar edición"
+                title="Descartar borrador"
+                onClick={() => edit(null)}
+              >
                 <X />
               </button>
             </div>
@@ -423,7 +514,34 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
                 </label>
               );
             })}
-            <small>Hora local del dispositivo</small>
+            <div className="time-presets">
+              {[15, 30, 60, 90].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  disabled={!Number.isFinite(Date.parse(draft.start))}
+                  onClick={() =>
+                    edit({ ...draft, end: stamp(new Date(Date.parse(draft.start) + n * 60000)) })
+                  }
+                >
+                  {n} min
+                </button>
+              ))}
+            </div>
+            {failed ? (
+              <StorageWarning />
+            ) : (
+              <small>Hora local · Borrador guardado al escribir. Cancelar lo descarta.</small>
+            )}
+            {onClose && (
+              <button
+                type="button"
+                onClick={leaveEditor}
+                disabled={failed || (!draft.title.trim() && !draft.notes?.trim())}
+              >
+                Continuar más tarde
+              </button>
+            )}
             <button className="plan-new" disabled={!draft.title.trim()}>
               {draft.id ? "Guardar cambios" : "Añadir evento"}
             </button>
@@ -432,10 +550,13 @@ export function MonthCalendar({ data, patch, notify, tab, children }) {
                 type="button"
                 onClick={async () => {
                   if (!confirm) return ask(true);
-                  await patch(
-                    "events",
-                    data.events.filter((e) => e.id !== draft.id),
-                  );
+                  if (
+                    !(await patch(
+                      "events",
+                      data.events.filter((e) => e.id !== draft.id),
+                    ))
+                  )
+                    return notify("No se pudo eliminar el evento.");
                   edit(null);
                 }}
               >

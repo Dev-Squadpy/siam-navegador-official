@@ -1,0 +1,338 @@
+.app .personal-options {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 14px;
+  border-radius: 20px;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  padding: 2px 13px;
+}
+.app .personal-options summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 5px;
+  font: 600 14px system-ui;
+  cursor: pointer;
+}
+.app .personal-options summary:after {
+  content: "+";
+  margin-left: auto;
+  font-size: 20px;
+}
+.app .personal-options[open] summary:after {
+  content: "−";
+}
+.app .personal-options > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 178px), 1fr));
+  gap: 12px;
+  padding: 4px 5px 16px;
+}
+.app .personal-options label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font: 500 13px system-ui;
+  color: inherit;
+}
+.app .personal-options select {
+  width: 100%;
+  min-height: 43px;
+  border: 1px solid #20193925;
+  border-radius: 12px;
+  padding: 0 10px;
+  background: white;
+  color: #29253c;
+  font: 500 14px system-ui;
+  color-scheme: light;
+}
+.app .drawer:has(.notebook) {
+  width: min(93vw, 720px) !important;
+  max-width: 100vw !important;
+}
+.app .notebook {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  --paper: #e9e3ff;
+  --letter: #291f42;
+}
+.app .notebook[data-tone="mint"] {
+  --paper: #d3f3e0;
+  --letter: #0f392c;
+}
+.app .notebook[data-tone="sand"] {
+  --paper: #ffebc5;
+  --letter: #482e10;
+}
+.app .notebook[data-tone="ink"] {
+  --paper: #23232d;
+  --letter: #f9f7ff;
+}
+.app .notebook .personal-options {
+  margin: 0;
+}
+.app .notebook .paper-edit,
+.app .paper-list article {
+  padding: clamp(16px, 2.2vw, 25px);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--letter);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .paper-meta,
+.app .paper-actions,
+.app .paper-search {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.app .paper-meta {
+  font: 600 12px system-ui;
+  letter-spacing: 0.015em;
+}
+.app .paper-actions {
+  margin-top: auto;
+  justify-content: flex-end;
+}
+.app .notebook .paper-edit :is(input, textarea),
+.app .paper-search input {
+  width: 100%;
+  padding: 8px 2px;
+  box-shadow: none;
+  border: 0;
+  border-radius: 4px;
+  min-width: 0;
+  background: none;
+  color: inherit;
+  line-height: 1.6;
+  font-size: 16px;
+}
+.app .notebook .paper-edit input {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  height: 54px;
+  margin: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.app .paper-edit :is(input, textarea)::placeholder {
+  color: inherit;
+  opacity: 0.72;
+}
+.app .paper-edit textarea {
+  resize: vertical;
+  min-height: 115px;
+}
+.app .paper-search {
+  padding: 0 14px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border-radius: 14px;
+}
+.app .paper-search input {
+  flex: 1;
+  height: 46px;
+}
+.app .notebook button,
+.app .plan .time-presets button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-height: 40px;
+  border: 0;
+  padding: 8px 11px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-radius: 22px;
+  font: 600 13px system-ui;
+  color: inherit;
+}
+.app .notebook .paper-save,
+.app .notebook button[aria-pressed="true"] {
+  background: var(--letter);
+  color: var(--paper);
+  padding-inline: 18px;
+}
+.app .notebook button:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.app .paper-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(242px, 100%), 1fr));
+  gap: 12px;
+}
+.app .notebook[data-layout="list"] .paper-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .paper-list article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.app .paper-list strong {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+.app .paper-list p {
+  margin: 0;
+  white-space: pre-wrap;
+  max-height: 14em;
+  overflow: auto;
+  line-height: 1.55;
+  color: inherit;
+}
+.app .notebook[data-font="book"] :is(.paper-edit textarea, .paper-list p) {
+  font:
+    18px/1.6 Georgia,
+    serif;
+}
+.app .notebook[data-font="mono"] :is(.paper-edit textarea, .paper-list p) {
+  font: 15px/1.6 monospace;
+}
+.app .panel-backdrop .drawer.planner-drawer:has([data-paper="mint"]) {
+  background: linear-gradient(115deg, #ecfcf5, #a4dac6) !important;
+}
+.app .panel-backdrop .drawer.planner-drawer:has([data-paper="sand"]) {
+  background: linear-gradient(115deg, #fffaed, #f9d4a2) !important;
+}
+.app .plan .time-presets,
+.app .saved-cities {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.app .plan .plan-edit {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.app .panel-backdrop .drawer.planner-drawer:has(.weather-widget[data-scenery="night"]) {
+  background: radial-gradient(ellipse at 90% 110%, #533c86, transparent 72%), #111429 !important;
+}
+.app .panel-backdrop .drawer.planner-drawer:has(.weather-widget[data-scenery="sea"]) {
+  background: radial-gradient(ellipse at 10% 95%, #126358, transparent 75%), #0b253f !important;
+}
+.app .weather-preferences {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.app .weather-preferences small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.app .weather-preferences .personal-options {
+  margin: 0;
+  background: #08132577;
+}
+.app .weather-preferences .saved-cities button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.app .weather-preferences .saved-cities button[aria-pressed="true"] {
+  color: #172a38;
+  background: #cef3fa;
+}
+.app .planner-drawer .forecast-strip:has(> div:nth-child(3):last-child) {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper-list article,
+  .personal-options[open] > div,
+  .weather-widget .sky {
+    animation: personal-enter 0.23s ease-out;
+  }
+  @keyframes personal-enter {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}
+@media (max-width: 520px) {
+  .app .drawer:has(.notebook) {
+    width: 100vw !important;
+  }
+  .app .notebook button {
+    min-height: 44px;
+  }
+  .app .plan .plan-edit {
+    padding: 14px;
+  }
+  .app .plan .time-presets button {
+    padding: 6px 8px;
+  }
+  .app .personal-options select {
+    font-size: 16px;
+  }
+}
+
+.app
+  .planner-drawer
+  .weather-widget
+  .weather-preferences
+  .saved-cities
+  button[aria-pressed="true"] {
+  background: #d2f4ff;
+  color: #102736;
+}
+.app .planner-drawer .weather-preferences {
+  background: #0b1b30aa;
+  padding: 16px;
+  border: 1px solid #ffffff2e;
+  border-radius: 24px;
+}
+.app .planner-drawer .weather-preferences .personal-options {
+  background: #ffffff17;
+}
+.app .planner-drawer .weather-preferences button.text-button {
+  justify-self: start;
+}
+.app .planner-drawer .weather-widget .forecast-strip {
+  grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+}
+.app .drawer:has(.notebook) .personal-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 0 12px;
+}
+.app .drawer:has(.notebook) .personal-heading h2 {
+  margin: 0;
+}
+.app .drawer:has(.notebook) .personal-heading svg {
+  height: 24px;
+  width: 24px;
+}
+.app .notebook .paper-actions .paper-save:disabled {
+  background: #0002;
+  color: inherit;
+  opacity: 0.8;
+}
+@media (max-width: 600px) {
+  .app .notebook .paper-edit textarea {
+    height: 118px;
+  }
+  .app .notebook .paper-edit input {
+    font-size: 22px;
+    margin: 0;
+  }
+  .app .planner-drawer .weather-widget .weather-preferences {
+    padding: 11px;
+  }
+}
