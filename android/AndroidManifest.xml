@@ -23,5 +23,6 @@
     </activity>
     <activity android:name=".BrowserActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
     <activity android:name=".PrivateBrowserActivity" android:process=":incognito" android:exported="false" android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize" />
+    <activity android:name=".IslandPicker" android:exported="false" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
   </application>
 </manifest>

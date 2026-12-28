@@ -21,20 +21,16 @@ sleep 10
 if ! kill -0 "$pid"; then cat "$RUNNER_TEMP/emulator.log"; exit 1; fi
 trap 'adb emu kill || true' EXIT
 cd tests/android-island
-curl -fLsS --retry 3 https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.31.0/Siam-0.31.0-android.apk -o original.apk
-echo '92ba3e5ce41319426cf51c0c4a3ec35f5e3bce6bbcccfb2a3605e6de57022a8a  original.apk' | sha256sum -c -
-apksigner verify original.apk
+cp ../../release/Siam-*-android.apk original-ci.apk
+apksigner verify original-ci.apk
 jar="$ANDROID_HOME/platforms/android-35/android.jar"
 mkdir classes
 javac -source 8 -target 8 -classpath "$jar" -d classes IslandTest.java
 d8 --min-api 29 --lib "$jar" classes/*/*.class
-aapt2 link -I "$jar" --manifest AndroidManifest.xml -o test.apk
+aapt2 link -A assets -I "$jar" --manifest AndroidManifest.xml -o test.apk
 zip -q test.apk classes.dex
 # Android requires matching certificates for instrumentation. Use an ephemeral pair only on this VM.
-keytool -genkeypair -alias ci -keystore ci.jks -storepass android -keypass android -keyalg RSA -dname CN=CI
-for name in original test; do
-  apksigner sign --ks ci.jks --ks-pass pass:android --out "$name-ci.apk" "$name.apk"
-done
+apksigner sign --ks "$RUNNER_TEMP/ci.jks" --ks-pass pass:android --out test-ci.apk test.apk
 timeout 180 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -90 "$RUNNER_TEMP/emulator.log"; exit 1; }
 adb shell wm size 720x1440
 adb shell wm density 320

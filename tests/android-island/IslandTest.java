@@ -58,6 +58,8 @@ public class IslandTest extends Instrumentation {
             waitFor("document.querySelector('.pocket select')?.options.length===65");
             if(!home.isShown())throw new Exception("WebView not attached");
             js("window.pick=i=>{let s=document.querySelector('.pocket select');s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}));return s.value}");
+            try(java.util.Scanner scan=new java.util.Scanner(getContext().getAssets().open("exercise.js"),"UTF-8").useDelimiter("\\A")){ js(scan.next()); }
+            int failed=0;
             for(int i=0;i<65;i++){
                 String id=js("pick("+i+")");Thread.sleep(350);
                 waitFor("(!document.querySelector('.pocket [data-key]') || document.querySelector('.pocket [data-key]').dataset.key==="+id+") && document.querySelector('.pocket main article,.pocket main .dashboard-tools')?.offsetHeight>0 && !document.querySelector('.studio-body')?.innerText.includes('Cargando')");
@@ -68,9 +70,14 @@ public class IslandTest extends Instrumentation {
                     waitFor("document.querySelector('.focus-widget')?.innerText.includes('Pausar')");
                 }
                 if(id.equals("\"focus\"")||id.equals("\"calc\"")||id.equals("\"pet\"")||id.equals("\"aquarium\""))capture(id.replace("\"",""));
-                android.util.Log.i("SIAMQA",id+" "+js("Array.from(document.querySelectorAll('.pocket main input,.pocket main textarea,.pocket main select,.pocket main button')).filter(x=>x.offsetWidth).map(x=>x.placeholder||x.innerText||x.type).join('|').slice(0,130)+' / '+document.querySelector('.pocket main').innerText.slice(0,110)"));
-                Bundle progress=new Bundle();progress.putString("widget",id);sendStatus(1,progress);
+                js("window.outcome=null;window.testCard("+id+").then(x=>window.outcome=x,e=>window.outcome='ERROR '+e.message);true");
+                waitFor("window.outcome");
+                String result=js("window.outcome");
+                if(result.contains("ERROR")||!a.isDestroyed()||!pill.isShown())failed++;
+                android.util.Log.i("SIAMQA",id+" "+result+" "+js("Array.from(document.querySelectorAll('.pocket main input,.pocket main textarea,.pocket main select,.pocket main button')).filter(x=>x.offsetWidth).map(x=>x.placeholder||x.innerText||x.type).join('|').slice(0,130)+' / '+document.querySelector('.pocket main').innerText.slice(0,110)"));
+                Bundle progress=new Bundle();progress.putString("widget",id+" "+result);sendStatus(1,progress);
             }
+            if(failed>0)throw new Exception("Failures "+failed);
             out.putString("result","PASS 65");
             finish(Activity.RESULT_OK,out);
         }catch(Throwable e){out.putString("error",android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,out);}

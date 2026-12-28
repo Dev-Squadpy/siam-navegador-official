@@ -11,7 +11,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Boot isolated device and test signed release payload
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Build Android beta from this commit
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+          SIAM_ANDROID_BETA: "1"
+          SIAM_ANDROID_KEYSTORE_PASSWORD: android
+        run: |
+          npm ci
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          export SIAM_ANDROID_KEYSTORE="$RUNNER_TEMP/ci.jks"
+          keytool -genkeypair -alias ci -keystore "$SIAM_ANDROID_KEYSTORE" -storepass android -keypass android -keyalg RSA -dname CN=CI
+          npm run dist:android
+      - name: Boot isolated device and test signed beta
         run: bash tests/android-island/run.sh
       - uses: actions/upload-artifact@v4
         if: always()

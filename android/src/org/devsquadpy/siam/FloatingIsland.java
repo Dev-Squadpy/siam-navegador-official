@@ -43,7 +43,13 @@ public final class FloatingIsland extends Service {
  private void take(MainActivity activity){
  saved=activity.home;port=activity.nativePort;host=activity.studio;
  activity.root.removeView(saved);
- saved.setWebChromeClient(null);
+ saved.setWebChromeClient(new WebChromeClient(){
+   @Override public boolean onShowFileChooser(WebView view,ValueCallback<android.net.Uri[]> callback,FileChooserParams params){
+     if(view!=board||!view.hasWindowFocus())return false;
+     IslandPicker.request(FloatingIsland.this,callback);
+     return true;
+   }
+ });
  saved.setWebViewClient(new MainActivity.AssetClient(getApplicationContext()));
  ((MutableContextWrapper)saved.getContext()).setBaseContext(getApplicationContext());
  port.setWebMessageCallback(new WebMessagePort.WebMessageCallback(){
@@ -56,9 +62,36 @@ public final class FloatingIsland extends Service {
  }
  },handler);
  }
+ private android.speech.tts.TextToSpeech voice;
+ private boolean ready;
+ private String pendingSpeech="";
+ private void readText(String text){
+   pendingSpeech=text;
+   if(voice!=null){
+     voice.stop();
+     if(ready&&!text.isEmpty())voice.speak(text,0,null,"island");
+   }else if(!text.isEmpty()){
+     voice=new android.speech.tts.TextToSpeech(this,status->handler.post(()->{
+       if(voice==null)return;
+       ready=status==0;
+       if(ready&&!pendingSpeech.isEmpty())voice.speak(pendingSpeech,0,null,"island");
+       if(!ready){voice.shutdown();voice=null;Toast.makeText(this,"Voz no disponible",Toast.LENGTH_SHORT).show();}
+     }));
+   }
+ }
  static boolean control(JSONObject data,WebMessagePort channel)throws Exception{
  String kind=data.optString("kind");
- if("deadline".equals(kind)){
+ if(current!=null&&current.board!=null&&("downloads".equals(kind)||"speak".equals(kind))){
+   if(!current.board.hasWindowFocus()||data.optString("value").length()>2000)return false;
+   if("speak".equals(kind))current.readText(data.optString("value"));
+   else try{
+     current.startActivity(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+     current.fold();
+   }catch(RuntimeException err){
+     channel.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("error",true).toString()));
+     return true;
+   }
+ }else if("deadline".equals(kind)){
  focusUntil=data.optLong("value",0);
  if(current!=null&&foregroundCount==0)current.tick.run();
  }else if(current!=null&&current.board!=null&&("restore".equals(kind)||"hide".equals(kind))){
@@ -183,6 +216,7 @@ public final class FloatingIsland extends Service {
     @Override public void onDestroy(){
         handler.removeCallbacks(tick);
         fold();
+ IslandPicker.cancel();if(voice!=null){voice.shutdown();voice=null;}
  if(saved!=null){port.close();host.close();saved.destroy();}
  if(current==this)current=null;
         if(attached){wm.removeViewImmediate(card);attached=false;}

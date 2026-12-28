@@ -1,10 +1,47 @@
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, Minus } from "lucide-react";
+import { cleanOrganizer } from "../core/organizer.mjs";
 import Universe from "./Universe";
 import { HomeDashboard } from "./productivity";
 import { WIDGETS } from "../core/appearance.mjs";
 import { mobile, studioRequest } from "./mobile-bridge";
 import "./floating.css";
+function QuickAdd({ id, state, act }) {
+  const [message, setMessage] = useState("");
+  const note = id === "notes";
+  return (
+    <form
+      className="quick-add"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const field = e.currentTarget.elements.title,
+          title = field.value.trim();
+        if (!title) return;
+        const items = cleanOrganizer(state.organizer)[id];
+        if (items.length >= (note ? 100 : 200)) return setMessage("Sin espacio");
+        const item = {
+          id: crypto.randomUUID(),
+          title,
+          ...(note ? { body: "", updatedAt: Date.now() } : { done: false }),
+        };
+        const ok = await act("organizer", { [id]: [item, ...items] });
+        if (ok && field.value.trim() === title) field.value = "";
+        setMessage(ok ? "Guardado" : "No se pudo guardar");
+      }}
+    >
+      <input
+        name="title"
+        aria-label={note ? "Nota rápida" : "Nueva tarea"}
+        placeholder={note ? "Anota una idea…" : "Nueva tarea…"}
+        maxLength={note ? 120 : 200}
+        onChange={() => setMessage("")}
+        required
+      />
+      <button>Guardar</button>
+      <small role="status">{message}</small>
+    </form>
+  );
+}
 export default function FloatingBoard({ state, clock, open, navigate, act }) {
   const ids = [
     ...new Set([
@@ -58,6 +95,7 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
         </button>
       </nav>
       <main key={id}>
+        {(id === "tasks" || id === "notes") && <QuickAdd id={id} state={state} act={act} />}
         <HomeDashboard
           state={{
             ...state,
