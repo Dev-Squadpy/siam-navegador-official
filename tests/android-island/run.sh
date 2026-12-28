@@ -43,4 +43,7 @@ adb install original-ci.apk
 adb install test-ci.apk
 adb shell appops set org.devsquadpy.siam.beta SYSTEM_ALERT_WINDOW allow
 timeout 320 adb shell am instrument -w test.siam/check.IslandTest | tee result || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
+mkdir -p shots
+adb pull /sdcard/Android/data/org.devsquadpy.siam.beta/files/. shots/
+adb logcat -d -s SIAMQA:I > shots/checks.txt
 grep -q 'PASS 65' result || { adb logcat -d -s AndroidRuntime chromium | tail -70; exit 1; }

@@ -13,3 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Boot isolated device and test signed release payload
         run: bash tests/android-island/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-island
+          path: tests/android-island/shots/
+          retention-days: 5
