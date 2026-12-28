@@ -22,6 +22,13 @@ public final class FloatingIsland extends Service {
  private WebMessagePort port;
  private StudioHost host;
  private static long focusUntil;
+ private int restoreRequest=-1;
+ static void restored(WebMessagePort port){
+   if(current==null||current.restoreRequest<0)return;
+   int request=current.restoreRequest;
+   current.restoreRequest=-1;
+   try{port.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",request).put("value",true).toString()));}catch(Exception ignored){}
+ }
 
  static boolean using(WebView view){return current!=null&&current.board==view;}
  static boolean claim(MainActivity activity){
@@ -46,7 +53,11 @@ public final class FloatingIsland extends Service {
  saved.setWebChromeClient(new WebChromeClient(){
    @Override public boolean onShowFileChooser(WebView view,ValueCallback<android.net.Uri[]> callback,FileChooserParams params){
      if(view!=board||!view.hasWindowFocus())return false;
-     IslandPicker.request(FloatingIsland.this,callback);
+     card.setVisibility(View.INVISIBLE);
+     IslandPicker.request(FloatingIsland.this,urls->{
+       if(current==FloatingIsland.this&&foregroundCount==0)card.setVisibility(View.VISIBLE);
+       callback.onReceiveValue(urls);
+     });
      return true;
    }
  });
@@ -117,7 +128,13 @@ public final class FloatingIsland extends Service {
  }else if(current!=null&&current.board!=null&&("restore".equals(kind)||"hide".equals(kind))){
  FloatingIsland service=current;
  service.fold();
- if("restore".equals(kind)) service.startActivity(new Intent(service,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+ if("restore".equals(kind)){
+    boolean rebind=service.saved!=null;
+    if(rebind)service.restoreRequest=data.getInt("request");
+    try{service.startActivity(new Intent(service,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));}
+    catch(RuntimeException e){service.restoreRequest=-1;throw e;}
+    if(rebind)return true;
+ }
  }else return false;
  channel.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("value",true).toString()));
  return true;

@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
                 catch (Exception error) { selectedFile.onReceiveValue(null); selectedFile=null; return false; }
             }
         });
-        if(resumed)bindPort();else home.loadUrl(ORIGIN + "/index.html?siam-android=1");
+        if(resumed){bindPort();FloatingIsland.restored(nativePort);}else home.loadUrl(ORIGIN + "/index.html?siam-android=1");
     }
     static class AssetClient extends WebViewClient{
  private final android.content.Context context;

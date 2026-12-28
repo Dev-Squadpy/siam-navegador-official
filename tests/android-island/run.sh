@@ -35,6 +35,7 @@ timeout 180 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | gr
 adb shell wm size 720x1440
 adb shell wm density 320
 adb shell input keyevent 82
+sleep 12
 python3 fixture.py &
 adb reverse tcp:11434 tcp:11434
 adb install original-ci.apk

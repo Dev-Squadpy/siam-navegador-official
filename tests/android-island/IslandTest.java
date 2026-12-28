@@ -43,11 +43,13 @@ public class IslandTest extends Instrumentation {
             Activity a=startActivitySync(new Intent().setClassName(pkg+".beta",pkg+".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             home=(WebView)get("MainActivity",a,"home");
             waitFor("document.querySelector('.app')");
-            js("localStorage.setItem('bruma-preferences',JSON.stringify({settings:{setupComplete:true,assistantEnabled:true,freeSoftwareOnly:false,theme:'forest',wallpaper:'aurora',notchShape:'edge',homeWidgets:['focus','world','pet']}})); location.reload()");
+            js("localStorage.setItem('bruma-preferences',JSON.stringify({settings:{setupComplete:true,historyDays:7,assistantEnabled:true,freeSoftwareOnly:false,theme:'forest',wallpaper:'aurora',notchShape:'edge',homeWidgets:['focus','world','pet','screen']}})); location.reload()");
             waitFor("document.querySelector('.focus-widget')");
             capture("movil");
+            js("window.dispatchEvent(new CustomEvent('siam-native-result',{detail:{type:'home',blocked:7,url:'https://example.org/',title:'Sitio QA',visits:{'example.org':125000}}}))");
+            Thread.sleep(600);
             runOnMainSync(()->a.startForegroundService(new Intent().setClassName(pkg+".beta",pkg+".FloatingIsland").putExtra("shape","edge")));
-            Thread.sleep(1800);
+            for(int n=0;n<120 && get("FloatingIsland",null,"current")==null;n++)Thread.sleep(150);
             Object service=get("FloatingIsland",null,"current");
             pill=(View)get("FloatingIsland",service,"headline");
             runOnMainSync(a::finishAndRemoveTask);
@@ -76,6 +78,23 @@ public class IslandTest extends Instrumentation {
                 if(result.contains("ERROR")||!a.isDestroyed()||!pill.isShown())failed++;
                 android.util.Log.i("SIAMQA",id+" "+result+" "+js("Array.from(document.querySelectorAll('.pocket main input,.pocket main textarea,.pocket main select,.pocket main button')).filter(x=>x.offsetWidth).map(x=>x.placeholder||x.innerText||x.type).join('|').slice(0,130)+' / '+document.querySelector('.pocket main').innerText.slice(0,110)"));
                 Bundle progress=new Bundle();progress.putString("widget",id+" "+result);sendStatus(1,progress);
+            }
+            for(String[] target:new String[][]{{"terminal","terminal"},{"spaces","workspaces"},{"agents","molly"},{"tools","media"},{"services","services"},{"tabs",""}}){
+                String key=target[0];
+                js("pick(Array.from(document.querySelector('.pocket select').options).findIndex(o=>o.value==='"+key+"'))");
+                waitFor("document.querySelector('.pocket main .studio-body button,.pocket main .dashboard-tools button,.pocket main .connected-widget button')");
+                ActivityMonitor m=addMonitor(pkg+".MainActivity",null,false);
+                js("document.querySelector('.pocket main .studio-body button,.pocket main .dashboard-tools button,.pocket main .connected-widget button').click()");
+                Activity restored=waitForMonitorWithTimeout(m,8000);
+                if(restored==null)throw new Exception("Restore "+key);
+                Thread.sleep(1100);
+                String name=js("document.querySelector('[role=dialog]')?.getAttribute('aria-label')||''");
+                android.util.Log.i("SIAMQA","RESTORE "+key+" "+name);
+                if(!name.equals("\""+target[1]+"\""))failed++;
+                runOnMainSync(restored::finishAndRemoveTask);
+                Thread.sleep(1300);
+                if(!restored.isDestroyed()||!pill.isShown())throw new Exception("Close "+key);
+                toggle();waitFor("document.querySelector('.pocket select')");
             }
             if(failed>0)throw new Exception("Failures "+failed);
             out.putString("result","PASS 65");

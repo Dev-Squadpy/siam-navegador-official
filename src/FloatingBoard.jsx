@@ -135,7 +135,9 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
           }}
           open={(name) => restore(() => open(name))}
           clock={clock}
-          act={act}
+          act={(kind, ...args) =>
+            kind === "activate" && mobile ? restore(() => act(kind, ...args)) : act(kind, ...args)
+          }
           navigate={visit}
         />
       </main>

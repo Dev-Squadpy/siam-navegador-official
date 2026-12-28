@@ -219,6 +219,51 @@ window.testCard = async (id) => {
     case "alerts":
       await has("listo");
       break;
+    case "screen":
+      await has("example.org");
+      return "EVENTO";
+    case "shield":
+      await check(() => q("output").innerText === "7");
+      return "EVENTO";
+    case "recents":
+      await has("Sitio QA");
+      return "EVENTO";
+    case "voice":
+      await input("Prueba", "textarea");
+      click(".studio-body button");
+      await wait(500);
+      click(".studio-row button:last-child");
+      return "SOLICITUD VOZ";
+    case "local":
+      await input("65536");
+      await check(() => q(".studio-body button").disabled);
+      await input("5173");
+      await check(() => !q(".studio-body button").disabled);
+      return "PUERTO";
+    case "video": {
+      const c = document.createElement("canvas"),
+        ctx = c.getContext("2d"),
+        stream = c.captureStream(10),
+        rec = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp8" }),
+        chunks = [];
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      const done = new Promise((r) => (rec.onstop = r));
+      rec.start();
+      for (let i = 0; i < 8; i++) {
+        ctx.fillRect(i * 10, 0, 10, 10);
+        await wait(120);
+      }
+      rec.stop();
+      await done;
+      stream.getTracks().forEach((t) => t.stop());
+      const data = new DataTransfer();
+      data.items.add(new File(chunks, "qa.webm", { type: "video/webm" }));
+      q("input").files = data.files;
+      q("input").dispatchEvent(new Event("change", { bubbles: true }));
+      await check(() => q("video").videoWidth === 300);
+      break;
+    }
+    case "lyrics":
     case "audio":
     case "visual": {
       const bytes = new Uint8Array(16044),
@@ -244,6 +289,21 @@ window.testCard = async (id) => {
       q("input").files = dt.files;
       q("input").dispatchEvent(new Event("change", { bubbles: true }));
       await check(() => q("audio")?.duration === 1);
+      if (id === "lyrics") {
+        const lyrics = new DataTransfer();
+        lyrics.items.add(
+          new File(["[00:00.00]Inicio\n[00:00.50]Final"], "prueba.lrc", { type: "text/plain" }),
+        );
+        const field = q('input[accept*="lrc"]');
+        field.files = lyrics.files;
+        field.dispatchEvent(new Event("change", { bubbles: true }));
+        await has("Letra lista");
+        q("audio").currentTime = 0.75;
+        await has("Final");
+      } else {
+        q("audio").currentTime = 0.4;
+        await check(() => q("audio").currentTime > 0.35);
+      }
       break;
     }
     case "github":

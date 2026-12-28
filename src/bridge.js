@@ -343,8 +343,12 @@ export async function invoke(action, data) {
       break;
     }
     case "native-location":
-      if (!tab.private && localWebURL(data?.url))
-        sessionVisit(tab, data.url, String(data.title || "").slice(0, 200));
+      if (!tab.private && localWebURL(data?.url)) {
+        const title = String(data.title || data.url).slice(0, 200);
+        sessionVisit(tab, data.url, title);
+        if (mobile && state.settings.historyDays && !state.tor?.enabled)
+          state.history.unshift({ title, url: data.url, visitedAt: Date.now() });
+      }
       break;
     case "close-tab":
       if (state.tabs.find((t) => t.id === data)?.pinned)
