@@ -102,10 +102,18 @@ try {
   expect(JSON.stringify(saved)).not.toContain("/private");
   expect(saved.permissions[origin].camera).toBeUndefined();
   expect(saved.savedTabs).toEqual([{ url: `${origin}/public` }]);
+  saved.savedTabs.push({ url: origin + "/active" });
+  await writeFile(path.join(profile, "preferences.json"), JSON.stringify(saved));
   await launch();
   await expect.poll(async () => (await command("state")).tabs[0].url).toBe(`${origin}/public`);
   await expect.poll(async () => (await command("state")).tabs[0].loading).toBe(false);
+  const cold = await command("state");
+  expect(cold.tabs[0].suspended).toBe(true);
+  expect(cold.tabs[1].id).toBe(cold.activeId);
+  await command("close-tab", cold.activeId);
+  await expect.poll(async () => (await command("state")).tabs[0].loading).toBe(false);
   const restored = await command("state");
+  expect(restored.tabs[0].suspended).toBe(false);
   expect(restored.tabs).toHaveLength(1);
   expect(restored.tabs[0].url).toBe(`${origin}/public`);
   expect(restored.bookmarks[0].folder).toBe("Lectura");

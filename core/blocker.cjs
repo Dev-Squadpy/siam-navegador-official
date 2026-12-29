@@ -1,4 +1,4 @@
-const { FiltersEngine, Request } = require("@ghostery/adblocker");
+const { FiltersEngine, NetworkFilter, Request } = require("@ghostery/adblocker");
 const { readFile } = require("node:fs/promises");
 const { createHash } = require("node:crypto");
 const path = require("node:path");
@@ -50,8 +50,12 @@ async function loadBundledBlocker(directory = path.join(__dirname, "../assets/fi
       createHash("sha256").update(bytes).digest("hex") !== metadata.sha256
     )
       throw new Error("La lista de filtros no supera la comprobación de integridad.");
-    if (compileRules(bytes.toString("utf8")).ruleCount < 1000)
-      throw Error("La lista de filtros está incompleta.");
+    // Check a bounded sample without constructing two additional full engines.
+    let valid = 0;
+    for (const match of bytes.toString("utf8").matchAll(/^\|\|[a-z0-9.-]+\^\r?$/gm)) {
+      if (NetworkFilter.parse(match[0].trim()) && ++valid === 1000) break;
+    }
+    if (valid < 1000) throw Error("La lista de filtros está incompleta.");
     lists.push({ bytes, metadata });
   }
   const matcher = compileRules(lists.map((l) => l.bytes.toString("utf8")).join("\n"));

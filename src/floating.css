@@ -94,3 +94,33 @@
     transform: translateY(5px);
   }
 }
+
+.pocket .quick-add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin: 4px 0;
+}
+.pocket .quick-add input,
+.pocket .quick-add button {
+  border: 0;
+  background: #23232c;
+  color: white;
+  border-radius: 16px;
+  padding: 0 12px;
+  min-width: 0;
+  height: 44px;
+  font: inherit;
+}
+.pocket .quick-add button {
+  color: #171427;
+  background: #d0c2ff;
+  font-weight: 600;
+}
+.pocket .quick-add small {
+  grid-column: 1/-1;
+  color: #cdf9cf;
+}
+.pocket .quick-add small:empty {
+  display: none;
+}

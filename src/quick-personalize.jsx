@@ -238,6 +238,33 @@ export function QuickPersonalize({
               }}
             />
           </label>
+          <label className="field-label">
+            Animación al pulsar en Siam
+            <select
+              value={settings.clickEffect || "off"}
+              onChange={(e) => update({ clickEffect: e.target.value })}
+            >
+              <option value="off">Sin efecto</option>
+              <option value="ring">Onda</option>
+              <option value="stars">Destellos</option>
+              <option value="bubbles">Burbujas</option>
+              <option value="pulse">Doble pulso</option>
+            </select>
+          </label>
+          {window.bruma?.windowsLauncher && (
+            <button
+              onClick={async () => {
+                try {
+                  await window.bruma.invoke("windows-launcher");
+                  notify("Acceso Siam Personal guardado en Inicio");
+                } catch {
+                  notify("No se pudo guardar el acceso en Inicio");
+                }
+              }}
+            >
+              Guardar icono en Inicio de Windows
+            </button>
+          )}
           {settings.customAppIcon && (
             <button onClick={() => update({ customAppIcon: "" })}>Restablecer logo</button>
           )}

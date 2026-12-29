@@ -55,7 +55,8 @@ function CopyButton({ text }) {
       disabled={!text}
       onClick={async () => {
         try {
-          await navigator.clipboard.writeText(text);
+          if (mobile && document.querySelector(".pocket")) await studioRequest("copy", text);
+          else await navigator.clipboard.writeText(text);
           set("Copiado");
         } catch {
           set("Sin permiso");
@@ -632,7 +633,12 @@ function Tile({ id, state, clock, data, act, open, navigate }) {
           <button
             onClick={async () => {
               try {
-                set((await navigator.clipboard.readText()).slice(0, 24000));
+                set(
+                  (mobile && document.querySelector(".pocket")
+                    ? await studioRequest("paste")
+                    : await navigator.clipboard.readText()
+                  ).slice(0, 24000),
+                );
                 say("");
               } catch {
                 say("Pega el texto manualmente");

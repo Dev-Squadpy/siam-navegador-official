@@ -50,7 +50,10 @@ await cp("assets/filters/NOTICE.txt", path.join(output, "assets/FILTER_NOTICES.t
 console.log(
   `Android domain filter: ${domains.deny.length} block rules, ${domains.allow.length} allow rules.`,
 );
-const run = (exe, args) => execFileSync(exe, args, { stdio: "inherit" });
+const run = (exe, args) =>
+  execFileSync(process.platform === "win32" ? exe : exe.replace(/\.exe$/, ""), args, {
+    stdio: "inherit",
+  });
 await mkdir(path.join(output, "policy-test"), { recursive: true });
 run(path.join(java, "bin/javac.exe"), [
   "--release",

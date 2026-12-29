@@ -1,3 +1,4 @@
+import Notebook from "./notebook";
 import { ECOSYSTEMS } from "../core/experience.mjs";
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { CloudSun } from "lucide-react";
@@ -506,12 +507,9 @@ export function OrganizerPanel({
   desktop,
   onClose,
 }) {
-  const [findNote, filterNotes] = useState("");
   const data = cleanOrganizer(organizer),
     [title, setTitle] = useState(""),
-    [body, setBody] = useState(""),
     [url, setURL] = useState(""),
-    [editing, setEditing] = useState(null),
     [pass, setPass] = useState(""),
     [pending, setPending] = useState(null),
     [chainSteps, setChainSteps] = useState(["new-tab", "theme-dark"]),
@@ -529,9 +527,8 @@ export function OrganizerPanel({
   const patch = (key, value) => act("organizer", { [key]: value });
   const reset = () => {
     setTitle("");
-    setBody("");
+
     setURL("");
-    setEditing(null);
   };
   const remove = (key, id) =>
     patch(
@@ -563,96 +560,32 @@ export function OrganizerPanel({
       {section === "tasks" && (
         <TasksPanel data={data} act={act} notify={notify} privateMode={tab.private} />
       )}
-      {section === "notes" && (
-        <>
-          <p className="drawer-intro">
-            Ideas, fragmentos y enlaces. Guardados en este espacio, sin servidor.
-          </p>
-          <label className="field-label">
-            Título de nota
-            <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-          <label className="field-label">
-            Contenido de nota
-            <textarea
-              value={body}
-              maxLength={12000}
-              rows={7}
-              onChange={(e) => setBody(e.target.value)}
-            />
-          </label>
-          <button
-            className="primary-button full"
-            disabled={!body.trim() || busy}
-            onClick={async () => {
-              if (!editing && data.notes.length >= 100) return notify("Máximo 100 notas.");
-              const note = {
-                id: editing || crypto.randomUUID(),
-                title,
-                body,
-                url: tab.private ? "" : localWebURL(tab.url),
-                updatedAt: Date.now(),
-              };
-              if (await patch("notes", [note, ...data.notes.filter((n) => n.id !== editing)]))
-                reset();
-            }}
-          >
-            Guardar nota
-          </button>
-          {editing && (
-            <button className="text-button" onClick={reset}>
-              Cancelar edición
-            </button>
-          )}
-          {data.notes.length > 0 && (
-            <input
-              type="search"
-              aria-label="Buscar notas"
-              placeholder="Buscar en títulos y notas"
-              value={findNote}
-              onChange={(e) => filterNotes(e.target.value)}
-            />
-          )}
-          <div className="note-mosaic">
-            {data.notes
-              .filter((n) =>
-                (n.title + " " + n.body).toLowerCase().includes(findNote.trim().toLowerCase()),
-              )
-              .map((n) => (
-                <article className="personal-card" key={n.id}>
-                  <strong>{n.title}</strong>
-                  <p className="note-body">{n.body}</p>
-                  {n.url && (
-                    <button className="text-button" onClick={() => navigate(n.url)}>
-                      Abrir origen
-                    </button>
-                  )}
-                  <div className="card-actions">
-                    <button
-                      className="text-button"
-                      onClick={() => {
-                        setTitle(n.title);
-                        setBody(n.body);
-                        setEditing(n.id);
-                      }}
-                    >
-                      Editar nota
-                    </button>
-                    <button className="text-button" onClick={() => remove("notes", n.id)}>
-                      Eliminar nota {n.title}
-                    </button>
-                  </div>
-                </article>
-              ))}
-          </div>
-          {!data.notes.length && <p className="empty-personal">Tu próxima idea empieza aquí.</p>}
-        </>
-      )}
+      {section === "notes" &&
+        (tab.private ? (
+          <p>Las notas están ocultas en la sesión privada.</p>
+        ) : (
+          <Notebook
+            key={state.identity?.id}
+            profile={state.identity?.id}
+            tab={tab}
+            notes={data.notes}
+            patch={patch}
+            navigate={navigate}
+            notify={notify}
+          />
+        ))}
       {section === "calendar" && tab.private && (
         <p>El calendario y las tareas están ocultos en la sesión privada.</p>
       )}
       {section === "calendar" && !tab.private && (
-        <MonthCalendar data={data} patch={patch} tab={tab} notify={notify}>
+        <MonthCalendar
+          onClose={onClose}
+          profile={state.identity?.id}
+          data={data}
+          patch={patch}
+          tab={tab}
+          notify={notify}
+        >
           <div className="card-actions">
             <button
               className="secondary-button"
@@ -693,6 +626,7 @@ export function OrganizerPanel({
       {section === "weather" && (
         <Suspense fallback={<p>Clima…</p>}>
           <FullWeather
+            profile={state.identity?.id}
             full
             privateMode={tab.private}
             networkBlocked={state.tor?.enabled || !!state.managed?.enabled}

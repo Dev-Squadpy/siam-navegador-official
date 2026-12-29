@@ -88,7 +88,11 @@ export function Gadgets({
           </Deck>
         )
       ) : group === "Clima" ? (
-        <WeatherWidget privateMode={false} networkBlocked={state.tor?.enabled} />
+        <WeatherWidget
+          profile={state.identity?.id}
+          privateMode={state.tabs?.find((t) => t.id === state.activeId)?.private}
+          networkBlocked={state.tor?.enabled || !!state.managed?.enabled}
+        />
       ) : group === "Estante" ? (
         <div
           className="local-shelf"

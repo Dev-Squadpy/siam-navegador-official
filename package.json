@@ -1,6 +1,6 @@
 {
   "name": "siam-browser",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "private": true,
   "description": "Navegador independiente con personalización, pestañas avanzadas y controles locales.",
   "type": "module",
@@ -59,7 +59,7 @@
     "@axe-core/playwright": "4.14.0",
     "@huggingface/transformers": "^3.8.1",
     "@playwright/test": "^1.56.0",
-    "electron": "^45.0.0",
+    "electron": "^45.8.2",
     "electron-builder": "26.18.0",
     "prettier": "^3.6.2",
     "vite": "^8.3.5"

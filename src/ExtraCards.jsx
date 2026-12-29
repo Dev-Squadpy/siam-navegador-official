@@ -1,3 +1,4 @@
+import { parseLyrics, lyricIndex } from "./island/tools.mjs";
 import { studioFetch, mobile, studioRequest } from "./mobile-bridge.js";
 import React, { useEffect, useRef, useState } from "react";
 import { desktop } from "./bridge";
@@ -97,6 +98,75 @@ function Monitor({ id, state, act, open }) {
       )}
     </div>
   );
+}
+function LocalCaptions() {
+  const [lines, setLines] = useState([]),
+    [current, seek] = useState(-1),
+    [message, setMessage] = useState("");
+  const version = useRef(0);
+  return (
+    <>
+      <label>
+        Audio local
+        <input
+          type="file"
+          accept="audio/*"
+          onChange={(e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const player = e.currentTarget.closest(".studio-body").querySelector("audio");
+            if (player.src) URL.revokeObjectURL(player.src);
+            player.src = URL.createObjectURL(file);
+            seek(-1);
+          }}
+        />
+      </label>
+      <label>
+        Letra sincronizada (.lrc)
+        <input
+          type="file"
+          accept=".lrc,text/plain"
+          onChange={async (e) => {
+            const ticket = ++version.current,
+              file = e.target.files[0];
+            if (!file) return;
+            setLines([]);
+            seek(-1);
+            try {
+              if (file.size > 180000) throw Error();
+              const entries = parseLyrics(await file.text());
+              if (ticket !== version.current) return;
+              if (!entries.length) throw Error();
+              setLines(entries);
+              setMessage("");
+            } catch {
+              if (ticket === version.current)
+                setMessage("Usa un archivo LRC con tiempos de hasta 180 kB.");
+            }
+          }}
+        />
+      </label>
+      <audio
+        controls
+        style={{ width: "100%" }}
+        onTimeUpdate={(e) => seek(lyricIndex(lines, e.target.currentTime))}
+        onSeeked={(e) => seek(lyricIndex(lines, e.target.currentTime))}
+        onError={() => setMessage("No se pudo reproducir el audio")}
+        ref={releaseAudio}
+      />
+      <output style={{ fontSize: 18 }}>
+        {lines[current]?.line ||
+          message ||
+          (lines.length ? "Letra lista" : "Elige audio y letra de tu dispositivo")}
+      </output>
+    </>
+  );
+}
+function releaseAudio(player) {
+  if (player)
+    return () => {
+      if (player.src) URL.revokeObjectURL(player.src);
+    };
 }
 function LocalPlayer({ video }) {
   const ref = useRef(),
@@ -267,7 +337,13 @@ function Developer({ id, navigate }) {
       {id !== "news" && (
         <input
           aria-label="Consulta"
-          placeholder={id === "github" ? "Usuario de GitHub" : "propietario/repositorio"}
+          placeholder={
+            id === "github"
+              ? "Usuario de GitHub"
+              : id === "issues"
+                ? "propietario/repositorio"
+                : "https://api.github.com/…"
+          }
           maxLength={260}
           value={input}
           onChange={(e) => set(e.target.value)}
@@ -580,6 +656,8 @@ export default function Extra(props) {
         <output style={{ fontSize: 18 }}>{value.lyric || value.artist}</output>
         <button onClick={() => act("activate", value.id)}>Ir al reproductor</button>
       </>
+    ) : mobile ? (
+      <LocalCaptions />
     ) : (
       <small>Activa Música en la isla y reproduce una canción en una pestaña compatible.</small>
     );

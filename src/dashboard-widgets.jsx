@@ -1,4 +1,5 @@
 import { studioFetch, mobile } from "./mobile-bridge.js";
+import { Choice, Options, useLocalPanel, StorageWarning } from "./personal-ui";
 import React, { useState } from "react";
 import {
   Sun,
@@ -142,15 +143,50 @@ function Sky({ weather: w, temp, place }) {
     </div>
   );
 }
-export function WeatherWidget({ privateMode, networkBlocked, full = false }) {
-  const [fahrenheit, units] = useState(false);
+function cityKey(p) {
+  return p.latitude + "," + p.longitude;
+}
+function forecast(entry) {
+  try {
+    const place = cleanPlaces({ results: [entry.place] })[0];
+    if (!place || !Number.isFinite(entry.updated)) return null;
+    return { place, weather: cleanWeather(entry.raw), updated: entry.updated };
+  } catch {
+    return null;
+  }
+}
+export function WeatherWidget({ profile, privateMode, networkBlocked, full = false }) {
+  const disabled = privateMode || networkBlocked;
+  const [prefs, set, failed] = useLocalPanel(profile, "weather", disabled);
+  const cache = (Array.isArray(prefs.cities) ? prefs.cities : [])
+    .slice(0, 4)
+    .filter((entry) => forecast(entry));
+  const [looking, search] = useState(false);
+  const result = looking
+    ? null
+    : forecast(cache.find((x) => cityKey(x.place) === prefs.active) || cache[0]);
+  const fahrenheit = prefs.units === "F";
+  async function load(place) {
+    const raw = await requestJSON(weatherURL(place));
+    cleanWeather(raw);
+    const active = cityKey(place);
+    set({
+      active,
+      cities: [
+        { place, raw, updated: Date.now() },
+        ...cache.filter((x) => cityKey(x.place) !== active),
+      ].slice(0, 4),
+    });
+    search(false);
+    setPlaces([]);
+    setCity("");
+  }
   const temp = (v) => Math.round(fahrenheit ? v * 1.8 + 32 : v);
   const [city, setCity] = useState(""),
     [places, setPlaces] = useState([]),
-    [result, setResult] = useState(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  const disabled = privateMode || networkBlocked;
+
   async function run(fn) {
     setBusy(true);
     setError("");
@@ -163,7 +199,12 @@ export function WeatherWidget({ privateMode, networkBlocked, full = false }) {
     }
   }
   return (
-    <article className="workspace-card weather-widget" data-full={full} data-ready={!!result}>
+    <article
+      className="workspace-card weather-widget"
+      data-full={full}
+      data-ready={!!result}
+      data-scenery={prefs.scene || "sky"}
+    >
       <header>
         <h3>
           <Sun size={19} />
@@ -173,15 +214,7 @@ export function WeatherWidget({ privateMode, networkBlocked, full = false }) {
           <button
             disabled={disabled || busy}
             aria-label="Actualizar clima"
-            onClick={() =>
-              run(async () =>
-                setResult({
-                  ...result,
-                  weather: cleanWeather(await requestJSON(weatherURL(result.place))),
-                  updated: Date.now(),
-                }),
-              )
-            }
+            onClick={() => run(() => load(result.place))}
           >
             <RefreshCw size={17} />
           </button>
@@ -189,7 +222,13 @@ export function WeatherWidget({ privateMode, networkBlocked, full = false }) {
       </header>
       {result ? (
         <>
-          {full && <Sky weather={result.weather} temp={temp} place={result.place} />}
+          {full && (
+            <Sky
+              weather={prefs.chart === "off" ? { ...result.weather, hours: [] } : result.weather}
+              temp={temp}
+              place={result.place}
+            />
+          )}
           <div
             className="weather-now"
             data-sky={
@@ -208,11 +247,11 @@ export function WeatherWidget({ privateMode, networkBlocked, full = false }) {
               </small>
             </div>
           </div>
-          <button className="text-button" onClick={() => units(!fahrenheit)}>
+          <button className="text-button" onClick={() => set({ units: fahrenheit ? "C" : "F" })}>
             Mostrar en {fahrenheit ? "°C" : "°F"}
           </button>
           <div className="forecast-strip">
-            {result.weather.days.map((d) => (
+            {result.weather.days.slice(0, prefs.days === "3" ? 3 : 5).map((d) => (
               <div key={d.date}>
                 <small>
                   {new Date(d.date + "T12:00:00").toLocaleDateString("es", { weekday: "short" })}
@@ -224,7 +263,8 @@ export function WeatherWidget({ privateMode, networkBlocked, full = false }) {
             ))}
           </div>
           <small className="widget-caption">
-            Consulta:{" "}
+            Última consulta ·{" "}
+            {new Date(result.updated).toLocaleDateString("es", { day: "numeric", month: "short" })}{" "}
             {new Date(result.updated).toLocaleTimeString("es", {
               hour: "2-digit",
               minute: "2-digit",
@@ -237,7 +277,7 @@ export function WeatherWidget({ privateMode, networkBlocked, full = false }) {
           <button
             className="text-button"
             onClick={() => {
-              setResult(null);
+              search(true);
               setPlaces([]);
             }}
           >
@@ -290,25 +330,84 @@ export function WeatherWidget({ privateMode, networkBlocked, full = false }) {
           </form>
           <div className="weather-places">
             {places.map((p, i) => (
-              <button
-                key={i}
-                disabled={busy || disabled}
-                onClick={() =>
-                  run(async () =>
-                    setResult({
-                      place: p,
-                      weather: cleanWeather(await requestJSON(weatherURL(p))),
-                      updated: Date.now(),
-                    }),
-                  )
-                }
-              >
+              <button key={i} disabled={busy || disabled} onClick={() => run(() => load(p))}>
                 {p.name}, {p.country}
                 <ExternalLink size={14} />
               </button>
             ))}
           </div>
         </>
+      )}
+      {!disabled && (
+        <div className="weather-preferences">
+          {cache.length > 0 && (
+            <div className="saved-cities" aria-label="Ciudades guardadas">
+              {cache.map((x) => (
+                <button
+                  disabled={busy}
+                  key={cityKey(x.place)}
+                  aria-pressed={!!result && cityKey(result.place) === cityKey(x.place)}
+                  onClick={() => {
+                    set({ active: cityKey(x.place) });
+                    search(false);
+                    setError("");
+                    setCity("");
+                    setPlaces([]);
+                  }}
+                >
+                  {x.place.name} · {temp(x.raw.current.temperature_2m)}°
+                </button>
+              ))}
+            </div>
+          )}
+          {full && (
+            <Options name="clima">
+              <Choice
+                label="Temperatura"
+                value={fahrenheit ? "F" : "C"}
+                choices={{ C: "Celsius", F: "Fahrenheit" }}
+                change={(units) => set({ units })}
+              />
+              <Choice
+                label="Pronóstico"
+                value={prefs.days || "5"}
+                choices={{ 3: "3 días", 5: "5 días" }}
+                change={(days) => set({ days })}
+              />
+              <Choice
+                label="Gráfico por hora"
+                value={prefs.chart || "on"}
+                choices={{ on: "Visible", off: "Oculto" }}
+                change={(chart) => set({ chart })}
+              />
+              <Choice
+                label="Ambiente"
+                value={prefs.scene || "sky"}
+                choices={{ sky: "Cielo", night: "Medianoche", sea: "Océano" }}
+                change={(scene) => set({ scene })}
+              />
+            </Options>
+          )}
+          <small>
+            Se conservan las últimas cuatro ciudades en este dispositivo. Actualiza para ver datos
+            nuevos.
+          </small>
+          {result && (
+            <button
+              disabled={busy}
+              className="text-button"
+              onClick={() =>
+                set({
+                  active: "",
+                  cities: cache.filter((x) => cityKey(x.place) !== cityKey(result.place)),
+                })
+              }
+            >
+              Olvidar {result.place.name}
+            </button>
+          )}
+          {failed && <StorageWarning />}
+        </div>
       )}
       {disabled && (
         <p className="widget-caption">Consulta desactivada en modo privado, Tor o por política.</p>
@@ -475,6 +574,7 @@ export function DashboardWidgets({ state, data, clock, act, open, navigate, priv
       )}
       {widgets.has("weather") && (
         <WeatherWidget
+          profile={state.identity?.id}
           privateMode={privateMode}
           networkBlocked={state.tor?.enabled || !!state.managed?.enabled}
         />

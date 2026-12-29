@@ -1,10 +1,71 @@
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, Minus } from "lucide-react";
+import { cleanOrganizer } from "../core/organizer.mjs";
 import Universe from "./Universe";
 import { HomeDashboard } from "./productivity";
 import { WIDGETS } from "../core/appearance.mjs";
 import { mobile, studioRequest } from "./mobile-bridge";
 import "./floating.css";
+function QuickAdd({ id, state, act }) {
+  const [message, setMessage] = useState("");
+  const [key, label, limit, length] = {
+    notes: ["notes", "Nota rápida", 100, 120],
+    tasks: ["tasks", "Nueva tarea", 200, 200],
+    agenda: ["events", "Evento de 30 min", 250, 160],
+    habits: ["habits", "Nuevo hábito", 50, 60],
+  }[id];
+  return (
+    <form
+      className="quick-add"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const field = e.currentTarget.elements.title,
+          title = field.value.trim();
+        if (!title) return;
+        const items = cleanOrganizer(state.organizer)[key];
+        if (items.length >= limit) return setMessage("Sin espacio");
+        let extra = {};
+        if (key === "events") {
+          const start = new Date(e.currentTarget.elements.when.value);
+          if (!(start.getTime() > Date.now()) || start.getFullYear() > 2099)
+            return setMessage("Elige una fecha futura hasta 2099");
+          extra = {
+            start: start.toISOString(),
+            end: new Date(start.getTime() + 1800000).toISOString(),
+          };
+        }
+        const item = {
+          id: crypto.randomUUID(),
+          title,
+          ...(key === "notes" ? { updatedAt: Date.now() } : extra),
+        };
+        const ok = await act("organizer", { [key]: [item, ...items] });
+        if (ok && field.value.trim() === title) field.value = "";
+        setMessage(ok ? "Guardado" : "No se pudo guardar");
+      }}
+    >
+      <input
+        name="title"
+        aria-label={label}
+        placeholder={label + "…"}
+        maxLength={length}
+        onChange={() => setMessage("")}
+        required
+      />
+      <button>Guardar</button>
+      {key === "events" && (
+        <input
+          style={{ gridColumn: "1/-1" }}
+          type="datetime-local"
+          name="when"
+          aria-label="Inicio del evento"
+          required
+        />
+      )}
+      <small role="status">{message}</small>
+    </form>
+  );
+}
 export default function FloatingBoard({ state, clock, open, navigate, act }) {
   const ids = [
     ...new Set([
@@ -58,6 +119,9 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
         </button>
       </nav>
       <main key={id}>
+        {["tasks", "notes", "agenda", "habits"].includes(id) && (
+          <QuickAdd id={id} state={state} act={act} />
+        )}
         <HomeDashboard
           state={{
             ...state,
@@ -71,7 +135,9 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
           }}
           open={(name) => restore(() => open(name))}
           clock={clock}
-          act={act}
+          act={(kind, ...args) =>
+            kind === "activate" && mobile ? restore(() => act(kind, ...args)) : act(kind, ...args)
+          }
           navigate={visit}
         />
       </main>
