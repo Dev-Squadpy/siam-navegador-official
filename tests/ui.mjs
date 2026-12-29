@@ -18,6 +18,13 @@ page.on("pageerror", (error) => errors.push(error.message));
 try {
   await page.goto(process.env.BRUMA_TEST_URL || "http://127.0.0.1:5173");
   await expect(page.getByRole("heading", { name: "siam", exact: true })).toBeVisible();
+  if (!process.env.BRUMA_TEST_URL) {
+    const converted = await page.evaluate(async () => {
+      const { runtime } = await import("/core/runtime.mjs");
+      return runtime()?.convert(14, 0, 100);
+    });
+    expect(converted).toBe(212);
+  }
   await page.getByLabel("Buscador", { exact: true }).selectOption("google");
   await page.getByRole("textbox", { name: "Buscar en Internet" }).fill("bruma & privacidad");
   await page.getByRole("button", { name: "Buscar", exact: true }).click();

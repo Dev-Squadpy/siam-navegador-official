@@ -32,6 +32,8 @@ jobs:
       - name: Test Rust Studio and Creator interoperability
         if: runner.os == 'Linux'
         run: |
+          rustup target add wasm32-unknown-unknown
+          node scripts/compile-runtime.mjs
           npm run test:rust
           cargo build --locked --manifest-path native/siam-mcp/Cargo.toml
           node tests/native-mcp.mjs native/siam-mcp/target/debug/siam-mcp
