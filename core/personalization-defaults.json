@@ -35,5 +35,6 @@
   "customCursor": "",
   "customFont": "",
   "fontName": "",
+  "clickEffect": "off",
   "customAppIcon": ""
 }

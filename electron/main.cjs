@@ -1035,6 +1035,12 @@ async function snapshotPages(ids) {
   }
   return result;
 }
+function launcherArt(value) {
+  const image = value ? nativeImage.createFromDataURL(value) : null;
+  return image && !image.isEmpty()
+    ? image
+    : nativeImage.createFromPath(path.join(__dirname, "../dist/brand/siam.png"));
+}
 async function command(action, data) {
   assertSoftwareAction(settings, action);
   if (policy && ["vpn", "vpn-download"].includes(action))
@@ -1926,6 +1932,25 @@ async function command(action, data) {
       overlay = data === true;
       layout();
       break;
+    case "windows-launcher": {
+      if (
+        process.platform !== "win32" ||
+        !app.isPackaged ||
+        policy ||
+        tor.enabled ||
+        tabs.some((t) => t.private)
+      )
+        throw Error("Solo para Windows instalado sin sesiones privadas");
+      const { saveLauncher } = require("./launcher.cjs");
+      return saveLauncher(
+        shell,
+        app.getPath("appData"),
+        app.getPath("userData"),
+        process.execPath,
+        identityId,
+        launcherArt(settings.customAppIcon),
+      );
+    }
     case "settings": {
       if (policy && data?.secureDNS && data.secureDNS !== settings.secureDNS)
         throw Error("DNS administrado fuera del perfil");
@@ -1944,6 +1969,8 @@ async function command(action, data) {
           await destroyView(t.id);
         }
       }
+      if (process.platform === "win32" && settings.customAppIcon !== nextSettings.customAppIcon)
+        window.setIcon(launcherArt(nextSettings.customAppIcon));
       settings = nextSettings;
       if (tor.enabled)
         settings = { ...settings, historyDays: 0, restoreTabs: false, assistantEnabled: false };
@@ -2320,7 +2347,7 @@ app.whenReady().then(async () => {
     minHeight: 640,
     backgroundColor: "#15151b",
     title: `Siam · ${identity.name}`,
-    icon: path.join(__dirname, "../dist/brand/siam.png"),
+    icon: launcherArt(settings.customAppIcon),
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
@@ -2356,7 +2383,7 @@ app.whenReady().then(async () => {
       return;
     if (!tray) {
       const { Tray } = require("electron");
-      const icon = nativeImage.createFromPath(path.join(__dirname, "../dist/brand/siam.png"));
+      const icon = launcherArt(settings.customAppIcon);
       if (icon.isEmpty()) return;
       tray = new Tray(icon.resize({ width: 20, height: 20 }));
       tray.setToolTip("Siam · Isla activa");

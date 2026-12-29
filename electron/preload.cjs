@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer, webUtils } = require("electron");
 contextBridge.exposeInMainWorld(
   "bruma",
   Object.freeze({
+    windowsLauncher: process.platform === "win32",
     importFiles: (files) =>
       ipcRenderer.invoke(
         "bruma:media-drop",

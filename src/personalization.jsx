@@ -546,6 +546,73 @@ export function useSiamEffects(settings, activeId, notification) {
     previous = useRef(activeId);
   latest.current = settings;
   useEffect(() => {
+    const effect = settings?.clickEffect;
+    if (!effect || effect === "off") return;
+    const particles = new Set();
+    function tap(e) {
+      if (
+        !e.isPrimary ||
+        e.button !== 0 ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        document.hidden ||
+        particles.size >= 24
+      )
+        return;
+      const count = effect === "ring" ? 1 : effect === "pulse" ? 2 : 7;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement("span"),
+          angle = (i * Math.PI * 2) / count;
+        const size = count <= 2 ? 20 : effect === "stars" ? 14 : 7;
+        dot.dataset.siamParticle = effect;
+        dot.setAttribute("aria-hidden", "true");
+        Object.assign(dot.style, {
+          position: "fixed",
+          left: e.clientX - size / 2 + "px",
+          top: e.clientY - size / 2 + "px",
+          width: size + "px",
+          height: size + "px",
+          pointerEvents: "none",
+          zIndex: 2147483647,
+          borderRadius: "50%",
+          color: "var(--accent,#976bff)",
+          border: effect === "stars" ? "none" : "2px solid currentColor",
+          background: effect === "pulse" ? "currentColor" : "transparent",
+          fontSize: "14px",
+          lineHeight: "14px",
+        });
+        if (effect === "stars") dot.textContent = "✦";
+        document.body.append(dot);
+        particles.add(dot);
+        const end =
+          count <= 2
+            ? "scale(2.4)"
+            : "translate(" + Math.cos(angle) * 32 + "px," + Math.sin(angle) * 32 + "px) scale(.45)";
+        const a = dot.animate(
+          [
+            { transform: "scale(.4)", opacity: 0.85 },
+            { transform: end, opacity: 0 },
+          ],
+          {
+            duration: 460,
+            delay: effect === "pulse" ? i * 95 : 0,
+            fill: "both",
+            easing: "ease-out",
+          },
+        );
+        a.onfinish = a.oncancel = () => {
+          dot.remove();
+          particles.delete(dot);
+        };
+      }
+    }
+    document.addEventListener("pointerdown", tap, true);
+    return () => {
+      document.removeEventListener("pointerdown", tap, true);
+      particles.forEach((p) => p.remove());
+      particles.clear();
+    };
+  }, [settings?.clickEffect]);
+  useEffect(() => {
     const playing = new Set();
     let lastPlayed = 0;
     const play = (kind) => {
