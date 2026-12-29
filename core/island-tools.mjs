@@ -1,3 +1,4 @@
+import { runtime } from "./runtime.mjs";
 const number = new Intl.NumberFormat("es", { maximumSignificantDigits: 10 });
 const pick = (length) => {
   const range = 2 ** 32,
@@ -83,7 +84,7 @@ for (const [label, fn] of Object.entries({
     ).join(""),
 }))
   add("Web", label, "Texto o valor de entrada", fn);
-for (const [a, b, k] of [
+for (const [unit, [a, b, k]] of [
   ["km", "mi", 0.621371192],
   ["m", "ft", 3.280839895],
   ["cm", "in", 1 / 2.54],
@@ -99,14 +100,15 @@ for (const [a, b, k] of [
   ["min", "s", 60],
   ["días", "h", 24],
   ["°C", "°F", 1.8],
-]) {
+].entries()) {
   const offset = a === "°C" ? 32 : 0;
   for (const [from, to, fn] of [
     [a, b, (n) => n * k + offset],
     [b, a, (n) => (n - offset) / k],
   ])
     add("Unidades", from + " → " + to, "Cantidad en " + from, (s) => {
-      const n = fn(Number(s.replace(",", ".")));
+      const input = Number(s.replace(",", "."));
+      const n = runtime()?.convert(unit, Number(from === b), input) ?? fn(input);
       if (!Number.isFinite(n)) throw Error();
       return number.format(n) + " " + to;
     });

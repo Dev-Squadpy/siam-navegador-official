@@ -4,6 +4,8 @@
 
 Siam es un navegador de código abierto para Windows y Android. Personaliza tu espacio y usa la isla flotante para controlar música, consultar tareas o convertir unidades sin dejar la página.
 
+La rama de desarrollo usa [Rust y WebAssembly](native/siam-runtime/README.md) para fechas, conversiones y prioridades de la isla. Esta parte se incorporó después de la beta 0.33.0.
+
 El lanzador de perfiles (`npm run siam`), el servidor MCP y las herramientas de compilación de filtros y sumas están escritos en Rust. El navegador sigue usando Electron, React y Android WebView. Para trabajar con los módulos nativos instala Rust estable y Cargo, ejecuta `npm run test:rust` y consulta la [guía de distribución](docs/DISTRIBUTION.md).
 
 ## Siam 0.33.0 · Beta · Filtros compactos y lanzador en Rust

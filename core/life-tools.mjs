@@ -1,7 +1,14 @@
+import { runtime } from "./runtime.mjs";
 const DAY = 86400000;
 export function dateOrdinal(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
     throw Error("Usa una fecha válida.");
+  const wasm = runtime();
+  if (wasm) {
+    const result = wasm.ordinal(+value.slice(0, 4), +value.slice(5, 7), +value.slice(8));
+    if (result === -2147483648) throw Error("Usa una fecha entre 1900 y 2200.");
+    return result;
+  }
   const date = new Date(`${value}T00:00:00Z`);
   if (
     !Number.isFinite(date.getTime()) ||
@@ -20,6 +27,7 @@ export function differenceDays(start, end, workdays = false) {
     last = dateOrdinal(end);
   if (Math.abs(last - first) > 36600) throw Error("El intervalo máximo es de 100 años.");
   if (!workdays) return last - first;
+  if (runtime()) return runtime().business_days(first, last);
   const direction = Math.sign(last - first);
   let count = 0;
   for (let d = first; d !== last; d += direction) {
