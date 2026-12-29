@@ -1,16 +1,16 @@
 # Siam
 
-[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.32.md) · [Cambios](CHANGELOG.md)
+[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.33.md) · [Cambios](CHANGELOG.md)
 
 Siam es un navegador de código abierto para Windows y Android. Personaliza tu espacio y usa la isla flotante para controlar música, consultar tareas o convertir unidades sin dejar la página.
 
 El lanzador de perfiles (`npm run siam`), el servidor MCP y las herramientas de compilación de filtros y sumas están escritos en Rust. El navegador sigue usando Electron, React y Android WebView. Para trabajar con los módulos nativos instala Rust estable y Cargo, ejecuta `npm run test:rust` y consulta la [guía de distribución](docs/DISTRIBUTION.md).
 
-## Siam 0.32.0 · Beta · Pestañas en espera y Studio MCP en Rust
+## Siam 0.33.0 · Beta · Filtros compactos y lanzador en Rust
 
-[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.32.0/Siam-0.32.0-windows.zip) · [Android beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.32.0/Siam-0.32.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.32.0/Siam-0.32.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.32.0/SHA256SUMS.txt) · [Crear y compartir tableros](community/README.md)
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.33.0/Siam-0.33.0-windows.zip) · [Android beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.33.0/Siam-0.33.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.33.0/Siam-0.33.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.33.0/SHA256SUMS.txt) · [Crear y compartir tableros](community/README.md)
 
-Windows usa una firma de prueba autofirmada y Android conserva la clave beta. Esta versión carga las pestañas restauradas al seleccionarlas e incorpora el servidor opcional [MCP en Rust](native/siam-mcp/README.md). [Mediciones, firma y límites](docs/RELEASE-0.32.md).
+Windows usa una firma de prueba autofirmada y Android conserva la clave beta. Android usa un índice compacto. En Windows puedes elegir perfiles con `siam-launch.exe` y utilizar el servidor opcional [MCP en Rust](native/siam-mcp/README.md). [Mediciones, firma y límites](docs/RELEASE-0.33.md).
 
 En Inicio abre **Studio**. Explora diseños en Store, configura un tablero en Creator o inicia hasta tres tareas independientes en Agent Lab. Pulsa la cápsula con la ventana cerrada para cambiar de widget o revisar los agentes. En Android abre **Store → Isla al salir de Siam** y concede el permiso de superposición. [Guía y límites por plataforma](docs/RELEASE-0.31.md).
 

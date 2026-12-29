@@ -111,7 +111,7 @@ public class BrowserActivity extends Activity {
         toolbar.addView(button("▢","Ver pestañas",()->returnHome("tabs")));
         toolbar.addView(button("⋮","Menú",this::menu));
         blockDomains=getIntent().getBooleanExtra("blockDomains",true);
-        try(java.io.Reader rules=new java.io.InputStreamReader(getAssets().open("adblock-domains.txt"),"UTF-8")) {domainFilter=DomainFilter.shared(rules);}
+        try(java.io.InputStream rules=getAssets().open("adblock-domains.bin")) {domainFilter=DomainFilter.shared(rules);}
         catch(Exception failure){blockDomains=false;Toast.makeText(this,"El filtro de dominios no pudo cargarse",Toast.LENGTH_LONG).show();}
         page = new WebView(this);
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
