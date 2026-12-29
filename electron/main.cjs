@@ -1,3 +1,4 @@
+const { canSuspend } = require("../core/navigation-layouts.mjs");
 const { readSystemMedia } = require("./system-media.cjs");
 const { shortcutURL } = require("../core/experience.mjs");
 const {
@@ -1842,14 +1843,7 @@ async function command(action, data) {
     }
     case "suspend-tab": {
       const target = tabs.find((t) => t.id === data);
-      if (
-        !target ||
-        target.id === activeId ||
-        target.private ||
-        target.audible ||
-        target.loading ||
-        splitIds?.includes(target.id)
-      )
+      if (!canSuspend(target, { activeId, splitIds }))
         throw Error("Solo se suspenden pestañas normales inactivas, sin audio ni vista dividida.");
       await destroyView(target.id);
       target.suspended = true;
@@ -2283,7 +2277,10 @@ app.whenReady().then(async () => {
     return;
   }
   try {
-    trackerBlocker = await loadBundledBlocker();
+    trackerBlocker = await loadBundledBlocker(
+      undefined,
+      app.isPackaged ? path.join(__dirname, "../artifacts") : null,
+    );
   } catch {
     console.error(
       "EasyPrivacy no está disponible o no supera su comprobación. Se usa el bloqueo básico de respaldo.",

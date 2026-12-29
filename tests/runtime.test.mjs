@@ -33,3 +33,21 @@ test("Rust conversion round trips and notch boundaries", () => {
   assert.equal(r.accept_file(7, 31999999, 1), 1);
   assert.equal(r.accept_file(8, 0, 1), 0);
 });
+
+test("Rust suspension policy covers every combination of tab protections", async () => {
+  const { canSuspend } = await import("../core/navigation-layouts.mjs");
+  for (let mask = 0; mask < 256; mask++) {
+    const tab = {
+      id: 1,
+      private: mask & 2,
+      audible: mask & 4,
+      loading: mask & 8,
+      pinned: mask & 32,
+      suspended: mask & 64,
+      url: mask & 128 ? "bruma://inicio" : "https://example.org",
+    };
+    const state = { activeId: mask & 1, splitIds: mask & 16 ? [1, 3] : null };
+    assert.equal(canSuspend(tab, state), !(mask & 31));
+    assert.equal(canSuspend(tab, state, true), mask === 0);
+  }
+});

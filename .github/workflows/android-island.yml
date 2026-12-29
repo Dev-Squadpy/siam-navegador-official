@@ -2,7 +2,8 @@ name: Android Island
 on:
   workflow_dispatch:
   push:
-    branches: [test/android-island-031, native/rust-tools-033, native/compact-index]
+    branches:
+      [test/android-island-031, native/rust-tools-033, native/compact-index, native/runtime-034]
 permissions:
   contents: read
 jobs:

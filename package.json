@@ -1,6 +1,6 @@
 {
   "name": "siam-browser",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "private": true,
   "description": "Navegador independiente con personalización, pestañas avanzadas y controles locales.",
   "type": "module",
@@ -23,7 +23,7 @@
     "format": "prettier --write src core electron cli tests scripts/*.mjs .github electron-builder.yml docs/*.md index.html vite.config.js package.json README.md ROADMAP.md CHANGELOG.md DESIGN.md assets/filters/manifest*.json",
     "format:check": "prettier --check src core electron cli tests scripts/*.mjs .github electron-builder.yml docs/*.md index.html vite.config.js package.json README.md ROADMAP.md CHANGELOG.md DESIGN.md assets/filters/manifest*.json",
     "terminal": "node cli/bruma.mjs",
-    "licenses": "node scripts/licenses.mjs",
+    "licenses": "node scripts/licenses.mjs && node scripts/pack-filters.mjs",
     "package:dir": "npm run build && npm run licenses && electron-builder --dir --publish never",
     "dist": "npm run build && npm run licenses && electron-builder --publish never && node scripts/checksums.mjs",
     "test:package": "node tests/package.mjs",

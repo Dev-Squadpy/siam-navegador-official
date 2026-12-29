@@ -5,15 +5,20 @@ const path = require("node:path");
 const { isTracker } = require("./browser.cjs");
 const { siteOrigin } = require("./permissions.cjs");
 const MAX_LIST_BYTES = 3_000_000;
-function compileRules(text) {
-  const engine = FiltersEngine.parse(text, {
+function parseEngine(text) {
+  return FiltersEngine.parse(text, {
     loadCosmeticFilters: true,
     loadCSPFilters: false,
     enableHtmlFiltering: false,
     loadExtendedSelectors: false,
   });
+}
+function compileRules(text) {
+  return fromEngine(parseEngine(text));
+}
+function fromEngine(engine, ruleCount = engine.getFilters().networkFilters.length) {
   return {
-    ruleCount: engine.getFilters().networkFilters.length,
+    ruleCount,
     cosmeticCSS(url, tokens = {}) {
       const request = Request.fromRawDetails({ url, type: "main_frame" });
       const safe = (name) =>
@@ -37,7 +42,30 @@ function compileRules(text) {
     },
   };
 }
-async function loadBundledBlocker(directory = path.join(__dirname, "../assets/filters")) {
+async function packedEngine(folder, lists) {
+  try {
+    const info = JSON.parse(await readFile(path.join(folder, "filters.json"), "utf8"));
+    if (
+      !Number.isSafeInteger(info.count) ||
+      info.count < 1000 ||
+      info.source !== lists.map((l) => l.metadata.sha256).join(":")
+    )
+      return null;
+    const bytes = await readFile(path.join(folder, "filters.bin"));
+    if (createHash("sha256").update(bytes).digest("hex") !== info.digest) return null;
+    return fromEngine(
+      FiltersEngine.deserialize(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.length)),
+      info.count,
+    );
+  } catch {
+    return null;
+  }
+}
+async function loadBundledBlocker(
+  directory = path.join(__dirname, "../assets/filters"),
+  packed = null,
+  emitIndex = null,
+) {
   const lists = [];
   for (const [name, manifest] of [
     ["easyprivacy", "manifest"],
@@ -58,11 +86,25 @@ async function loadBundledBlocker(directory = path.join(__dirname, "../assets/fi
     if (valid < 1000) throw Error("La lista de filtros está incompleta.");
     lists.push({ bytes, metadata });
   }
-  const matcher = compileRules(lists.map((l) => l.bytes.toString("utf8")).join("\n"));
+  let matcher = packed && (await packedEngine(packed, lists));
+  const precompiled = !!matcher;
+  if (!matcher) {
+    const engine = parseEngine(lists.map((l) => l.bytes.toString("utf8")).join("\n"));
+    matcher = fromEngine(engine);
+    if (emitIndex) {
+      const bytes = engine.serialize();
+      await emitIndex(bytes, {
+        source: lists.map((l) => l.metadata.sha256).join(":"),
+        digest: createHash("sha256").update(bytes).digest("hex"),
+        count: matcher.ruleCount,
+      });
+    }
+  }
   return {
     ...matcher,
     status: {
       mode: "easyprivacy",
+      precompiled,
       name: "EasyList + EasyPrivacy",
       adBlocking: true,
       cosmetic: "CSS del documento principal",
