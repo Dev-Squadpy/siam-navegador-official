@@ -1,0 +1,156 @@
+[
+  {
+    "schema": 1,
+    "name": "Glass",
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "widgets": [
+      "world",
+      "weather",
+      "agenda",
+      "audio",
+      "battery"
+    ],
+    "style": {
+      "studioLayout": "bento",
+      "studioRadius": 24,
+      "studioBlur": 16,
+      "studioOpacity": 90,
+      "studioTint": "#99bdeb",
+      "studioFont": "inherit",
+      "widgetPack": "Glass",
+      "wideWidgets": [
+        "world"
+      ]
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Cyberpunk",
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "widgets": [
+      "network",
+      "transfers",
+      "tabs",
+      "audio",
+      "palette"
+    ],
+    "style": {
+      "studioLayout": "grid",
+      "studioRadius": 24,
+      "studioBlur": 16,
+      "studioOpacity": 90,
+      "studioTint": "#a088f5",
+      "studioFont": "inherit",
+      "widgetPack": "Cyberpunk",
+      "wideWidgets": [
+        "network"
+      ]
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Pixel",
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "widgets": [
+      "pet",
+      "game",
+      "aquarium",
+      "photos"
+    ],
+    "style": {
+      "studioLayout": "masonry",
+      "studioRadius": 24,
+      "studioBlur": 16,
+      "studioOpacity": 90,
+      "studioTint": "#ffc896",
+      "studioFont": "inherit",
+      "widgetPack": "Pixel",
+      "wideWidgets": [
+        "pet"
+      ]
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Zen",
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "widgets": [
+      "clock",
+      "focus",
+      "ambient",
+      "habits",
+      "countdown"
+    ],
+    "style": {
+      "studioLayout": "bento",
+      "studioRadius": 24,
+      "studioBlur": 16,
+      "studioOpacity": 90,
+      "studioTint": "#b7e5bb",
+      "studioFont": "inherit",
+      "widgetPack": "Zen",
+      "wideWidgets": []
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Developer",
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "widgets": [
+      "tracker",
+      "snippets",
+      "json",
+      "local",
+      "trending",
+      "qr",
+      "palette"
+    ],
+    "style": {
+      "studioLayout": "grid",
+      "studioRadius": 24,
+      "studioBlur": 16,
+      "studioOpacity": 90,
+      "studioTint": "#8ad8e9",
+      "studioFont": "inherit",
+      "widgetPack": "Developer",
+      "wideWidgets": [
+        "tracker"
+      ]
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Cozy",
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "widgets": [
+      "notes",
+      "tasks",
+      "pet",
+      "sketch",
+      "flash",
+      "calc"
+    ],
+    "style": {
+      "studioLayout": "masonry",
+      "studioRadius": 24,
+      "studioBlur": 16,
+      "studioOpacity": 90,
+      "studioTint": "#ffc1b4",
+      "studioFont": "inherit",
+      "widgetPack": "Cozy",
+      "wideWidgets": []
+    }
+  }
+]

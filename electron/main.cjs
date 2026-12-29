@@ -1889,7 +1889,11 @@ async function command(action, data) {
       await destroyView(closing.id, closing.private);
       tabs = tabs.filter((t) => t.id !== closing.id);
       if (!tabs.length) newTab();
-      else if (activeId === closing.id) activeId = tabs.at(-1).id;
+      else if (activeId === closing.id) {
+        const next = tabs.at(-1);
+        activeId = next.id;
+        if (next.suspended) navigate(next, next.url);
+      }
       layout();
       break;
     }
@@ -2448,7 +2452,16 @@ app.whenReady().then(async () => {
   await window.loadFile(path.join(__dirname, "../dist/index.html"));
   if (savedTabs.length) {
     tabs = [];
-    for (const saved of savedTabs) navigate(newTab(), saved.url);
+    for (const saved of savedTabs) {
+      const restored = newTab();
+      if (saved === savedTabs.at(-1)) navigate(restored, saved.url);
+      else
+        Object.assign(restored, {
+          url: saved.url,
+          title: new URL(saved.url).hostname,
+          suspended: true,
+        });
+    }
   }
   const inputURL = process.argv.find((a) => a.startsWith("--siam-url="))?.slice(11);
   if (inputURL)

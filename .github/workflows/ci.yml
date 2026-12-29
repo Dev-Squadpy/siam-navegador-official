@@ -29,6 +29,12 @@ jobs:
       - run: npm ci
       - run: node node_modules/electron/install.js
       - run: npx playwright install --with-deps chromium
+      - name: Test Rust Studio and Creator interoperability
+        if: runner.os == 'Linux'
+        run: |
+          cargo test --locked --manifest-path native/siam-mcp/Cargo.toml
+          cargo build --locked --manifest-path native/siam-mcp/Cargo.toml
+          node tests/native-mcp.mjs native/siam-mcp/target/debug/siam-mcp
       - run: npm test
         env:
           SIAM_PYTHON: python

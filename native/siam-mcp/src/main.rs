@@ -4,6 +4,9 @@ use std::io::{self, BufRead};
 
 fn tools() -> Value {
     json!([
+    {"name":"siam.store.search","description":"Find offline boards","inputSchema":{"type":"object","properties":{"query":{"type":"string"}},"additionalProperties":false}},
+    {"name":"siam.widgets.preview","description":"List widget titles in a reviewed board","inputSchema":{"type":"object","properties":{"design":{"type":"object"}},"required":["design"],"additionalProperties":false}},
+    {"name":"siam.widgets.configure","description":"Return a validated style change without installing it","inputSchema":{"type":"object","properties":{"design":{"type":"object"},"style":{"type":"object"}},"required":["design","style"],"additionalProperties":false}},
     {"name":"siam.tools.list","description":"Read the offline Siam widget catalog","inputSchema":{"type":"object","additionalProperties":false}},
     {"name":"siam.widgets.create","description":"Propose a board for manual review in Siam Creator. Never installs.","inputSchema":{"type":"object","required":["name","widgets"],"properties":{"name":{"type":"string","maxLength":52},"widgets":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":65}},"additionalProperties":false}}
     ])
@@ -33,6 +36,105 @@ fn proposal(args: &Value, catalog: &Value) -> Option<Value> {
     )
 }
 
+fn style_ok(style: &Value, cat: &Value) -> bool {
+    let Some(fields) = style.as_object() else {
+        return false;
+    };
+    fields.iter().all(|(key, v)| match key.as_str() {
+        "studioRadius" => v.as_u64().is_some_and(|n| n <= 40),
+        "studioBlur" => v.as_u64().is_some_and(|n| n <= 32),
+        "studioOpacity" => v.as_u64().is_some_and(|n| (55..=100).contains(&n)),
+        "studioLayout" => matches!(v.as_str(), Some("bento" | "grid" | "masonry")),
+        "studioFont" => matches!(
+            v.as_str(),
+            Some("system-ui" | "serif" | "monospace" | "inherit")
+        ),
+        "studioTint" => v.as_str().is_some_and(|s| {
+            s.is_empty()
+                || (s.len() == 7
+                    && s.starts_with('#')
+                    && s[1..].bytes().all(|b| b.is_ascii_hexdigit()))
+        }),
+        "widgetPack" => matches!(
+            v.as_str(),
+            Some("Glass" | "Cyberpunk" | "Pixel" | "Zen" | "Developer" | "Cozy")
+        ),
+        "wideWidgets" => v.as_array().is_some_and(|ids| {
+            ids.len() <= 65
+                && ids
+                    .iter()
+                    .all(|id| id.as_str().is_some_and(|s| cat.get(s).is_some()))
+        }),
+        _ => false,
+    })
+}
+fn design(a: &Value, cat: &Value, configure: bool) -> Option<Value> {
+    let mut d = a["design"].clone();
+    if a.as_object()?.len() != if configure { 2 } else { 1 }
+        || d["schema"] != 1
+        || d["permissions"] != json!([])
+        || d["author"].as_str()?.encode_utf16().count() > 48
+        || d.as_object()?.keys().any(|k| {
+            !matches!(
+                k.as_str(),
+                "schema" | "permissions" | "author" | "widgets" | "name" | "version" | "style"
+            )
+        })
+    {
+        return None;
+    }
+    let version = d["version"].as_str()?;
+    if version.split('.').count() != 3
+        || version
+            .split('.')
+            .any(|n| n.is_empty() || n.len() > 4 || !n.bytes().all(|b| b.is_ascii_digit()))
+    {
+        return None;
+    }
+    let clean = proposal(&json!({"name":d["name"],"widgets":d["widgets"]}), cat)?;
+    d["widgets"] = clean["widgets"].clone();
+    if d.get("style").is_none() {
+        d["style"] = json!({})
+    }
+    if !style_ok(&d["style"], cat) {
+        return None;
+    }
+    if configure {
+        if !style_ok(&a["style"], cat) {
+            return None;
+        }
+        d["style"]
+            .as_object_mut()?
+            .extend(a["style"].as_object()?.clone());
+        Some(d)
+    } else {
+        Some(Value::Array(
+            d["widgets"]
+                .as_array()?
+                .iter()
+                .map(|w| cat[w.as_str().unwrap()].clone())
+                .collect(),
+        ))
+    }
+}
+fn search(a: &Value) -> Option<Value> {
+    if a.as_object()?.keys().any(|k| k != "query") {
+        return None;
+    }
+    let q = match a.get("query") {
+        Some(s) => s.as_str()?.to_lowercase(),
+        None => String::new(),
+    };
+    let mut rows: Vec<Value> = serde_json::from_str(include_str!("../boards.json")).ok()?;
+    rows.retain(|d| {
+        d["name"].to_string().to_lowercase().contains(&q)
+            || d["widgets"].as_array().is_some_and(|ids| {
+                ids.iter()
+                    .any(|v| v.as_str().is_some_and(|s| s.to_lowercase().contains(&q)))
+            })
+    });
+    Some(Value::Array(rows))
+}
 fn dispatch(msg: &Value, ready: &mut bool, cat: &Value) -> Option<Value> {
     let method = msg["method"].as_str()?;
     if msg["jsonrpc"] != "2.0" {
@@ -63,6 +165,9 @@ fn dispatch(msg: &Value, ready: &mut bool, cat: &Value) -> Option<Value> {
             let args = p.get("arguments").cloned().unwrap_or(json!({}));
             let value = match p["name"].as_str()? {
                 "siam.tools.list" if args == json!({}) => Some(cat.clone()),
+                "siam.store.search" => search(&args),
+                "siam.widgets.preview" => design(&args, cat, false),
+                "siam.widgets.configure" => design(&args, cat, true),
                 "siam.widgets.create" => proposal(&args, cat),
                 _ => None,
             };

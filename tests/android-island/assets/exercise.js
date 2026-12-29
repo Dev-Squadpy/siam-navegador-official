@@ -244,9 +244,9 @@ window.testCard = async (id) => {
       return "SOLICITUD VOZ";
     case "local":
       await input("65536");
-      await check(() => q(".studio-body button").disabled);
+      await check(() => q(".studio-body button")?.disabled);
       await input("5173");
-      await check(() => !q(".studio-body button").disabled);
+      await check(() => q(".studio-body button")?.disabled === false);
       return "PUERTO";
     case "video": {
       const c = document.createElement("canvas"),
