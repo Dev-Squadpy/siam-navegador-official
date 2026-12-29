@@ -4,7 +4,7 @@ const sharp = require("sharp");
 const { PDFDocument } = require("pdf-lib");
 const { readArchive, writeArchive, pageNumbers, transcodeArgs } = require("../core/media.cjs");
 const { run } = require("../core/media-tools.cjs");
-sharp.cache({ memory: 32, files: 0, items: 32 });
+sharp.cache({ memory: 12, files: 0, items: 16 });
 const image = (input) =>
   sharp(input, { limitInputPixels: 40000000, failOn: "error", animated: false }).rotate();
 const escape = (s) =>

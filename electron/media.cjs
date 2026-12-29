@@ -5,7 +5,8 @@ const crypto = require("node:crypto");
 const { safeFilename } = require("./downloads.cjs");
 const { kind, FORMATS, remoteURL, options, readArchive } = require("../core/media.cjs");
 const { tools, run, installYtdlp } = require("../core/media-tools.cjs");
-const converter = require("./media-convert.cjs");
+// Defer native codecs and PDF libraries until the first conversion or preview.
+const converter = () => require("./media-convert.cjs");
 
 function createMedia({
   dialog,
@@ -198,7 +199,7 @@ function createMedia({
       if (previewBusy) throw Error("Espera a que termine la vista previa.");
       previewBusy = true;
       try {
-        return await converter.preview(source(id), page);
+        return await converter().preview(source(id), page);
       } finally {
         previewBusy = false;
       }
@@ -344,7 +345,7 @@ function createMedia({
         job.status = "converting";
         progress("Preparando el formato elegido");
         const output = path.join(directory, "result." + choice.format);
-        await converter.convert(input, output, options({ format: choice.format }, input.kind), {
+        await converter().convert(input, output, options({ format: choice.format }, input.kind), {
           signal,
           ffmpeg: engines.ffmpeg,
           progress,
@@ -371,7 +372,7 @@ function createMedia({
         job.status = "converting";
         publish();
         const output = path.join(directory, "result." + o.format);
-        await converter.convert(input, output, o, { signal, ffmpeg: engines.ffmpeg, progress });
+        await converter().convert(input, output, o, { signal, ffmpeg: engines.ffmpeg, progress });
         job.status = "saving";
         publish();
         job.filename = await save(
@@ -392,7 +393,7 @@ function createMedia({
         const output = path.join(directory, "result." + format);
         job.status = "converting";
         publish();
-        await converter.combine(inputs, output, format, signal);
+        await converter().combine(inputs, output, format, signal);
         job.status = "saving";
         publish();
         job.filename = await save(output, "siam-coleccion." + format, inputs, signal);

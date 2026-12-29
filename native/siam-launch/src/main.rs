@@ -165,11 +165,23 @@ fn run() -> Result<u8> {
         return Ok(0);
     }
     let plan = parse(&args)?;
+    #[cfg(feature = "portable")]
+    let root = PathBuf::from(
+        env::current_exe()?
+            .parent()
+            .ok_or("Falta el directorio de Siam")?,
+    );
+    #[cfg(feature = "portable")]
+    let root = root.as_path();
+    #[cfg(not(feature = "portable"))]
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
         .parent()
         .unwrap();
+    #[cfg(feature = "portable")]
+    let binary = Some(root.join("Siam.exe"));
+    #[cfg(not(feature = "portable"))]
     let binary = env::var_os("SIAM_EXECUTABLE")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from);

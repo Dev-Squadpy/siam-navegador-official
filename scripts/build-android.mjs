@@ -29,7 +29,7 @@ await cp("public/brand/siam.png", path.join(output, "res/drawable-nodpi/siam.png
 await cp("artifacts/THIRD_PARTY_NOTICES.txt", path.join(output, "assets/THIRD_PARTY_NOTICES.txt"));
 await cp("LICENSE", path.join(output, "assets/SIAM_LICENSE.txt"));
 await cp("core/integrations.json", path.join(output, "assets/integrations.json"));
-const rules = ["domains", path.join(output, "assets/adblock-domains.txt")];
+const rules = ["index", path.join(output, "assets/adblock-domains.bin")];
 for (const [list, manifest] of [
   ["easylist", "manifest-easylist"],
   ["easyprivacy", "manifest"],
@@ -57,7 +57,12 @@ run(path.join(java, "bin/javac.exe"), [
   "android/tests/DomainFilterTest.java",
 ]);
 run(path.join(java, "bin/java.exe"), ["-cp", path.join(output, "policy-test"), "SafeUrlTest"]);
-run(path.join(java, "bin/java.exe"), ["-cp", path.join(output, "policy-test"), "DomainFilterTest"]);
+run(path.join(java, "bin/java.exe"), [
+  "-cp",
+  path.join(output, "policy-test"),
+  "DomainFilterTest",
+  rules[1],
+]);
 run(path.join(java, "bin/java.exe"), [
   "-cp",
   path.join(output, "policy-test"),

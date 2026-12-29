@@ -86,7 +86,7 @@ fn domain_rule(line: &str) -> Option<(bool, &str)> {
     }
     Some((allow, host))
 }
-fn domains(args: &[String]) -> io::Result<()> {
+fn domains(args: &[String], packed: bool) -> io::Result<()> {
     if args.len() != 5 {
         return Err(error(
             "Expected output followed by two list and digest pairs",
@@ -110,6 +110,23 @@ fn domains(args: &[String]) -> io::Result<()> {
         }
     }
     let mut out = BufWriter::new(File::create(&args[0])?);
+    if packed {
+        // Big endian, consumed directly by DataInputStream without creating Java strings.
+        out.write_all(b"SDF1")?;
+        for rules in [&deny, &allow] {
+            out.write_all(&(rules.len() as u32).to_be_bytes())?;
+            let mut offset = 0u32;
+            out.write_all(&offset.to_be_bytes())?;
+            for host in rules {
+                offset += host.len() as u32;
+                out.write_all(&offset.to_be_bytes())?;
+            }
+            for host in rules {
+                out.write_all(host.as_bytes())?;
+            }
+        }
+        return out.flush();
+    }
     for (i, (prefix, domain)) in deny
         .iter()
         .map(|d| ("", d))
@@ -137,7 +154,8 @@ fn main() -> io::Result<()> {
             let sums = release_sums(dir)?;
             fs::write(dir.join("SHA256SUMS"), sums)
         }
-        Some("domains") => domains(&args[1..]),
+        Some("domains") => domains(&args[1..], false),
+        Some("index") => domains(&args[1..], true),
         _ => Err(error(
             "Use checksums DIR or domains OUTPUT FILE SHA256 FILE SHA256",
         )),
