@@ -169,7 +169,8 @@ fn dispatch(msg: &Value, ready: &mut bool, cat: &Value) -> Option<Value> {
                 "siam.widgets.preview" => design(&args, cat, false),
                 "siam.widgets.configure" => design(&args, cat, true),
                 "siam.widgets.create" => proposal(&args, cat),
-                _ => None,
+                "siam.tools.list" => None,
+                _ => return None,
             };
             Some(
                 json!({"isError":value.is_none(),"content":[{"type":"text","text":value.map(|v|v.to_string()).unwrap_or_else(||"Invalid tool or parameters".into())}]}),

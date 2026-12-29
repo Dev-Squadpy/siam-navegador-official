@@ -3,8 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile, mkdir, readdir, cp, rm } from "node:fs/promises";
 import path from "node:path";
 import { zipSync, unzipSync } from "fflate";
-import { createHash } from "node:crypto";
-import { domainRulesFromLists } from "../core/domain-filter.mjs";
+import { nativeBuild } from "./native-build.mjs";
 const root = process.cwd();
 const { version } = JSON.parse(await readFile("package.json", "utf8"));
 const sdk = process.env.ANDROID_SDK_ROOT;
@@ -30,26 +29,16 @@ await cp("public/brand/siam.png", path.join(output, "res/drawable-nodpi/siam.png
 await cp("artifacts/THIRD_PARTY_NOTICES.txt", path.join(output, "assets/THIRD_PARTY_NOTICES.txt"));
 await cp("LICENSE", path.join(output, "assets/SIAM_LICENSE.txt"));
 await cp("core/integrations.json", path.join(output, "assets/integrations.json"));
-const lists = [];
-for (const [file, manifest] of [
-  ["easylist.txt", "manifest-easylist.json"],
-  ["easyprivacy.txt", "manifest.json"],
+const rules = ["domains", path.join(output, "assets/adblock-domains.txt")];
+for (const [list, manifest] of [
+  ["easylist", "manifest-easylist"],
+  ["easyprivacy", "manifest"],
 ]) {
-  const bytes = await readFile("assets/filters/" + file),
-    meta = JSON.parse(await readFile("assets/filters/" + manifest, "utf8"));
-  if (createHash("sha256").update(bytes).digest("hex") !== meta.sha256)
-    throw Error("Filter integrity mismatch: " + file);
-  lists.push(bytes.toString("utf8"));
+  const { sha256 } = JSON.parse(await readFile("assets/filters/" + manifest + ".json", "utf8"));
+  rules.push("assets/filters/" + list + ".txt", sha256);
 }
-const domains = domainRulesFromLists(lists);
-await writeFile(
-  path.join(output, "assets/adblock-domains.txt"),
-  [...domains.deny, ...domains.allow.map((d) => "!" + d)].join("\n"),
-);
+nativeBuild(rules);
 await cp("assets/filters/NOTICE.txt", path.join(output, "assets/FILTER_NOTICES.txt"));
-console.log(
-  `Android domain filter: ${domains.deny.length} block rules, ${domains.allow.length} allow rules.`,
-);
 const run = (exe, args) =>
   execFileSync(process.platform === "win32" ? exe : exe.replace(/\.exe$/, ""), args, {
     stdio: "inherit",

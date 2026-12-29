@@ -12,6 +12,8 @@
     "dev": "node scripts/build-shader-frame.mjs && vite --host 0.0.0.0",
     "build": "node scripts/build-shader-frame.mjs && vite build",
     "web": "node scripts/serve-web.mjs",
+    "mcp": "cargo run --quiet --locked --release --manifest-path native/siam-mcp/Cargo.toml",
+    "test:rust": "cargo test --locked --manifest-path native/siam-build/Cargo.toml && cargo test --locked --manifest-path native/siam-mcp/Cargo.toml && node tests/native-build.mjs",
     "test:research": "node tests/ui-research.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "start": "npm run build && electron .",
