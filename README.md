@@ -4,6 +4,8 @@
 
 Siam es un navegador de código abierto para Windows y Android. Personaliza tu espacio y usa la isla flotante para controlar música, consultar tareas o convertir unidades sin dejar la página.
 
+El servidor MCP y las herramientas de compilación de filtros y sumas están escritos en Rust. El navegador sigue usando Electron, React y Android WebView. Para trabajar con los módulos nativos instala Rust estable y Cargo, ejecuta `npm run test:rust` y consulta la [guía de distribución](docs/DISTRIBUTION.md).
+
 ## Siam 0.32.0 · Beta · Pestañas en espera y Studio MCP en Rust
 
 [Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.32.0/Siam-0.32.0-windows.zip) · [Android beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.32.0/Siam-0.32.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.32.0/Siam-0.32.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.32.0/SHA256SUMS.txt) · [Crear y compartir tableros](community/README.md)

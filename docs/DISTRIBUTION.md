@@ -1,5 +1,7 @@
 # Distribución de Siam 0.15
 
+Instala Rust estable y Cargo para generar los filtros del APK y las sumas de distribución. Ejecuta `npm run test:rust` para comparar el resultado con las listas de referencia.
+
 La distribución alfa se prepara en runners nativos de Windows x64, Linux x64, macOS Intel y macOS Apple Silicon. La release v0.15.0 reúne nueve paquetes y un manifiesto SHA-256. Los formatos son EXE/ZIP, AppImage/DEB/tar.gz y DMG/ZIP para cada arquitectura Mac.
 
 El flujo Publish Siam packages se inicia al integrar cambios en main. Primero prepara un borrador asociado al commit exacto; cada plataforma ejecuta las pruebas, compila su paquete y verifica sus hashes antes de adjuntarlo directamente al borrador. La publicación final exige las nueve descargas y los cuatro manifiestos. No depende del almacenamiento de artefactos de Actions, no sustituye archivos publicados y rechaza una versión con release publicada o con archivos ya adjuntos. Un borrador alfa vacío puede recuperarse para el nuevo commit. Para una versión nueva deben cambiarse package.json, package-lock.json y sus notas de versión.
