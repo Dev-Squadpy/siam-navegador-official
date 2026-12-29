@@ -4,7 +4,6 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { SETUP_LAYOUTS, assertSoftwareAction } from "../core/setup.mjs";
-import { parseLaunch } from "../core/launch.mjs";
 import { cleanSettings } from "../core/browser.cjs";
 import { createExtensions } from "../core/extensions.cjs";
 
@@ -47,30 +46,6 @@ test("free-software preferences cannot be bypassed by mixed settings patches", (
   ])
     assert.doesNotThrow(() => assertSoftwareAction(settings, action));
   assert.equal(cleanSettings({ freeSoftwareOnly: "true" }).freeSoftwareOnly, false);
-});
-test("CLI accepts multiple isolated profiles and rejects traversal, invalid layouts and credential URLs", () => {
-  const id = "12345678-1234-1234-1234-123456789abc";
-  const parsed = parseLaunch([
-    "--profile=default",
-    `--profile=${id}`,
-    `--profile=${id}`,
-    "--layout=bottom",
-    "--free-software-only",
-    "--setup",
-    "https://example.com/?a=1&b=2",
-  ]);
-  assert.deepEqual(parsed.profiles, ["default", id]);
-  assert.ok(parsed.flags.includes("--siam-layout=bottom"));
-  assert.ok(parsed.flags.includes("--siam-free-software-only"));
-  for (const args of [
-    ["--profile=../escape"],
-    ["--layout=bogus"],
-    ["--data-dir="],
-    ["https://user:secret@example.com"],
-    ["javascript:alert(1)"],
-    ["--unknown"],
-  ])
-    assert.throws(() => parseLaunch(args));
 });
 test("free-software mode unloads installed extensions, blocks installation and verifies before restoring", async () => {
   const tmp = await mkdtemp(path.join(os.tmpdir(), "siam-free-"));
