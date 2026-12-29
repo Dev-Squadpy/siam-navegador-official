@@ -16,6 +16,8 @@ Los perfiles independientes se crean en **Gestionar espacios**. Pueden abrirse s
 
 ## Terminal
 
+El lanzador necesita Rust estable y Cargo. La primera ejecución compila el binario.
+
 ```powershell
 npm run siam -- --list-profiles
 npm run siam -- --profile=default --layout=left --setup
