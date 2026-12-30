@@ -20,7 +20,7 @@ export function Dock({ state, act, id, pick }) {
       </button>
       {pins.map((k) => (
         <button key={k} type="button" aria-pressed={id === k} onClick={() => pick(k)}>
-          {WIDGETS[k]}
+          {{ calc: "Calcular", focus: "Enfoque", metric5: "Lectura" }[k] || WIDGETS[k]}
         </button>
       ))}
     </div>

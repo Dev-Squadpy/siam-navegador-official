@@ -57,7 +57,17 @@ fn style_ok(style: &Value, cat: &Value) -> bool {
         }),
         "widgetPack" => matches!(
             v.as_str(),
-            Some("Glass" | "Cyberpunk" | "Pixel" | "Zen" | "Developer" | "Cozy")
+            Some(
+                "Glass"
+                    | "Cyberpunk"
+                    | "Pixel"
+                    | "Zen"
+                    | "Developer"
+                    | "Cozy"
+                    | "Mono"
+                    | "Trip"
+                    | "Desk"
+            )
         ),
         "wideWidgets" => v.as_array().is_some_and(|ids| {
             ids.len() <= 77

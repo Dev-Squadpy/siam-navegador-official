@@ -72,7 +72,17 @@ export const catalog = Object.entries(packs).map(([name, widgets], i) =>
     style: {
       widgetPack: name,
       studioLayout: ["bento", "grid", "masonry"][i % 3],
-      studioTint: ["#99bdeb", "#a088f5", "#ffc896", "#b7e5bb", "#8ad8e9", "#ffc1b4"][i],
+      studioTint: [
+        "#99bdeb",
+        "#a088f5",
+        "#ffc896",
+        "#b7e5bb",
+        "#8ad8e9",
+        "#ffc1b4",
+        "#d2d4dc",
+        "#9ce5d2",
+        "#ffa18b",
+      ][i],
       wideWidgets: [widgets[0]],
     },
   }),

@@ -152,5 +152,76 @@
       "widgetPack": "Cozy",
       "wideWidgets": []
     }
+  },
+  {
+    "schema": 1,
+    "name": "Mono",
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "widgets": [
+      "clock",
+      "notes",
+      "metric5",
+      "focus"
+    ],
+    "style": {
+      "studioLayout": "bento",
+      "studioRadius": 24,
+      "studioBlur": 16,
+      "studioOpacity": 90,
+      "studioTint": "#d2d4dc",
+      "studioFont": "inherit",
+      "widgetPack": "Mono",
+      "wideWidgets": []
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Trip",
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "widgets": [
+      "weather",
+      "metric2",
+      "metric6",
+      "world"
+    ],
+    "style": {
+      "studioLayout": "grid",
+      "studioRadius": 24,
+      "studioBlur": 16,
+      "studioOpacity": 90,
+      "studioTint": "#9ce5d2",
+      "studioFont": "inherit",
+      "widgetPack": "Trip",
+      "wideWidgets": []
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Desk",
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "widgets": [
+      "metric8",
+      "metric9",
+      "tracker",
+      "tasks"
+    ],
+    "style": {
+      "studioLayout": "masonry",
+      "studioRadius": 24,
+      "studioBlur": 16,
+      "studioOpacity": 90,
+      "studioTint": "#ffa18b",
+      "studioFont": "inherit",
+      "widgetPack": "Desk",
+      "wideWidgets": [
+        "metric8"
+      ]
+    }
   }
 ]

@@ -40,15 +40,15 @@ export const modules = {
   },
 };
 export const packs = {
-  Mono: ["clock", "notes", "metric5", "focus"],
-  Trip: ["weather", "metric2", "metric6", "world"],
-  Desk: ["metric8", "metric9", "tracker", "tasks"],
   Glass: ["world", "weather", "agenda", "audio", "battery"],
   Cyberpunk: ["network", "transfers", "tabs", "audio", "palette"],
   Pixel: ["pet", "game", "aquarium", "photos"],
   Zen: ["clock", "focus", "ambient", "habits", "countdown"],
   Developer: ["tracker", "snippets", "json", "local", "trending", "qr", "palette"],
   Cozy: ["notes", "tasks", "pet", "sketch", "flash", "calc"],
+  Mono: ["clock", "notes", "metric5", "focus"],
+  Trip: ["weather", "metric2", "metric6", "world"],
+  Desk: ["metric8", "metric9", "tracker", "tasks"],
 };
 export function cleanStudio(input) {
   return {

@@ -378,6 +378,36 @@ export default function Universe({ state, act, navigate, compact = false }) {
             ))}
           </div>
           <div role="status">{message}</div>
+          {page === 1 && !limited && (
+            <button
+              onClick={() => {
+                try {
+                  const design = board(code.trim() ? JSON.parse(code) : draft);
+                  if (
+                    !window.confirm(
+                      "Abrir en GitHub un borrador público con el diseño «" +
+                        design.name +
+                        "» y el autor " +
+                        design.author +
+                        "? Revisa los datos antes de enviarlo.",
+                    )
+                  )
+                    return;
+                  ref.current.close();
+                  navigate(
+                    "https://github.com/Dev-Squadpy/siam-navegador-official/issues/new?title=" +
+                      encodeURIComponent("Studio · " + design.name) +
+                      "&body=" +
+                      encodeURIComponent(JSON.stringify(design, null, 2)),
+                  );
+                } catch {
+                  tell("Revisa el JSON del diseño");
+                }
+              }}
+            >
+              Proponer diseño en GitHub <ArrowUpRight size={15} />
+            </button>
+          )}
           {page === 0 ? (
             <>
               {mobile && (

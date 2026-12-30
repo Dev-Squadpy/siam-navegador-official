@@ -742,3 +742,25 @@
     padding-inline: 20px;
   }
 }
+
+.app .activity-slot .activity-island:has(.widgetdock) .activity-details {
+  max-height: min(520px, 77dvh);
+}
+.app .activity-island .widgetdock .si-studio article:has(.measure) {
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  border: 0;
+}
+.app .activity-slot .activity-island:has(.widgetdock) .si-deck footer {
+  position: sticky;
+  bottom: 0;
+  background: #000;
+  z-index: 2;
+}
+.app .activity-island .si-deck .dockrail button {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
