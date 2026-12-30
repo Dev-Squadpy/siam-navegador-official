@@ -28,7 +28,7 @@ jobs:
           npm run dist:android
       - name: Boot isolated device and test signed beta
         run: bash tests/android-island/run.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android-island
