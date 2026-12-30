@@ -6,6 +6,7 @@ import { HomeDashboard } from "./productivity";
 import { WIDGETS } from "../core/appearance.mjs";
 import { mobile, studioRequest } from "./mobile-bridge";
 import "./floating.css";
+import { Dock } from "./Dock";
 function QuickAdd({ id, state, act }) {
   const [message, setMessage] = useState("");
   const [key, label, limit, length] = {
@@ -76,7 +77,19 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
       ...Object.keys(WIDGETS),
     ]),
   ].filter((k) => Object.hasOwn(WIDGETS, k));
-  const [id, pick] = useState(ids[0]);
+  const [id, pick] = useState(() => {
+    try {
+      const recent = sessionStorage.getItem("siam-last-widget");
+      return ids.includes(recent) ? recent : ids[0];
+    } catch {
+      return ids[0];
+    }
+  });
+  React.useEffect(() => {
+    try {
+      sessionStorage.setItem("siam-last-widget", id);
+    } catch {}
+  }, [id]);
   function move(n) {
     pick(ids[(ids.indexOf(id) + n + ids.length) % ids.length]);
   }
@@ -118,6 +131,7 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
           <Minus />
         </button>
       </nav>
+      <Dock {...{ state, act, id, pick }} />
       <main key={id}>
         {["tasks", "notes", "agenda", "habits"].includes(id) && (
           <QuickAdd id={id} state={state} act={act} />

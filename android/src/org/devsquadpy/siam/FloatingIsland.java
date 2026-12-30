@@ -35,6 +35,7 @@ public final class FloatingIsland extends Service {
  owner=new WeakReference<>(activity);
  if(current==null||current.saved==null)return false;
  current.fold();
+ current.saved.evaluateJavascript("window.dispatchEvent(new CustomEvent('siam-floating',{detail:false}))",null);
  activity.home=current.saved;activity.nativePort=current.port;activity.studio=current.host;
  ((MutableContextWrapper)activity.home.getContext()).setBaseContext(activity);
  current.saved=null;current.port=null;current.host=null;
@@ -50,6 +51,7 @@ public final class FloatingIsland extends Service {
  private void take(MainActivity activity){
  saved=activity.home;port=activity.nativePort;host=activity.studio;
  activity.root.removeView(saved);
+ if(board==null)saved.evaluateJavascript("window.dispatchEvent(new CustomEvent('siam-floating',{detail:'sleep'}))",null);
  saved.setWebChromeClient(new WebChromeClient(){
    @Override public boolean onShowFileChooser(WebView view,ValueCallback<android.net.Uri[]> callback,FileChooserParams params){
      if(view!=board||!view.hasWindowFocus())return false;
@@ -118,6 +120,7 @@ public final class FloatingIsland extends Service {
    else try{
      current.startActivity(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
      current.fold();
+ current.saved.evaluateJavascript("window.dispatchEvent(new CustomEvent('siam-floating',{detail:false}))",null);
    }catch(RuntimeException err){
      channel.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("error",true).toString()));
      return true;
@@ -144,7 +147,7 @@ public final class FloatingIsland extends Service {
  card.removeView(board);
  MainActivity a=owner.get();
  if(a!=null&&board==a.home)a.root.addView(board,new FrameLayout.LayoutParams(-1,-1));
- board.evaluateJavascript("window.dispatchEvent(new CustomEvent('siam-floating',{detail:false}))",null);
+ board.evaluateJavascript("window.dispatchEvent(new CustomEvent('siam-floating',{detail:"+(board==saved?"'sleep'":"false")+"}))",null);
  board=null;expanded=false;
  params.flags|=WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
  if(attached)wm.updateViewLayout(card,params);
@@ -158,7 +161,7 @@ public final class FloatingIsland extends Service {
  android.util.DisplayMetrics metrics=getResources().getDisplayMetrics();
  params.flags&=~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
  params.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
- card.addView(board,new LinearLayout.LayoutParams(Math.min(dp(420),metrics.widthPixels-dp(34)),Math.min(dp(490),metrics.heightPixels-dp(135))));
+ card.addView(board,new LinearLayout.LayoutParams(Math.min(dp(420),metrics.widthPixels-dp(34)),Math.max(dp(120),Math.min(dp(430),metrics.heightPixels-dp(125)))));
  board.evaluateJavascript("window.dispatchEvent(new CustomEvent('siam-floating',{detail:true}))",null);
  expanded=true;
  }
@@ -190,14 +193,15 @@ public final class FloatingIsland extends Service {
             int battery=getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
             String charge=battery>=0&&battery<=100?battery+" %":"";
             String focus=String.format(Locale.ROOT,"%02d:%02d",left/60,left%60);
-            headline.setText((pet?"ฅ  ":"●  ")+(left>0?focus:time)+"   "+charge+(expanded?"  ⌃":"  ⌄"));
+            headline.setText((pet?"ฅ  ":expanded?"":"•  ")+(left>0?focus:time)+"   "+charge+(expanded?"  ⌃":"  ⌄"));
+            headline.setContentDescription(headline.getText()+(expanded?" Contraer":" Expandir"));
             handler.postDelayed(this,left>0?1000:60000-System.currentTimeMillis()%60000);
         }
     };
     private TextView label(LinearLayout parent,String name,int color,View.OnClickListener action){
         TextView t=new TextView(this);
         t.setGravity(Gravity.CENTER);
-        t.setTextSize(14); t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTextSize(14);t.setLetterSpacing(.015f);t.setSingleLine(true);t.setIncludeFontPadding(false);t.setContentDescription("Isla de Siam"); t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setText(name); t.setTextColor(color);t.setPadding(dp(10),0,dp(10),0);
         t.setMinHeight(dp(44));
         if(action!=null)t.setOnClickListener(action);
@@ -205,10 +209,10 @@ public final class FloatingIsland extends Service {
     }
     private void display(){
         if(!Settings.canDrawOverlays(this)){stopSelf();return;}
-        GradientDrawable bg=new GradientDrawable();bg.setColor(0xff08090d);
+        GradientDrawable bg=new GradientDrawable();bg.setColor(0xff090a0d);
         float a=edge&&!bottom?0:dp(24), b=edge&&bottom?0:dp(24);
         bg.setCornerRadii(new float[]{a,a,a,a,b,b,b,b});
-        card.setBackground(bg);
+        card.setBackground(bg);card.setClipToOutline(true);card.setElevation(dp(6));
         params.gravity=Gravity.CENTER_HORIZONTAL|(bottom?Gravity.BOTTOM:Gravity.TOP);
         params.y=edge?0:dp(10);
         try{

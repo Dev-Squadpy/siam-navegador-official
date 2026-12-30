@@ -25,7 +25,7 @@ export function board(input) {
   if (
     !Array.isArray(widgets) ||
     !widgets.length ||
-    widgets.length > 65 ||
+    widgets.length > Object.keys(WIDGETS).length ||
     widgets.some((x) => typeof x !== "string" || !Object.hasOwn(WIDGETS, x))
   )
     throw Error("Elige tarjetas del catálogo");

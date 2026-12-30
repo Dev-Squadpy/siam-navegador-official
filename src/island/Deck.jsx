@@ -1,3 +1,7 @@
+import { Dock } from "../Dock";
+import { LayoutGrid } from "lucide-react";
+import { HomeDashboard } from "../productivity";
+import { WIDGETS } from "../../core/appearance.mjs";
 import { Listen } from "./Listen";
 import { ScanLine } from "lucide-react";
 import { Voice } from "./Voice";
@@ -55,6 +59,7 @@ export function Skin({ still, edge }) {
   );
 }
 export function Deck({
+  launch,
   music,
   state,
   act,
@@ -86,8 +91,10 @@ export function Deck({
     enabled("focus") && ["Pomodoro", Timer],
     ["Tareas", ListChecks],
     ["Estante", FolderDown],
+    !locked && ["Dock", LayoutGrid],
     ["Más", Ellipsis],
   ].filter(Boolean);
+  const [id, pick] = useState(prefs.dockPins?.[0] || "calc");
   const [page, select] = useState(
       live[0]?.kind === "media" && enabled("media") ? "Música" : "Ahora",
     ),
@@ -149,7 +156,7 @@ export function Deck({
       data-page={name}
       onKeyDown={(e) => {
         if (
-          !e.target.closest("input,textarea,select") &&
+          !e.target.closest("input,textarea,select,.widgetdock") &&
           ["ArrowLeft", "ArrowRight"].includes(e.key)
         ) {
           e.stopPropagation();
@@ -157,7 +164,9 @@ export function Deck({
         }
       }}
       onTouchStart={(e) =>
-        (swipe.current = e.target.closest("input,textarea,select") ? null : e.touches[0].clientX)
+        (swipe.current = e.target.closest("input,textarea,select,.widgetdock")
+          ? null
+          : e.touches[0].clientX)
       }
       onTouchEnd={(e) => {
         if (swipe.current !== null) {
@@ -265,6 +274,43 @@ export function Deck({
               </button>
             </div>
           </>
+        ) : name === "Dock" && !locked ? (
+          <div className="widgetdock">
+            <select aria-label="Widget del dock" value={id} onChange={(e) => pick(e.target.value)}>
+              {Object.entries(WIDGETS).map(([k, n]) => (
+                <option key={k} value={k}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <Dock {...{ state, act, id, pick }} />
+            <HomeDashboard
+              key={id}
+              state={{
+                ...state,
+                settings: { ...prefs, homeWidgets: [id], wideWidgets: [], studioLayout: "grid" },
+              }}
+              clock={clock}
+              act={act}
+              open={(n) => go(n)()}
+              navigate={launch}
+            />
+            <div className="dockrail">
+              {["calendar", "media", "downloads"].map((k, i) => (
+                <button key={k} onClick={go(k)}>
+                  {["Agenda", "Convertir", "Descargas"][i]}
+                </button>
+              ))}
+              {(state.bookmarks || [])
+                .filter((b) => /^https?:\/\//.test(b.url))
+                .slice(0, 8)
+                .map((b, i) => (
+                  <button key={i} onClick={() => launch(b.url)}>
+                    {b.title || b.url}
+                  </button>
+                ))}
+            </div>
+          </div>
         ) : name === "Reconocer" ? (
           locked ? (
             <small>No disponible en esta sesión</small>

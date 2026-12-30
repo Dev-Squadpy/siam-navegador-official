@@ -99,3 +99,25 @@ pub extern "C" fn can_suspend(flags: u32, bulk: u32) -> bool {
     let protected = if bulk != 0 { 0xff } else { 0x1f };
     flags & protected == 0
 }
+
+#[no_mangle]
+pub extern "C" fn metric(id: i32, a: f64, b: f64) -> f64 {
+    if !a.is_finite() || !b.is_finite() || a < 0.0 || b < 0.0 {
+        return f64::NAN;
+    }
+    match id {
+        0 => a * (1.0 - b / 100.0),
+        1 => a * (1.0 + b / 100.0),
+        2 => a / b,
+        3 => a * b,
+        4 => a * 100.0 / b,
+        5 => a * 60.0 / b,
+        6 => a * b / 100.0,
+        7 => a * b / 1000.0,
+        8 => a * 8000.0 / b,
+        9 => a * b / 60.0,
+        10 => a / (b * b),
+        11 => a * 1000.0 / b,
+        _ => f64::NAN,
+    }
+}

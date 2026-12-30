@@ -83,7 +83,7 @@ export function Gadgets({
         menu ? (
           children
         ) : (
-          <Deck {...island} {...{ go, act, choose, state, shelf, setShelf, askAI }}>
+          <Deck launch={launch} {...island} {...{ go, act, choose, state, shelf, setShelf, askAI }}>
             {children}
           </Deck>
         )

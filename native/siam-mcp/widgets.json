@@ -63,5 +63,17 @@
   "habits": "Hábitos",
   "focus": "Concentración",
   "weather": "Clima",
-  "services": "Aplicaciones"
+  "services": "Aplicaciones",
+  "metric0": "Descuento",
+  "metric1": "Con impuestos",
+  "metric2": "Dividir cuenta",
+  "metric3": "Superficie",
+  "metric4": "Meta de ahorro",
+  "metric5": "Sesión de lectura",
+  "metric6": "Ruta",
+  "metric7": "Energía",
+  "metric8": "Tiempo de descarga",
+  "metric9": "Honorarios",
+  "metric10": "Densidad",
+  "metric11": "Ritmo de escritura"
 }

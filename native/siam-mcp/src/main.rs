@@ -8,7 +8,7 @@ fn tools() -> Value {
     {"name":"siam.widgets.preview","description":"List widget titles in a reviewed board","inputSchema":{"type":"object","properties":{"design":{"type":"object"}},"required":["design"],"additionalProperties":false}},
     {"name":"siam.widgets.configure","description":"Return a validated style change without installing it","inputSchema":{"type":"object","properties":{"design":{"type":"object"},"style":{"type":"object"}},"required":["design","style"],"additionalProperties":false}},
     {"name":"siam.tools.list","description":"Read the offline Siam widget catalog","inputSchema":{"type":"object","additionalProperties":false}},
-    {"name":"siam.widgets.create","description":"Propose a board for manual review in Siam Creator. Never installs.","inputSchema":{"type":"object","required":["name","widgets"],"properties":{"name":{"type":"string","maxLength":52},"widgets":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":65}},"additionalProperties":false}}
+    {"name":"siam.widgets.create","description":"Propose a board for manual review in Siam Creator. Never installs.","inputSchema":{"type":"object","required":["name","widgets"],"properties":{"name":{"type":"string","maxLength":52},"widgets":{"type":"array","items":{"type":"string"},"minItems":1,"maxItems":77}},"additionalProperties":false}}
     ])
 }
 
@@ -19,7 +19,7 @@ fn proposal(args: &Value, catalog: &Value) -> Option<Value> {
         || name.is_empty()
         || name.encode_utf16().count() > 52
         || name.chars().any(char::is_control)
-        || !(1..=65).contains(&widgets.len())
+        || !(1..=77).contains(&widgets.len())
     {
         return None;
     }
@@ -60,7 +60,7 @@ fn style_ok(style: &Value, cat: &Value) -> bool {
             Some("Glass" | "Cyberpunk" | "Pixel" | "Zen" | "Developer" | "Cozy")
         ),
         "wideWidgets" => v.as_array().is_some_and(|ids| {
-            ids.len() <= 65
+            ids.len() <= 77
                 && ids
                     .iter()
                     .all(|id| id.as_str().is_some_and(|s| cat.get(s).is_some()))

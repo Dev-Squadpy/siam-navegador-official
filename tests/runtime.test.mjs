@@ -51,3 +51,12 @@ test("Rust suspension policy covers every combination of tab protections", async
     assert.equal(canSuspend(tab, state, true), mask === 0);
   }
 });
+
+test("12 Rust widget calculations", () => {
+  const core = runtime();
+  [11.52, 12.48, 3, 48, 300, 180, 0.48, 0.048, 24000, 0.8, 0.75, 3000].forEach((expected, i) =>
+    assert.ok(Math.abs(core.metric(i, 12, 4) - expected) < 1e-8),
+  );
+  assert.ok(Number.isNaN(core.metric(12, 2, 3)));
+  assert.ok(Number.isNaN(core.metric(1, -1, 3)));
+});

@@ -468,7 +468,7 @@ function Tile({ id, state, clock, data, act, open, navigate }) {
   }
   if (id === "pet")
     return (
-      <button className="studio-pet" onClick={() => change(n + 1)}>
+      <button className="studio-pet" data-pose={n % 4} onClick={() => change(n + 1)}>
         <img src="./brand/siam.png" alt="Molly" />
         <span>
           {["Molly duerme · Tócala", "¡Miau!", "Hora de estirarse", "¿Nos concentramos?"][n % 4]}
@@ -755,7 +755,9 @@ export default function Studio(props) {
           </header>
           <div className="studio-body">
             <Suspense fallback={<small>Cargando…</small>}>
-              {Object.hasOwn(extras, id) ? (
+              {id.startsWith("metric") ? (
+                <Measure id={id} />
+              ) : Object.hasOwn(extras, id) ? (
                 <Extra {...props} id={id} />
               ) : (
                 <Tile {...props} id={id} />
@@ -789,5 +791,64 @@ function AudioLocal() {
       />
       {uri && <audio controls style={{ width: "100%" }} src={uri} />}
     </>
+  );
+}
+
+import { runtime } from "../core/runtime.mjs";
+const measures = [
+  ["Descuento", "Precio", "Descuento %", "", 120, 15],
+  ["Con impuestos", "Base", "Impuesto %", "", 100, 10],
+  ["Dividir cuenta", "Total", "Personas", "por persona", 60, 3],
+  ["Superficie", "Largo · m", "Ancho · m", "m²", 5, 4],
+  ["Meta de ahorro", "Ahorrado", "Objetivo", "%", 340, 500],
+  ["Sesión de lectura", "Páginas", "Páginas por hora", "min", 25, 40],
+  ["Ruta", "Distancia · km", "L/100 km", "L", 150, 6],
+  ["Energía", "Potencia · W", "Horas", "kWh", 60, 8],
+  ["Tiempo de descarga", "Archivo · GB", "Red · Mbps", "s", 2, 80],
+  ["Honorarios", "Tarifa por hora", "Minutos", "", 25, 90],
+  ["Densidad", "Puntos", "Lado · m", "por m²", 80, 4],
+  ["Ritmo de escritura", "Miles de palabras", "Palabras/min", "min", 2, 40],
+];
+function Measure({ id }) {
+  const i = Number(id.slice(6)),
+    [title, x, y, unit, u, v] = measures[i];
+  const [a, A] = useState(String(u)),
+    [b, B] = useState(String(v));
+  const core = runtime(),
+    result = core?.metric(i, +a, +b);
+  return (
+    <section
+      className="measure"
+      style={{ "--tone": ["#87ddbb", "#c0a9ff", "#ffc585", "#99d3ff"][i % 4] }}
+    >
+      <small>{title}</small>
+      <output aria-live="polite">
+        {!core
+          ? "WebAssembly no disponible"
+          : a !== "" && b !== "" && Number.isFinite(result)
+            ? result.toLocaleString("es", { maximumFractionDigits: 3 }) + " " + unit
+            : "—"}
+      </output>
+      <div>
+        <span>{x}</span>
+        <span>{y}</span>
+        <input
+          aria-label={x}
+          type="number"
+          min="0"
+          step="any"
+          value={a}
+          onChange={(e) => A(e.target.value)}
+        />
+        <input
+          aria-label={y}
+          type="number"
+          min="0"
+          step="any"
+          value={b}
+          onChange={(e) => B(e.target.value)}
+        />
+      </div>
+    </section>
   );
 }

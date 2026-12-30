@@ -663,3 +663,82 @@
 .si-deck .si-verses small {
   display: block;
 }
+
+.app .dockrail {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: thin;
+  max-width: 100%;
+  min-width: 0;
+}
+.app .dockrail button,
+.app .activity-island .si-deck .dockrail button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #e4e6ed;
+  background: #202227;
+  border: 0;
+  padding: 0 13px;
+  border-radius: 22px;
+  min-height: 36px;
+  white-space: nowrap;
+  font: 550 12px system-ui;
+  transition: background 0.18s;
+}
+.app .dockrail button[aria-pressed="true"],
+.app .activity-island .si-deck .dockrail button[aria-pressed="true"] {
+  background: #bbf1da;
+  color: #08231c;
+}
+.app .dockrail button:disabled {
+  opacity: 0.45;
+}
+.app .activity-slot[data-expanded="true"] .activity-island:has(.widgetdock) {
+  width: min(490px, 100%, calc(100vw - 12px)) !important;
+}
+.app .activity-island .si-deck:has(.widgetdock) .si-body {
+  height: auto;
+  max-height: min(55dvh, 410px);
+  overflow: auto;
+  display: block;
+}
+.widgetdock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.widgetdock .workspace-dashboard,
+.widgetdock .si-studio {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+.widgetdock .si-studio article > header {
+  display: none;
+}
+.widgetdock .workspace-dashboard article {
+  grid-column: 1 !important;
+  min-width: 0;
+}
+.app .activity-island .si-deck footer {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.app .activity-slot .activity-island .si-deck footer button {
+  min-width: 29px;
+  min-height: 36px;
+}
+@media (max-width: 440px) {
+  .app .activity-island .si-deck {
+    padding-inline: 20px;
+  }
+}
