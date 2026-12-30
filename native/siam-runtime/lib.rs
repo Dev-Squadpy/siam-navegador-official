@@ -91,3 +91,11 @@ pub extern "C" fn rank(kind: u32, motion: u32, remaining: f64) -> u32 {
 pub extern "C" fn accept_file(count: u32, total: f64, size: f64) -> bool {
     count < 8 && total >= 0. && size >= 0. && total + size <= 32_000_000.
 }
+
+// Bits: foreground, private, audible, loading, split, pinned, asleep, non-web.
+// A manual request preserves the existing ability to suspend a pinned tab.
+#[no_mangle]
+pub extern "C" fn can_suspend(flags: u32, bulk: u32) -> bool {
+    let protected = if bulk != 0 { 0xff } else { 0x1f };
+    flags & protected == 0
+}

@@ -1,3 +1,4 @@
+import { runtime } from "./runtime.mjs";
 export const NAVIGATION_LAYOUTS = [
   {
     id: "top",
@@ -119,16 +120,20 @@ export function navigationLayout(id) {
   if (!layout) throw Error("Disposición desconocida");
   return { ...layout.settings };
 }
+export function canSuspend(tab, state, bulk = false) {
+  if (!tab) return false;
+  const flags =
+    Number(tab.id === state.activeId) |
+    (!!tab.private << 1) |
+    (!!tab.audible << 2) |
+    (!!tab.loading << 3) |
+    (!!state.splitIds?.includes(tab.id) << 4) |
+    (!!tab.pinned << 5) |
+    (!!tab.suspended << 6) |
+    (!/^https?:/.test(tab.url) << 7);
+  const wasm = runtime();
+  return wasm ? Boolean(wasm.can_suspend(flags, Number(bulk))) : (flags & (bulk ? 255 : 31)) === 0;
+}
 export function suspendableTabs(state) {
-  return state.tabs.filter(
-    (t) =>
-      t.id !== state.activeId &&
-      !t.private &&
-      !t.pinned &&
-      !t.audible &&
-      !t.loading &&
-      !t.suspended &&
-      !state.splitIds?.includes(t.id) &&
-      /^https?:/.test(t.url),
-  );
+  return state.tabs.filter((t) => canSuspend(t, state, true));
 }

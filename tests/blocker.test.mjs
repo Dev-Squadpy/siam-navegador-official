@@ -120,3 +120,37 @@ test("EasyList blocks ads and provides CSS hiding with scriptlets excluded", asy
   assert.doesNotMatch(css, /set-constant|<script|eval\(/);
   assert.doesNotMatch(local.cosmeticCSS("https://other.test/"), /\.advert/);
 });
+
+test("packed rules preserve network and cosmetic decisions and recover from corruption", async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "siam-packed-"));
+  try {
+    const original = await loadBundledBlocker(undefined, null, async (bytes, meta) => {
+      await writeFile(path.join(dir, "filters.bin"), bytes);
+      await writeFile(path.join(dir, "filters.json"), JSON.stringify(meta));
+    });
+    const packed = await loadBundledBlocker(undefined, dir);
+    assert.ok(packed.status.precompiled);
+    assert.equal(original.ruleCount, packed.ruleCount);
+    for (const url of [
+      "https://google-analytics.com/ga.js",
+      "https://example.org/test.js",
+      "https://doubleclick.net/t",
+    ]) {
+      assert.equal(
+        packed.blocks(url, "https://example.org", "script"),
+        original.blocks(url, "https://example.org", "script"),
+      );
+    }
+    const tokens = { classes: ["ad-banner", "sponsor"] };
+    assert.equal(
+      packed.cosmeticCSS("https://example.org", tokens),
+      original.cosmeticCSS("https://example.org", tokens),
+    );
+    await writeFile(path.join(dir, "filters.bin"), "bad");
+    const fallback = await loadBundledBlocker(undefined, dir);
+    assert.equal(fallback.status.precompiled, false);
+    assert.equal(fallback.ruleCount, original.ruleCount);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

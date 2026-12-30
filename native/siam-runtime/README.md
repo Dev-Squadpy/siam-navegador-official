@@ -1,6 +1,6 @@
 # Núcleo portátil de Siam
 
-El módulo Rust comparte cálculos de fechas, conversiones, prioridades de actividades y límites del estante entre las interfaces. No importa funciones del sistema ni recibe textos, nombres de archivos o direcciones. Se instancia al primer uso. El navegador mantiene las operaciones anteriores como respaldo cuando WebAssembly está deshabilitado.
+El módulo Rust comparte cálculos de fechas, conversiones, prioridades de actividades y límites del estante y suspensión de pestañas entre las interfaces. No importa funciones del sistema ni recibe textos, nombres de archivos o direcciones. Se instancia al primer uso. El navegador mantiene las operaciones anteriores como respaldo cuando WebAssembly está deshabilitado.
 
 Para regenerar el módulo incluido en el repositorio desde la raíz:
 

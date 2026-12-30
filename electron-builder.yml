@@ -13,6 +13,8 @@ directories:
   output: release
 files:
   - dist/**
+  - artifacts/filters.bin
+  - artifacts/filters.json
   - electron/**
   - core/**
   - requirements-extraction.txt
