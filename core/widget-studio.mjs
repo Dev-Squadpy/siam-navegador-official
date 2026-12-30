@@ -24,6 +24,20 @@ export const modules = {
   aquarium: "Acuario",
   game: "Memoria",
   ...extras,
+  ...{
+    metric0: "Descuento",
+    metric1: "Con impuestos",
+    metric2: "Dividir cuenta",
+    metric3: "Superficie",
+    metric4: "Meta de ahorro",
+    metric5: "Sesión de lectura",
+    metric6: "Ruta",
+    metric7: "Energía",
+    metric8: "Tiempo de descarga",
+    metric9: "Honorarios",
+    metric10: "Densidad",
+    metric11: "Ritmo de escritura",
+  },
 };
 export const packs = {
   Glass: ["world", "weather", "agenda", "audio", "battery"],
@@ -32,6 +46,9 @@ export const packs = {
   Zen: ["clock", "focus", "ambient", "habits", "countdown"],
   Developer: ["tracker", "snippets", "json", "local", "trending", "qr", "palette"],
   Cozy: ["notes", "tasks", "pet", "sketch", "flash", "calc"],
+  Mono: ["clock", "notes", "metric5", "focus"],
+  Trip: ["weather", "metric2", "metric6", "world"],
+  Desk: ["metric8", "metric9", "tracker", "tasks"],
 };
 export function cleanStudio(input) {
   return {

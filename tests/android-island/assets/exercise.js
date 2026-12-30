@@ -17,6 +17,15 @@ window.testCard = async (id) => {
       throw Error(msg);
     },
     has = (s) => check(() => body().includes(s), s);
+  if (id.startsWith("metric")) {
+    await input("12", ".measure input");
+    await input("4", ".measure input:nth-of-type(2)");
+    await check(() => q(".measure output")?.textContent.trim().length > 0);
+    const before = q(".measure output").textContent;
+    await input("24", ".measure input");
+    await check(() => q(".measure output").textContent !== before);
+    return "OK";
+  }
   switch (id) {
     case "habits":
     case "agenda":

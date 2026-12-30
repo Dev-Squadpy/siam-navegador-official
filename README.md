@@ -1,6 +1,6 @@
 # Siam
 
-[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.34.md) · [Cambios](CHANGELOG.md)
+[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.35.md) · [Cambios](CHANGELOG.md)
 
 Siam es un navegador de código abierto para Windows y Android. Personaliza tu espacio y usa la isla flotante para controlar música, consultar tareas o convertir unidades sin dejar la página.
 
@@ -8,17 +8,19 @@ Siam usa [Rust y WebAssembly](native/siam-runtime/README.md) para fechas, conver
 
 El lanzador de perfiles (`npm run siam`), el servidor MCP y las herramientas de compilación de filtros y sumas están escritos en Rust. El navegador sigue usando Electron, React y Android WebView. Para trabajar con los módulos nativos instala Rust estable y Cargo, ejecuta `npm run test:rust` y consulta la [guía de distribución](docs/DISTRIBUTION.md).
 
-## Siam 0.34.0 · Beta · Filtros de escritorio y herramientas en Rust
+## Siam 0.35.0 · Beta · Dock y 12 calculadoras en Rust
 
-[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.34.0/Siam-0.34.0-windows.zip) · [Android beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.34.0/Siam-0.34.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.34.0/Siam-0.34.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.34.0/SHA256SUMS.txt) · [Crear y compartir tableros](community/README.md)
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.0/Siam-0.35.0-windows.zip) · [Android beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.0/Siam-0.35.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.0/Siam-0.35.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.0/SHA256SUMS.txt) · [Crear y compartir tableros](community/README.md)
 
-Windows usa una firma de prueba autofirmada y Android conserva la clave beta. El bloqueador de escritorio carga un índice preparado al compilar. En Windows puedes elegir perfiles con `siam-launch.exe` y utilizar el servidor opcional [MCP en Rust](native/siam-mcp/README.md). [Mediciones, firma y límites](docs/RELEASE-0.34.md).
+Windows usa una firma de prueba autofirmada y Android conserva la clave beta. El bloqueador de escritorio carga un índice preparado al compilar. En Windows puedes elegir perfiles con `siam-launch.exe` y utilizar el servidor opcional [MCP en Rust](native/siam-mcp/README.md). [Mediciones, firma y límites](docs/RELEASE-0.35.md).
 
 En Inicio abre **Studio**. Explora diseños en Store, configura un tablero en Creator o inicia hasta tres tareas independientes en Agent Lab. Pulsa la cápsula con la ventana cerrada para cambiar de widget o revisar los agentes. En Android abre **Store → Isla al salir de Siam** y concede el permiso de superposición. [Guía y límites por plataforma](docs/RELEASE-0.31.md).
 
-## Isla flotante · 65 widgets
+En la isla abre **Dock**, elige un widget y usa la chincheta. Se pueden fijar hasta seis. El menú incluye conversión multimedia, agenda, descargas y los primeros ocho marcadores web. En Inicio puedes elegir Lectura, Viaje o Trabajo durante la configuración. En Studio → Creator revisa el JSON y usa **Proponer diseño en GitHub** para enviar un borrador a revisión.
 
-El panel reúne 54 tarjetas de Studio y 11 widgets de inicio. Usa el selector o las flechas para cambiar de tarjeta. Desde **Agentes** puedes consultar hasta tres trabajos de la sesión. Las herramientas que necesitan una página, un archivo o un permiso pueden pedirte volver a la ventana principal.
+## Isla flotante · 77 widgets
+
+El panel reúne 66 tarjetas de Studio y 11 widgets de inicio. Usa el selector o las flechas para cambiar de tarjeta. Desde **Agentes** puedes consultar hasta tres trabajos de la sesión. Las herramientas que necesitan una página, un archivo o un permiso pueden pedirte volver a la ventana principal.
 
 | Plataforma | Mantener la isla al cerrar                                                                                                                                                          | Detenerla                                          |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
@@ -31,13 +33,13 @@ En la rama de desarrollo puedes crear tareas, eventos de 30 minutos, hábitos y 
 
 [Prueba de acciones en Android 15](https://github.com/Dev-Squadpy/siam-navegador-official/actions/runs/52310695931) · La prueba compila el APK de la rama, retira la actividad principal y comprueba operaciones y destinos. Usa un servidor de prueba compatible con la API de Ollama y eventos sintéticos de navegación. No evalúa la calidad de un modelo. Consulta el detalle en [las pruebas de la isla](tests/android-island/).
 
-[Prueba en Android 15](https://github.com/Dev-Squadpy/siam-navegador-official/actions/runs/52170019182) · En un emulador, la actividad se cerró y el servicio mostró las 65 tarjetas. El temporizador conservó su estado al contraer y abrir la isla. La prueba usa una firma temporal de instrumentación y no comprueba cada servicio externo.
+[Prueba en Android 15](https://github.com/Dev-Squadpy/siam-navegador-official/actions/runs/52773589887) · En un emulador, la actividad se cerró y el servicio mostró las 77 tarjetas. El temporizador conservó su estado al contraer y abrir la isla. La prueba usa una firma temporal de instrumentación y no comprueba cada servicio externo.
 
-## Widget Studio · 54 tarjetas
+## Widget Studio · 66 tarjetas
 
 Consulta el uso de memoria, organiza tus proyectos y revisa incidencias de GitHub desde la nueva pestaña. Los datos de GitHub y Hacker News se consultan bajo demanda. Las funciones de IA local requieren Ollama y un modelo instalado.
 
-En **Personalizar → Widgets**, elige tarjetas individuales o una de las seis colecciones. Aplicar una colección sustituye la selección. Arrastra las 54 tarjetas de Studio desde el tirador, cambia su ancho o usa las flechas para moverlas. Las tarjetas de estudio, el dibujo, el temporizador de proyecto, el color y los fragmentos se guardan localmente en el perfil. Evita guardar secretos en estos widgets. La galería dura una sesión. Studio se oculta en privado.
+En **Personalizar → Widgets**, elige tarjetas individuales o una de las seis colecciones. Aplicar una colección sustituye la selección. Arrastra las 66 tarjetas de Studio desde el tirador, cambia su ancho o usa las flechas para moverlas. Las tarjetas de estudio, el dibujo, el temporizador de proyecto, el color y los fragmentos se guardan localmente en el perfil. Evita guardar secretos en estos widgets. La galería dura una sesión. Studio se oculta en privado.
 
 En **Personalizar → Barras e islas** de Windows, activa la isla sobre otras ventanas y elige mantenerla al cerrar la ventana. La bóveda se bloquea y las pestañas siguen abiertas. Usa la bandeja para volver o salir por completo. Se excluyen las sesiones privadas, administradas, compartidas o con Tor. Como alternativa al servicio de Android, abre la isla y toca **Hacer flotante** para ver reloj, batería y un temporizador independiente de 25 minutos en dispositivos con Imagen en imagen.
 

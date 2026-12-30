@@ -274,6 +274,7 @@ function App() {
   useEffect(
     () =>
       window.bruma?.onShortcut((action) => {
+        if (["history", "downloads"].includes(action)) setPanel(action);
         if (action === "tools") setPanel("tools");
         if (action === "address") {
           addressRef.current?.focus();
@@ -426,9 +427,19 @@ function App() {
   useEffect(() => {
     const unsub = subscribe(setState);
     invoke("state").then(setState);
-    const timer = setInterval(() => setClock(new Date()), 1000);
+    let timer;
+    function clockMode(e) {
+      clearInterval(timer);
+      if (e?.detail !== "sleep") {
+        setClock(new Date());
+        timer = setInterval(() => setClock(new Date()), 1000);
+      }
+    }
+    clockMode();
+    if (mobile) window.addEventListener("siam-floating", clockMode);
     return () => {
       unsub();
+      window.removeEventListener("siam-floating", clockMode);
       clearInterval(timer);
     };
   }, []);
@@ -450,7 +461,7 @@ function App() {
       }
     }
     const off = window.bruma?.onFloating?.(show);
-    const event = (e) => show(e.detail === true);
+    const event = (e) => show(e.detail === "sleep" ? "sleep" : e.detail === true);
     if (mobile) window.addEventListener("siam-floating", event);
     return () => {
       off?.();
@@ -541,6 +552,36 @@ function App() {
   useEffect(() => {
     const handler = (e) => {
       if (e.defaultPrevented) return;
+      if (
+        !e.altKey &&
+        !e.shiftKey &&
+        (e.ctrlKey || e.metaKey) &&
+        !Object.values(settings?.shortcuts || {}).includes(e.key.toLowerCase())
+      ) {
+        const key = e.key.toLowerCase();
+        if (/^[1-9]$/.test(key)) {
+          e.preventDefault();
+          const t = state?.tabs.at(key === "9" ? -1 : Number(key) - 1);
+          if (t) act("activate", t.id);
+          return;
+        }
+        if (["pageup", "pagedown"].includes(key)) {
+          e.preventDefault();
+          act("cycle-tab", key === "pageup" ? -1 : 1);
+          return;
+        }
+        if (["h", "j"].includes(key)) {
+          e.preventDefault();
+          setPanel(key === "h" ? "history" : "downloads");
+          return;
+        }
+      }
+      if (e.key === "F6" || (e.altKey && e.key.toLowerCase() === "d")) {
+        e.preventDefault();
+        addressRef.current?.focus();
+        addressRef.current?.select();
+        return;
+      }
       if (e.key === "F12") {
         e.preventDefault();
         act("tool", { type: "inspect" });
@@ -604,7 +645,7 @@ function App() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [state?.activeId, settings?.shortcuts]);
+  }, [state?.activeId, state?.tabs, settings?.shortcuts]);
   useEffect(() => {
     if (!state) return;
     const bar = document.querySelector(".tab-strip");
@@ -852,6 +893,7 @@ function App() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
+  if (floating === "sleep") return null;
   if (floating)
     return tab.private || state.managed || state.tor?.enabled ? (
       <div>Isla pausada</div>
@@ -1494,7 +1536,7 @@ function App() {
           onClick={() => setPanel(null)}
         >
           <section
-            className={`drawer ${panel === "calendar" || panel === "weather" ? "planner-drawer" : ""} ${panel === "setup" ? "setup-drawer" : ""} ${panel === "assistant" ? "assistant-drawer" : ""} ${panel === "menu" ? "menu-drawer" : ""} ${panel === "media" ? "media-drawer" : ""} ${panel === "research" ? "research-drawer" : ""}`}
+            className={`drawer ${["calendar", "weather", "notes"].includes(panel) ? "planner-drawer full-planner" : ""} ${panel === "setup" ? "setup-drawer" : ""} ${panel === "assistant" ? "assistant-drawer" : ""} ${panel === "menu" ? "menu-drawer" : ""} ${panel === "media" ? "media-drawer" : ""} ${panel === "research" ? "research-drawer" : ""}`}
             role="dialog"
             aria-modal="true"
             aria-label={

@@ -35,6 +35,14 @@ public class IslandTest extends Instrumentation {
             shot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,file);
         }finally{shot.recycle();}
     }
+    void memory(String stage) throws Exception {
+        Thread.sleep(1400);
+        android.os.Debug.MemoryInfo mem=new android.os.Debug.MemoryInfo();
+        android.os.Debug.getMemoryInfo(mem);
+        Bundle stats=new Bundle();
+        stats.putString("memory",stage+" PSS_KiB="+mem.getTotalPss()+" private_dirty_KiB="+mem.getTotalPrivateDirty());
+        sendStatus(1,stats);
+    }
     void toggle(){runOnMainSync(()->pill.performClick());}
     public void onCreate(Bundle b){super.onCreate(b);start();}
     public void onStart(){
@@ -45,7 +53,7 @@ public class IslandTest extends Instrumentation {
             waitFor("document.querySelector('.app')");
             js("localStorage.setItem('bruma-preferences',JSON.stringify({settings:{setupComplete:true,historyDays:7,assistantEnabled:true,freeSoftwareOnly:false,theme:'forest',wallpaper:'aurora',notchShape:'edge',homeWidgets:['focus','world','pet','screen']}})); location.reload()");
             waitFor("document.querySelector('.focus-widget')");
-            capture("movil");
+            capture("movil");memory("home");
             js("window.dispatchEvent(new CustomEvent('siam-native-result',{detail:{type:'home',blocked:7,url:'https://example.org/',title:'Sitio QA',visits:{'example.org':125000}}}))");
             Thread.sleep(600);
             runOnMainSync(()->a.startForegroundService(new Intent().setClassName(pkg+".beta",pkg+".FloatingIsland").putExtra("shape","edge")));
@@ -55,14 +63,14 @@ public class IslandTest extends Instrumentation {
             runOnMainSync(a::finishAndRemoveTask);
             Thread.sleep(1800);
             if(!a.isDestroyed()||!pill.isShown())throw new Exception("Activity or overlay state");
-            capture("notch");
+            capture("notch");memory("folded");
             toggle();
-            waitFor("document.querySelector('.pocket select')?.options.length===65");
-            if(!home.isShown())throw new Exception("WebView not attached");
+            waitFor("document.querySelector('.pocket select')?.options.length===77");
+            if(!home.isShown())throw new Exception("WebView not attached");memory("expanded");
             js("window.pick=i=>{let s=document.querySelector('.pocket select');s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}));return s.value}");
             try(java.util.Scanner scan=new java.util.Scanner(getContext().getAssets().open("exercise.js"),"UTF-8").useDelimiter("\\A")){ js(scan.next()); }
             int failed=0;
-            for(int i=0;i<65;i++){
+            for(int i=0;i<77;i++){
                 String id=js("pick("+i+")");Thread.sleep(350);
                 waitFor("(!document.querySelector('.pocket [data-key]') || document.querySelector('.pocket [data-key]').dataset.key==="+id+") && document.querySelector('.pocket main article,.pocket main .dashboard-tools')?.offsetHeight>0 && !document.querySelector('.studio-body')?.innerText.includes('Cargando')");
                 if(i==0){
@@ -136,7 +144,7 @@ public class IslandTest extends Instrumentation {
             android.util.Log.i("SIAMQA","DOWNLOADS "+source);
             if(!source.contains("documentsui")&&!source.contains("downloads"))failed++;
             if(failed>0)throw new Exception("Failures "+failed);
-            out.putString("result","PASS 65");
+            out.putString("result","PASS 77");
             finish(Activity.RESULT_OK,out);
         }catch(Throwable e){out.putString("error",android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,out);}
     }

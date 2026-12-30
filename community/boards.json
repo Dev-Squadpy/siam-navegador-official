@@ -2,7 +2,14 @@
   {
     "schema": 1,
     "name": "Jardín de estudio",
-    "widgets": ["garden", "tasks", "focus", "flash", "habits", "notes"],
+    "widgets": [
+      "garden",
+      "tasks",
+      "focus",
+      "flash",
+      "habits",
+      "notes"
+    ],
     "author": "Siam",
     "version": "1.0.0",
     "permissions": [],
@@ -15,7 +22,15 @@
   {
     "schema": 1,
     "name": "Turno de noche",
-    "widgets": ["world", "github", "issues", "snippets", "cpu", "ram", "agents"],
+    "widgets": [
+      "world",
+      "github",
+      "issues",
+      "snippets",
+      "cpu",
+      "ram",
+      "agents"
+    ],
     "author": "Siam",
     "version": "1.0.0",
     "permissions": [],
@@ -23,6 +38,60 @@
       "widgetPack": "Developer",
       "studioLayout": "bento",
       "studioTint": "#938afa"
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Papel y tinta",
+    "widgets": [
+      "clock",
+      "notes",
+      "metric5",
+      "focus"
+    ],
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "style": {
+      "widgetPack": "Zen",
+      "studioLayout": "masonry",
+      "studioTint": "#bfc3cb"
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Escapada",
+    "widgets": [
+      "weather",
+      "metric2",
+      "metric6",
+      "world"
+    ],
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "style": {
+      "widgetPack": "Zen",
+      "studioLayout": "masonry",
+      "studioTint": "#9ce5d2"
+    }
+  },
+  {
+    "schema": 1,
+    "name": "Estudio independiente",
+    "widgets": [
+      "metric8",
+      "metric9",
+      "tracker",
+      "tasks"
+    ],
+    "author": "Siam",
+    "version": "1.0.0",
+    "permissions": [],
+    "style": {
+      "widgetPack": "Zen",
+      "studioLayout": "masonry",
+      "studioTint": "#ffa18b"
     }
   }
 ]

@@ -1,3 +1,4 @@
+import { catalog } from "../core/board-sdk.mjs";
 import { ControlCenter } from "./control-center";
 import { ECOSYSTEMS } from "../core/experience.mjs";
 import { ProfilePhoto } from "./quick-personalize";
@@ -124,6 +125,28 @@ export function Setup({ state, act, notify, desktop, open, close }) {
                   <small>{p.detail}</small>
                 </button>
               ))}
+            </div>
+          </fieldset>
+          <fieldset className="setup-fieldset">
+            <legend>Inicio rápido</legend>
+            <div className="pack-shelf">
+              {catalog.slice(-3).map((item, i) => (
+                <button
+                  key={item.name}
+                  aria-pressed={draft.widgetPack === item.name}
+                  onClick={() =>
+                    change({
+                      ...item.style,
+                      homeWidgets: item.widgets,
+                      dockPins: item.widgets.slice(0, 3),
+                      theme: ["paper", "forest", "dusk"][i],
+                    })
+                  }
+                >
+                  {["Lectura", "Viaje", "Trabajo"][i]}
+                </button>
+              ))}
+              <button onClick={() => change({ homeWidgets: [], dockPins: [] })}>Vacío</button>
             </div>
           </fieldset>
           <fieldset className="setup-fieldset">

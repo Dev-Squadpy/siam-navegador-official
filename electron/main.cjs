@@ -731,7 +731,14 @@ function makeView(tab) {
   });
   wc.on("before-input-event", (event, input) => {
     if (event.defaultPrevented) return;
-    if (input.type !== "keyDown" || !(input.control || input.meta)) return;
+    if (input.type !== "keyDown") return;
+    if (input.key === "F6" || (input.alt && input.key.toLowerCase() === "d")) {
+      event.preventDefault();
+      window.webContents.focus();
+      window.webContents.send("bruma:shortcut", "address");
+      return;
+    }
+    if (!(input.control || input.meta) || input.alt) return;
     const key = input.key.toLowerCase();
     if (key === "tab") {
       event.preventDefault();
@@ -749,6 +756,23 @@ function makeView(tab) {
       return;
     }
     const action = Object.keys(settings.shortcuts).find((a) => settings.shortcuts[a] === key);
+    if (!action && !input.shift && /^[1-9]$/.test(key)) {
+      event.preventDefault();
+      const target = tabs.at(key === "9" ? -1 : Number(key) - 1);
+      if (target) command("activate", target.id).catch(() => {});
+      return;
+    }
+    if (!action && !input.shift && ["pageup", "pagedown"].includes(key)) {
+      event.preventDefault();
+      command("cycle-tab", key === "pageup" ? -1 : 1).catch(() => {});
+      return;
+    }
+    if (!action && !input.shift && ["h", "j"].includes(key)) {
+      event.preventDefault();
+      window.webContents.focus();
+      window.webContents.send("bruma:shortcut", key === "h" ? "history" : "downloads");
+      return;
+    }
     if (!action) return;
     event.preventDefault();
     if (action === "newTab") {

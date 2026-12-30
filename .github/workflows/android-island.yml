@@ -3,7 +3,13 @@ on:
   workflow_dispatch:
   push:
     branches:
-      [test/android-island-031, native/rust-tools-033, native/compact-index, native/runtime-034]
+      [
+        test/android-island-031,
+        native/rust-tools-033,
+        native/compact-index,
+        native/runtime-034,
+        native/dock-035,
+      ]
 permissions:
   contents: read
 jobs:

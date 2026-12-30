@@ -336,3 +336,17 @@
     padding: 11px;
   }
 }
+
+.app .panel-backdrop .drawer.planner-drawer.full-planner {
+  position: fixed;
+  inset: 0;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border: 0;
+  border-radius: 0;
+  box-sizing: border-box;
+  padding-inline: max(16px, calc((100vw - 1280px) / 2));
+  overflow-y: auto;
+}

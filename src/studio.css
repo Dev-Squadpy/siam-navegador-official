@@ -396,3 +396,55 @@
   background: var(--accent);
   transform: rotate(var(--minute));
 }
+
+.measure {
+  padding: 15px;
+  border-radius: 20px;
+  color: #fafafa;
+  background:
+    radial-gradient(
+      ellipse at 105% -20%,
+      color-mix(in srgb, var(--tone) 34%, transparent),
+      transparent 65%
+    ),
+    #101114;
+}
+.measure output {
+  display: block;
+  font: 600 clamp(21px, 3vw, 30px) / 1.4 system-ui;
+  letter-spacing: -0.045em;
+  color: var(--tone);
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+.measure div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 11px;
+  color: #ccc;
+}
+.app .measure div input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: #ffffff14;
+  color: white;
+  border-radius: 11px;
+  padding: 9px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-pet img {
+    transition: transform 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.45);
+    transform-origin: 50% 85%;
+  }
+  .studio-pet[data-pose="1"] img {
+    transform: translateY(-6px) rotate(-12deg);
+  }
+  .studio-pet[data-pose="2"] img {
+    transform: scale(1.14, 0.82);
+  }
+  .studio-pet[data-pose="3"] img {
+    transform: rotate(15deg);
+  }
+}

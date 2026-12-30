@@ -45,4 +45,4 @@ timeout 320 adb shell am instrument -w test.siam/check.IslandTest | tee result |
 mkdir -p shots
 adb pull /sdcard/Android/data/org.devsquadpy.siam.beta/files/. shots/
 adb logcat -d -s SIAMQA:I > shots/checks.txt
-grep -q 'PASS 65' result || { adb logcat -d -s AndroidRuntime chromium | tail -70; exit 1; }
+grep -q 'PASS 77' result || { adb logcat -d -s AndroidRuntime chromium | tail -70; exit 1; }

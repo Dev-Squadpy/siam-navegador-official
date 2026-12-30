@@ -124,3 +124,34 @@
 .pocket .quick-add small:empty {
   display: none;
 }
+
+.app.dashboard-ui.pocket {
+  background: #090a0d;
+  gap: 6px;
+  padding: 5px 8px 10px;
+  color: #f6f6fa;
+  color-scheme: dark;
+}
+.pocket > nav select {
+  background: #191b20;
+  border-radius: 24px;
+  padding-inline: 12px;
+}
+.pocket > nav button:active,
+.pocket > footer button:active {
+  background: #303339;
+}
+.pocket > footer button {
+  color: #dbf9ed;
+  border-radius: 24px;
+}
+.pocket > main {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+@media (max-height: 340px) {
+  .pocket > .dockrail,
+  .pocket > footer {
+    display: none;
+  }
+}
