@@ -22,6 +22,10 @@ function extensionManifest(value, files) {
     "permissions",
     "icons",
     "short_name",
+    "version_name",
+    "homepage_url",
+    "minimum_chrome_version",
+    "default_locale",
     "author",
     "key",
   ];
@@ -38,6 +42,18 @@ function extensionManifest(value, files) {
     value.content_scripts.length > 16
   )
     throw Error("Se requieren scripts o CSS de contenido.");
+  if (
+    value.default_locale !== undefined &&
+    (typeof value.default_locale !== "string" ||
+      !/^[a-zA-Z0-9_-]{2,32}$/.test(value.default_locale) ||
+      !files.has("_locales/" + value.default_locale + "/messages.json"))
+  )
+    throw Error("Falta el idioma declarado.");
+  if (
+    value.homepage_url !== undefined &&
+    (typeof value.homepage_url !== "string" || !/^https:\/\//i.test(value.homepage_url))
+  )
+    throw Error("Página de extensión no admitida.");
   const matches = [];
   const asset = (p) =>
     typeof p === "string" && !/(^\/|\\|(^|\/)\.\.?($|\/)|:)/.test(p) && files.has(p);
@@ -181,6 +197,18 @@ async function readPackage(file) {
   }
   if (files.size !== names.size || [...files.values()].reduce((n, x) => n + x.length, 0) !== total)
     throw Error("Paquete incompleto.");
+  if (!files.has("manifest.json")) {
+    const prefix = [...files.keys()][0]?.split("/")[0] + "/";
+    if (
+      files.has(prefix + "manifest.json") &&
+      [...files.keys()].every((k) => k.startsWith(prefix))
+    ) {
+      const unwrapped = new Map([...files].map(([name, b]) => [name.slice(prefix.length), b]));
+      if ([...unwrapped.keys()].some((k) => /^meta-inf\//i.test(k)))
+        throw Error("No se admiten firmas XPI sin verificar.");
+      return reviewFiles(unwrapped);
+    }
+  }
   return reviewFiles(files);
 }
 function reviewFiles(files) {
@@ -202,7 +230,23 @@ function reviewFiles(files) {
       parsed.manifest_version = 3;
     files.set("manifest.json", Buffer.from(JSON.stringify(parsed)));
   }
+  // Only descriptive metadata and the store update endpoint are removed.
+  // Local extensions never contact an auto-updater or receive extra privileges.
+  if (Object.hasOwn(parsed, "update_url")) {
+    if (typeof parsed.update_url !== "string" || !/^https:\/\//i.test(parsed.update_url))
+      throw Error("Servicio de actualización no válido.");
+    delete parsed.update_url;
+    files.set("manifest.json", Buffer.from(JSON.stringify(parsed)));
+  }
   const metadata = extensionManifest(parsed, files);
+  const key = /^__MSG_([a-z_0-9]+)__$/i.exec(metadata.name);
+  if (key && parsed.default_locale) {
+    const messages = JSON.parse(
+      files.get("_locales/" + parsed.default_locale + "/messages.json").toString("utf8"),
+    );
+    const label = messages[key[1]]?.message;
+    if (typeof label === "string" && label.trim()) metadata.name = label.trim().slice(0, 100);
+  }
   const digest = crypto
     .createHash("sha256")
     .update(

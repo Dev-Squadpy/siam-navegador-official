@@ -8,6 +8,15 @@ Siam usa [Rust y WebAssembly](native/siam-runtime/README.md) para fechas, conver
 
 El lanzador de perfiles (`npm run siam`), el servidor MCP y las herramientas de compilación de filtros y sumas están escritos en Rust. El navegador sigue usando Electron, React y Android WebView. Para trabajar con los módulos nativos instala Rust estable y Cargo, ejecuta `npm run test:rust` y consulta la [guía de distribución](docs/DISTRIBUTION.md).
 
+## En pruebas · 0.35.1
+
+Abre **Dock → Resumen** para ver la semana, las tareas y la actividad. Toca la matriz de puntos para cambiar entre día, mes y año. Elige Menta, Atardecer o Grafito en los ajustes de la isla. En Android puedes mantener pulsado el botón junto a la dirección para cambiarlo y deslizar desde Atrás para consultar pestañas.
+
+- Perplexity se puede elegir como buscador. Las búsquedas que envíes a ese motor se procesan en su servicio.
+- Siam usa Rust para reconocer parámetros publicitarios en enlaces directos y calcular el progreso del calendario. El escudo de escritorio permite bloquear solicitudes de tipo ping y enviar la cabecera Sec-GPC de forma opcional.
+- En escritorio, importa extensiones de contenido compatibles desde perfiles Chromium o paquetes locales. Android acepta estilos de lectura con un único bloque CSS para sitios HTTPS concretos, sin scripts. Revisa el CSS y las direcciones antes de permitir la instalación. No se actualizan automáticamente.
+- La conexión de Windows necesita el cliente WARP configurado. Android abre los ajustes de VPN del dispositivo y muestra el estado comunicado por el sistema.
+
 ## Siam 0.35.0 · Beta · Dock y 12 calculadoras en Rust
 
 [Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.0/Siam-0.35.0-windows.zip) · [Android beta · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.0/Siam-0.35.0-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.0/Siam-0.35.0-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.0/SHA256SUMS.txt) · [Crear y compartir tableros](community/README.md)

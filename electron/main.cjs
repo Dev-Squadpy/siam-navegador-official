@@ -19,6 +19,7 @@ const { SETUP_LAYOUTS, assertSoftwareAction } = require("../core/setup.mjs");
 const { cleanSiteCSS, hexColor } = require("../core/workbench.mjs");
 const { createVPN, DOWNLOAD_URL } = require("../core/vpn.cjs");
 const vpn = createVPN();
+const { cleanLink, privateHeaders } = require("../core/shields.mjs");
 const { createActions } = require("../core/actions.cjs");
 const { parsePolicy, permitsURL, managedSettings } = require("../core/policy.cjs");
 const {
@@ -542,6 +543,7 @@ function openPocket() {
   window.webContents.send("bruma:floating", true);
   window.show();
   window.focus();
+  return true;
 }
 function layout() {
   const pair = splitIds?.every((id) => tabs.some((t) => t.id === id)) ? splitIds : null;
@@ -605,6 +607,17 @@ function configureSession(ses) {
       tabs.find((t) => views.get(t.id)?.webContents === wc),
     );
   });
+  ses.webRequest.onBeforeSendHeaders(
+    { urls: ["http://*/*", "https://*/*"] },
+    (details, callback) => {
+      callback({
+        requestHeaders: privateHeaders(
+          details.requestHeaders,
+          settings.privacySignal && !tor.enabled,
+        ),
+      });
+    },
+  );
   ses.webRequest.onBeforeRequest((details, callback) => {
     const tab = tabs.find((t) => views.get(t.id)?.webContents.id === details.webContentsId);
     // The initiator remains stable across redirects; exceptions belong to the top-level tab.
@@ -618,6 +631,7 @@ function configureSession(ses) {
     const blocked =
       (tor.enabled && torState.status !== "ready") ||
       !permitsURL(policy, details.url) ||
+      (settings.blockPings && !excepted && details.resourceType === "ping") ||
       (settings.blockTrackers &&
         !excepted &&
         settings.blockedDomains.some((domain) => {
@@ -916,7 +930,8 @@ function makeView(tab) {
   return view;
 }
 function navigate(tab, input) {
-  const url = navigationTarget(input, settings.searchEngine, settings.customSearchEngines);
+  const requested = navigationTarget(input, settings.searchEngine, settings.customSearchEngines);
+  const url = settings.cleanLinks ? cleanLink(requested) : requested;
   if (url !== "bruma://inicio" && !permitsURL(policy, url))
     throw Error("Destino bloqueado por política administrada.");
   if (tor.enabled && url !== "bruma://inicio" && torState.status !== "ready")

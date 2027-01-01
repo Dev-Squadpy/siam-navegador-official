@@ -1,4 +1,4 @@
-import { Dock } from "../Dock";
+import { Dock, Overview } from "../Dock";
 import { LayoutGrid } from "lucide-react";
 import { HomeDashboard } from "../productivity";
 import { WIDGETS } from "../../core/appearance.mjs";
@@ -94,7 +94,7 @@ export function Deck({
     !locked && ["Dock", LayoutGrid],
     ["Más", Ellipsis],
   ].filter(Boolean);
-  const [id, pick] = useState(prefs.dockPins?.[0] || "calc");
+  const [id, pick] = useState("");
   const [page, select] = useState(
       live[0]?.kind === "media" && enabled("media") ? "Música" : "Ahora",
     ),
@@ -275,8 +275,9 @@ export function Deck({
             </div>
           </>
         ) : name === "Dock" && !locked ? (
-          <div className="widgetdock">
+          <div className="widgetdock" data-dock-tone={prefs.dockTone}>
             <select aria-label="Widget del dock" value={id} onChange={(e) => pick(e.target.value)}>
+              <option value="">Resumen</option>
               {Object.entries(WIDGETS).map(([k, n]) => (
                 <option key={k} value={k}>
                   {n}
@@ -284,17 +285,21 @@ export function Deck({
               ))}
             </select>
             <Dock {...{ state, act, id, pick }} />
-            <HomeDashboard
-              key={id}
-              state={{
-                ...state,
-                settings: { ...prefs, homeWidgets: [id], wideWidgets: [], studioLayout: "grid" },
-              }}
-              clock={clock}
-              act={act}
-              open={(n) => go(n)()}
-              navigate={launch}
-            />
+            {!id ? (
+              <Overview {...{ state, clock, pick }} />
+            ) : (
+              <HomeDashboard
+                key={id}
+                state={{
+                  ...state,
+                  settings: { ...prefs, homeWidgets: [id], wideWidgets: [], studioLayout: "grid" },
+                }}
+                clock={clock}
+                act={act}
+                open={(n) => go(n)()}
+                navigate={launch}
+              />
+            )}
             <div className="dockrail">
               {["calendar", "media", "downloads"].map((k, i) => (
                 <button key={k} onClick={go(k)}>

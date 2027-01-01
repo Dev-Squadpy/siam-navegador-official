@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import { activeIslandPlacement } from "../core/experience.mjs";
+import engines from "../core/search-engines.json" with { type: "json" };
 const source = (await readFile(new URL("../src/mobile-bridge.js", import.meta.url), "utf8"))
   .replace('import { activeIslandPlacement } from "../core/experience.mjs";', "")
+  .replace(/^import engines from .*$/m, "")
   .replace("export const mobile", "const mobile")
   .replaceAll("export async function", "async function")
   .replaceAll("export function", "function");
@@ -14,6 +16,7 @@ function host(href) {
   const window = { addEventListener: (type, fn) => events.set(type, fn), dispatchEvent() {} };
   const context = vm.createContext({
     window,
+    engines,
     location: new URL(href),
     URL,
     Promise,
@@ -38,7 +41,11 @@ test("Android bridge activates only on the bundled origin and accepts a top-fram
   h.events.get("message")({ source: {}, data: "siam-native-port", ports: [port] });
   assert.equal(port.onmessage, undefined);
   h.events.get("message")({ source: null, data: "siam-native-port", ports: [port] });
-  await h.api.openMobilePage("https://example.org", { toolbarPresentation: "dock" });
+  await h.api.openMobilePage("https://example.org", {
+    toolbarPresentation: "dock",
+    searchEngine: "perplexity",
+  });
+  assert.equal(h.sent[0].searchTemplate, "https://www.perplexity.ai/search?q={searchTerms}");
   assert.equal(h.sent[0].bottom, true);
   assert.equal(h.sent[0].url, "https://example.org/");
   assert.equal(h.sent[0].blockDomains, true);
@@ -49,7 +56,9 @@ test("Android bridge activates only on the bundled origin and accepts a top-fram
     { activityPlacement: "both" },
     true,
     deadline,
+    [{ name: "normal", css: "p{color:red}", sites: ["example.org"] }],
   );
+  assert.deepEqual(h.sent[1].readingStyles, []);
   assert.equal(h.sent[1].private, true);
   assert.equal(h.sent[1].activityPlacement, "off");
   assert.equal(h.sent[1].focusDeadline, 0);

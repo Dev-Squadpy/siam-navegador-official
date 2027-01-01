@@ -121,3 +121,53 @@ pub extern "C" fn metric(id: i32, a: f64, b: f64) -> f64 {
         _ => f64::NAN,
     }
 }
+
+// Four little-endian words hold a single ASCII name. Never pass page URLs to Wasm.
+#[no_mangle]
+pub extern "C" fn tracking_key(a: u32, b: u32, c: u32, d: u32, len: u32) -> u32 {
+    if len == 0 || len > 16 {
+        return 0;
+    }
+    let mut key = [0u8; 16];
+    for (chunk, word) in key.chunks_exact_mut(4).zip([a, b, c, d]) {
+        chunk.copy_from_slice(&word.to_le_bytes());
+    }
+    key.make_ascii_lowercase();
+    match &key[..len as usize] {
+        b"utm_source" | b"utm_campaign" | b"utm_medium" | b"utm_content" | b"utm_term"
+        | b"utm_id" | b"gclid" | b"fbclid" | b"msclkid" | b"ttclid" | b"twclid" | b"mc_cid"
+        | b"mc_eid" | b"igshid" | b"igsh" | b"yclid" | b"gbraid" | b"wbraid" => 1,
+        b"sig" | b"signature" | b"x-amz-signature" | b"x-goog-signature" | b"token"
+        | b"access_token" | b"code" | b"state" | b"oauth_signature" | b"policy" => 2,
+        _ => 0,
+    }
+}
+
+// Progress dots: local calendar units, valid for leap years and DST changes.
+#[no_mangle]
+pub extern "C" fn calendar_progress(
+    year: i32,
+    month: i32,
+    day: i32,
+    minute: i32,
+    period: i32,
+) -> i32 {
+    let date = ordinal(year, month, day);
+    if date == i32::MIN || year >= 2200 || !(0..1440).contains(&minute) {
+        return -1;
+    }
+    let (start, end) = match period {
+        0 => (date, date + 1),
+        1 => (
+            ordinal(year, month, 1),
+            if month == 12 {
+                ordinal(year + 1, 1, 1)
+            } else {
+                ordinal(year, month + 1, 1)
+            },
+        ),
+        2 => (ordinal(year, 1, 1), ordinal(year + 1, 1, 1)),
+        _ => return -1,
+    };
+    ((date - start) * 1440 + minute) * 1000 / ((end - start) * 1440)
+}

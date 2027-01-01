@@ -61,7 +61,13 @@ async function fetchTrace() {
   }
   return text;
 }
-function createVPN({ find = findBinary, exec = run, trace = fetchTrace, now = Date.now } = {}) {
+function createVPN({
+  find = findBinary,
+  exec = run,
+  trace = fetchTrace,
+  now = Date.now,
+  delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+} = {}) {
   let state = {
       provider: "Cloudflare WARP",
       status: "unknown",
@@ -80,7 +86,10 @@ function createVPN({ find = findBinary, exec = run, trace = fetchTrace, now = Da
   });
   async function inspect(binary) {
     const raw = (await exec(binary, ["status"])).replace(/\x1b\[[0-9;]*m/g, "");
-    if (/^(?:Status update:\s*)?Connected\s*$/im.test(raw)) {
+    if (
+      /^(?:Status update:\s*)?Connected\s*$/im.test(raw) &&
+      !/^(?:Status update:\s*)?Disconnected\b/im.test(raw)
+    ) {
       try {
         const text = await trace();
         const verified = /^warp=(on|plus)\s*$/m.test(text);
@@ -106,7 +115,7 @@ function createVPN({ find = findBinary, exec = run, trace = fetchTrace, now = Da
         ...state,
         verifiedUntil: 0,
         status:
-          /connecting/i.test(raw) && !/disconnected/i.test(raw)
+          /^(?:Status update:\s*)?(?:Re)?Connecting\b/im.test(raw) && !/disconnected/i.test(raw)
             ? "connecting"
             : /registration|register/i.test(raw)
               ? "setup"
@@ -148,7 +157,16 @@ function createVPN({ find = findBinary, exec = run, trace = fetchTrace, now = Da
           state = { ...state, status: "unknown", verifiedUntil: 0 };
           await exec(binary, ["disconnect"]);
         }
-        return { ...(await inspect(binary)), busy: false };
+        let result = await inspect(binary);
+        // WARP completes the handshake after CLI connect exits. Stop on a stable state.
+        if (action === "connect") {
+          for (const ms of [400, 800, 1600, 2400]) {
+            if (result.status !== "connecting") break;
+            await delay(ms);
+            result = await inspect(binary);
+          }
+        }
+        return { ...result, busy: false };
       } catch {
         state = {
           ...state,

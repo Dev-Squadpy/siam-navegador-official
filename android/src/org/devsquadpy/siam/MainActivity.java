@@ -142,6 +142,15 @@ public class MainActivity extends Activity {
                                     if("speak".equals(data.optString("kind"))&&hasWindowFocus()&&data.optString("value").length()<=2000){
                                         speak(data.optString("value"));
                                         port.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("value",true).toString()));
+                                    }else if(("vpn-status".equals(data.optString("kind"))||"vpn-settings".equals(data.optString("kind")))&&hasWindowFocus()&&!pageOpen){
+                                        android.net.ConnectivityManager cm=getSystemService(android.net.ConnectivityManager.class);
+                                        android.net.NetworkCapabilities caps=cm.getNetworkCapabilities(cm.getActiveNetwork());
+                                        boolean vpn=caps!=null&&caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN);
+                                        port.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("value",vpn).toString()));
+                                        if("vpn-settings".equals(data.optString("kind"))){
+                                            try{startActivity(new Intent(android.provider.Settings.ACTION_VPN_SETTINGS));}
+                                            catch(android.content.ActivityNotFoundException err){startActivity(new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS));}
+                                        }
                                     }else if("downloads".equals(data.optString("kind"))&&hasWindowFocus()){
                                         port.postMessage(new WebMessage(new JSONObject().put("type","studio").put("request",data.getInt("request")).put("value",true).toString()));
                                         startActivity(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS));
@@ -194,6 +203,10 @@ public class MainActivity extends Activity {
                             intent.putExtra("background",data.optString("background"));
                             intent.putExtra("foreground",data.optString("foreground"));
                             intent.putExtra("trackTime",!privateOpen&&data.optBoolean("trackTime",false));intent.putExtra("blockDomains",data.optBoolean("blockDomains",true));
+                            String styles=data.optString("readingStyles","[]");
+                            if(!privateOpen&&styles.length()<=64000)intent.putExtra("readingStyles",styles);
+                            String template=data.optString("searchTemplate","");
+                            if(template.length()<2000&&template.startsWith("https://")&&template.contains("{searchTerms}")&&SafeUrl.web(template.replace("{searchTerms}","test")))intent.putExtra("searchTemplate",template);
                             startActivityForResult(intent, 10);
                         } catch (Exception error) { ActivityDock.artwork=null; pageOpen=false; Toast.makeText(MainActivity.this,"No se pudo abrir la página",Toast.LENGTH_SHORT).show(); }
                     }

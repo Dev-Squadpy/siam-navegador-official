@@ -119,6 +119,8 @@ function browserRoots({
       ["Brave", path.join(local, "BraveSoftware", "Brave-Browser", "User Data"), "chromium"],
       ["Vivaldi", path.join(local, "Vivaldi", "User Data"), "chromium"],
       ["Opera", path.join(roaming, "Opera Software", "Opera Stable"), "chromium"],
+      ["Opera GX", path.join(roaming, "Opera Software", "Opera GX Stable"), "chromium"],
+      ["Chromium", path.join(local, "Chromium", "User Data"), "chromium"],
       ["Firefox", path.join(roaming, "Mozilla", "Firefox", "Profiles"), "firefox"],
     ];
   if (platform === "darwin") {
@@ -128,6 +130,7 @@ function browserRoots({
       ["Edge", path.join(root, "Microsoft Edge"), "chromium"],
       ["Brave", path.join(root, "BraveSoftware", "Brave-Browser"), "chromium"],
       ["Vivaldi", path.join(root, "Vivaldi"), "chromium"],
+      ["Opera", path.join(root, "com.operasoftware.Opera"), "chromium"],
       ["Firefox", path.join(root, "Firefox", "Profiles"), "firefox"],
     ];
   }
@@ -137,6 +140,7 @@ function browserRoots({
     ["Edge", path.join(config, "microsoft-edge"), "chromium"],
     ["Brave", path.join(config, "BraveSoftware", "Brave-Browser"), "chromium"],
     ["Vivaldi", path.join(config, "vivaldi"), "chromium"],
+    ["Opera", path.join(config, "opera"), "chromium"],
     ["Firefox", path.join(home, ".mozilla", "firefox"), "firefox"],
   ];
 }

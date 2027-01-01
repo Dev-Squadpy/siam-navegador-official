@@ -1,3 +1,4 @@
+import engines from "../core/search-engines.json" with { type: "json" };
 import { activeIslandPlacement } from "../core/experience.mjs";
 
 export const mobile =
@@ -28,7 +29,13 @@ if (mobile)
     };
     ready();
   });
-export async function openMobilePage(url, settings, privateMode = false, focusDeadline = 0) {
+export async function openMobilePage(
+  url,
+  settings,
+  privateMode = false,
+  focusDeadline = 0,
+  readingStyles = [],
+) {
   if (!mobile) return;
   const parsed = new URL(url);
   if (!/^https?:$/.test(parsed.protocol) || parsed.username || parsed.password)
@@ -55,6 +62,10 @@ export async function openMobilePage(url, settings, privateMode = false, focusDe
       private: privateMode === true,
       trackTime: !privateMode && !!settings.homeWidgets?.includes("screen"),
       blockDomains: settings.blockTrackers !== false,
+      readingStyles: privateMode || settings.freeSoftwareOnly ? [] : readingStyles,
+      searchTemplate:
+        settings.customSearchEngines?.find((e) => e.id === settings.searchEngine)?.url ||
+        (engines[settings.searchEngine] || engines.duckduckgo).url + "{searchTerms}",
       url: parsed.href,
       bottom:
         settings.toolbarPresentation === "dock" ||

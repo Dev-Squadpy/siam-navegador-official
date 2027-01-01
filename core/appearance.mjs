@@ -26,6 +26,7 @@ export const SURFACES = {
   menu: "Menú",
 };
 export const APPEARANCE_DEFAULTS = {
+  dockTone: "mint",
   dockPins: ["focus", "calc", "pet"],
   homeWidgets: [],
   ...cleanStudio({}),
@@ -83,6 +84,7 @@ export function cleanAppearance(input = {}, image = () => "") {
   return {
     ...cleanStudio(input),
     homeReadability: input.homeReadability === "glass" ? "glass" : "solid",
+    dockTone: ["sunset", "mono"].includes(input.dockTone) ? input.dockTone : "mint",
     dockPins: Array.isArray(input.dockPins)
       ? [
           ...new Set(

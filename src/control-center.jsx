@@ -41,6 +41,8 @@ export function SharingBanner({ sharing, act }) {
   );
 }
 import "./studio.css";
+import { mobile } from "./mobile-bridge";
+import MobileStyles from "./MobileStyles";
 export function ControlCenter({ section, state, tab, act, notify, onClose, desktop }) {
   const [exportProfile, chooseExport] = useState("");
   const [extensionSources, setExtensionSources] = useState(null);
@@ -329,7 +331,8 @@ export function ControlCenter({ section, state, tab, act, notify, onClose, deskt
           </p>
         </>
       )}
-      {section === "extensions" && (
+      {section === "extensions" && mobile && <MobileStyles {...{ state, tab }} />}
+      {section === "extensions" && !mobile && (
         <>
           <div className="control-title">
             <Puzzle />
@@ -374,10 +377,10 @@ export function ControlCenter({ section, state, tab, act, notify, onClose, deskt
             </p>
           )}
           <p className="drawer-intro">
-            Importa carpetas compatibles de Chrome, Opera o Firefox. Se admite Manifest V3 y estilos
-            de Firefox V2 con metadatos Gecko. Se admiten JavaScript/CSS de página y storage; no
-            background, APIs privilegiadas ni acceso a archivos. Solo en pestañas normales de este
-            espacio.
+            Chrome, Edge, Brave, Vivaldi y Opera · Elige una carpeta, un perfil o un ZIP de
+            contenido compatible con Manifest V3. También puedes revisar estilos de Firefox V2 con
+            metadatos Gecko. Solo pestañas normales. Se permiten scripts de página aislados, CSS y
+            almacenamiento local. Las actualizaciones son manuales.
           </p>
           <button
             className="primary-button full"
