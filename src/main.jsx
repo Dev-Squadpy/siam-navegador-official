@@ -1,4 +1,4 @@
-import HomePulse from "./HomePulse";
+import HomePulse, { PulseControls } from "./HomePulse";
 import { studioRequest } from "./mobile-bridge";
 import FloatingBoard from "./FloatingBoard";
 import { clearJobs } from "./agent-session";
@@ -1459,6 +1459,7 @@ function App() {
                       <LayoutGrid size={16} />
                       Widgets
                     </button>
+                    <PulseControls state={state} act={act} />
                     <Universe state={state} act={act} navigate={navigate} />
                     <button onClick={() => openPanel("personalize")}>
                       <SlidersHorizontal size={16} />
@@ -1472,7 +1473,9 @@ function App() {
                     )}
                   </div>
                 )}
-                {!tab.private && <HomePulse state={state} clock={clock} open={openPanel} />}
+                {!tab.private && (
+                  <HomePulse act={act} state={state} clock={clock} open={openPanel} />
+                )}
                 <HomeDashboard
                   state={state}
                   act={act}

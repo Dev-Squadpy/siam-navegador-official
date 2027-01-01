@@ -1,3 +1,4 @@
+import { pulseNames } from "./HomePulse";
 import React, { useState } from "react";
 import { packs, modules } from "../core/widget-studio.mjs";
 import { WIDGETS } from "../core/appearance.mjs";
@@ -11,12 +12,7 @@ export function WidgetCatalog({ settings, update }) {
     <div className="studio-catalog">
       <h3>Resumen de inicio</h3>
       <small>Estas tarjetas aparecen bajo el buscador, incluso con la isla apagada.</small>
-      {Object.entries({
-        week: "Esta semana",
-        todos: "Tareas completadas",
-        shield: "Bloqueos por sesión",
-        memo: "Última nota",
-      }).map(([key, title]) => (
+      {Object.entries(pulseNames).map(([key, title]) => (
         <button
           key={key}
           aria-pressed={pulse.includes(key)}

@@ -93,7 +93,7 @@ export function cleanAppearance(input = {}, image = () => "") {
           ),
         ].slice(0, 6)
       : ["focus", "calc", "pet"],
-    homePulse: ["week", "todos", "shield", "memo"].filter(
+    homePulse: ["week", "todos", "shield", "memo", "time", "next", "list"].filter(
       (k) => Array.isArray(input.homePulse) && input.homePulse.includes(k),
     ),
     homeWidgets: Array.isArray(input.homeWidgets)

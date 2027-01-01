@@ -14,7 +14,7 @@ El lanzador de perfiles (`npm run siam`), el servidor MCP y las herramientas de 
 
 ### Tu nueva pestaña
 
-Pulsa **Widgets** junto a Personalizar. En **Resumen de inicio**, activa Esta semana, Tareas completadas, Bloqueos por sesión o Última nota. Cada tarjeta abre su herramienta. El resumen se guarda por perfil, se oculta en privado y sigue funcionando con la isla apagada. En **Widget Studio** puedes buscar entre los 77 widgets y cambiar su distribución. Las tarjetas de Studio se pueden arrastrar y ampliar.
+Pulsa **Widgets** junto a Personalizar. En **Resumen de inicio**, activa Esta semana, Tareas completadas, Bloqueos por sesión o Última nota. Pulsa **Resumen** para cambiar de colección o añadir Próxima cita, Ritmo del día y Lista rápida. Puedes crear y completar tareas sin salir del inicio. El resumen se guarda por perfil, se oculta en privado y sigue funcionando con la isla apagada. En **Widget Studio** puedes buscar entre los 77 widgets y cambiar su distribución. Las tarjetas de Studio se pueden arrastrar y ampliar.
 
 ### Extensiones para Android
 

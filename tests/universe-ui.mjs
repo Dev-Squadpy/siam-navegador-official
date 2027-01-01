@@ -54,6 +54,13 @@ try {
     await p.reload();
     await p.locator(".pulse-dates [aria-current]").waitFor();
     assert.equal(await p.locator(".pulse-dates b").count(), 7);
+    await click("Resumen");
+    await p.locator(".pulse-editor").getByText("Mi día", { exact: true }).click();
+    await p.locator(".pulse-editor").getByText("Listo").click();
+    await p.getByLabel("Nueva tarea de inicio").fill("Revisar el tablero");
+    await p.getByLabel("Guardar tarea de inicio").click();
+    await p.locator(".pulse-list label").filter({ hasText: "Revisar el tablero" }).click();
+    await p.getByText("Pendientes · 0", { exact: true }).waitFor();
     await click("Studio");
     await p.locator(".uni-gallery article button").first().click();
     await p.getByLabel("Nombre del tablero").fill("Mis pruebas");
