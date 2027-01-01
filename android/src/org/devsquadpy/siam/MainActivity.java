@@ -163,6 +163,7 @@ public class MainActivity extends Activity {
                                 Intent service=new Intent(MainActivity.this,FloatingIsland.class);
                                 if(!data.optBoolean("enabled")){stopService(service);return;}
                                 overlay=service.putExtra("shape",data.optString("shape"))
+                                    .putExtra("side",data.optBoolean("side")).putExtra("mini",data.optBoolean("mini"))
                                     .putExtra("bottom",data.optBoolean("bottom")).putExtra("motion",data.optBoolean("motion"));
                                 if(!android.provider.Settings.canDrawOverlays(MainActivity.this))
                                     startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())),83);

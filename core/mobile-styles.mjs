@@ -48,6 +48,18 @@ export function validateStyle(style) {
     )
   )
     throw Error("Selecciona solo sitios HTTPS concretos.");
+  if (style.type === "script") {
+    if (typeof style.script !== "string" || !style.script.trim() || style.script.length > 32000)
+      throw Error("Script vacío o mayor de 32 KB.");
+    return {
+      name: style.name.trim(),
+      sites: [...new Set(style.sites.map((h) => h.toLowerCase()))],
+      type: "script",
+      script: style.script,
+      early: style.early === true,
+      ...(style.disabled === true ? { disabled: true } : {}),
+    };
+  }
   return {
     name: style.name.trim(),
     sites: [...new Set(style.sites.map((h) => h.toLowerCase()))],
@@ -66,7 +78,7 @@ export async function inspectStyle(bytes) {
       if (
         seen.size >= 32 ||
         seen.has(name.toLowerCase()) ||
-        !/^([a-z0-9_-]+\/)*[a-z0-9_.-]+\.(json|css|png|jpg|txt)$/i.test(name) ||
+        !/^([a-z0-9_-]+\/)*[a-z0-9_.-]+\.(json|css|js|png|jpg|txt)$/i.test(name) ||
         /^meta-inf\//i.test(name) ||
         originalSize > 128000 ||
         (total += originalSize) > 500000
@@ -147,8 +159,30 @@ export async function inspectStyle(bytes) {
     !Array.isArray(m.content_scripts) ||
     m.content_scripts.length !== 1
   )
-    throw Error("Se admite un bloque CSS o un filtro de dominios.");
+    throw Error("Usa un bloque de contenido o un filtro de dominios, sin permisos extra.");
   const c = m.content_scripts[0];
+  if (c?.js) {
+    if (
+      !allow(c, ["matches", "js", "run_at", "world", "all_frames"]) ||
+      !Array.isArray(c.matches) ||
+      !Array.isArray(c.js) ||
+      c.js.length > 8 ||
+      (c.world !== undefined && c.world !== "ISOLATED") ||
+      (c.all_frames !== undefined && c.all_frames !== false) ||
+      ![undefined, "document_start", "document_idle", "document_end"].includes(c.run_at)
+    )
+      throw Error("Se admiten scripts aislados sin CSS ni permisos adicionales.");
+    const script = c.js.map((key) => read(key, ".js")).join("\n;\n");
+    if (/\b(?:chrome|browser)\s*\./.test(script))
+      throw Error("Este script necesita APIs de extensión que WebView no ofrece.");
+    return validateStyle({
+      name,
+      type: "script",
+      early: c.run_at === "document_start",
+      script,
+      sites: c.matches.map((p) => /^https:\/\/([^/]+)\/\*$/.exec(p)?.[1]),
+    });
+  }
   if (
     !allow(c, ["matches", "css", "run_at"]) ||
     !Array.isArray(c.matches) ||

@@ -677,7 +677,7 @@ function NotchEditor({ settings: s, update, desktop }) {
           "Forma",
           { pill: "Isla flotante", edge: "Notch al borde", siamese: "Siamese Mode" },
         ],
-        notchSize: ["Tamaño", { mini: "Mini", normal: "Normal", wide: "Amplio" }],
+        notchSize: ["Tamaño", { mini: "Botón", normal: "Normal", wide: "Amplio" }],
         notchContent: [
           "Al contraer",
           { live: "Actividad", picture: "Solo imagen", clean: "Solo barra" },

@@ -65,7 +65,7 @@ public class BrowserActivity extends Activity {
             StringBuilder css=new StringBuilder();
             for(int i=0;i<Math.min(4,styles.length());i++){
                 org.json.JSONObject item=styles.getJSONObject(i);
-                if(item.optBoolean("disabled")||"block".equals(item.optString("type"))) continue;
+                if(item.optBoolean("disabled")||item.has("type")) continue;
                 org.json.JSONArray sites=item.getJSONArray("sites");
                 for(int n=0;n<sites.length();n++)if(uri.getHost().equalsIgnoreCase(sites.getString(n))){
                     String value=item.getString("css");
@@ -144,6 +144,27 @@ public class BrowserActivity extends Activity {
     private ProgressBar progress;
     private ActivityDock activityDock, secondaryDock;
     private void updateNavigation(){if(page==null)return;if(resumed)track(true);back.setEnabled(true);back.setContentDescription(page.canGoBack()?"Atrás":"Volver al inicio");forward.setEnabled(page.canGoForward());forward.setAlpha(page.canGoForward()?1f:0.35f);}
+    @Override public boolean onKeyShortcut(int key, android.view.KeyEvent event) {
+        if(page==null || event.getRepeatCount()!=0)return super.onKeyShortcut(key,event);
+        if(event.hasModifiers(android.view.KeyEvent.META_CTRL_ON)){
+            switch(key){
+                case android.view.KeyEvent.KEYCODE_L:
+                    collapseDocks();address.requestFocus();address.selectAll();return true;
+                case android.view.KeyEvent.KEYCODE_R:page.reload();return true;
+                case android.view.KeyEvent.KEYCODE_T:returnHome(privateSession()?"home":"new-tab");return true;
+                case android.view.KeyEvent.KEYCODE_W:returnHome("home");return true;
+                case android.view.KeyEvent.KEYCODE_TAB:returnHome("tabs");return true;
+                case android.view.KeyEvent.KEYCODE_D:if(!privateSession())returnHome("bookmark");return true;
+                case android.view.KeyEvent.KEYCODE_EQUALS:page.zoomIn();return true;
+                case android.view.KeyEvent.KEYCODE_MINUS:page.zoomOut();return true;
+            }
+        }
+        if(event.hasModifiers(android.view.KeyEvent.META_ALT_ON)){
+            if(key==android.view.KeyEvent.KEYCODE_DPAD_LEFT){goBack();return true;}
+            if(key==android.view.KeyEvent.KEYCODE_DPAD_RIGHT){if(page.canGoForward())page.goForward();return true;}
+        }
+        return super.onKeyShortcut(key,event);
+    }
     private void goBack(){if(collapseDocks())return;if(page!=null && page.canGoBack())page.goBack();else returnHome("home");}
     private long since;
     private String activeHost="";
@@ -362,6 +383,8 @@ public class BrowserActivity extends Activity {
         setContentView(root);
         if(android.os.Build.VERSION.SDK_INT >= 33)
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,this::goBack);
+        if(!privateSession()&&!ContentScripts.attach(page,getIntent().getStringExtra("readingStyles")))
+            Toast.makeText(this,"Scripts desactivados. Actualiza Android System WebView para usar el aislamiento.",Toast.LENGTH_LONG).show();
         page.loadUrl(url);
     }
     private boolean collapseDocks(){

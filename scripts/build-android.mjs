@@ -1,3 +1,4 @@
+import { webkitJars } from "./webkit.mjs";
 import tabTrack from "../core/tab-track.cjs";
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile, mkdir, readdir, cp, rm } from "node:fs/promises";
@@ -23,6 +24,7 @@ for (const dir of ["generated", "classes", "dex", "assets", "res/drawable-nodpi"
   await rm(generated, { recursive: true, force: true });
   await mkdir(path.join(output, dir), { recursive: true });
 }
+const jars = webkitJars(output);
 await writeFile(path.join(output, "assets", "tab-track.js"), "(" + tabTrack.toString() + ")()");
 await cp("dist", path.join(output, "assets", "web"), { recursive: true });
 await cp("public/brand/siam.png", path.join(output, "res/drawable-nodpi/siam.png"));
@@ -133,7 +135,7 @@ run(path.join(java, "bin/javac.exe"), [
   "-encoding",
   "UTF-8",
   "-classpath",
-  androidJar,
+  [androidJar, ...jars].join(path.delimiter),
   "-d",
   path.join(output, "classes"),
   ...(await files("android/src", ".java")),
@@ -149,6 +151,7 @@ run(path.join(java, "bin/java.exe"), [
   "29",
   "--output",
   path.join(output, "dex"),
+  ...jars,
   ...(await files(path.join(output, "classes"), ".class")),
 ]);
 const apk = unzipSync(await readFile(path.join(output, "resources.apk")));

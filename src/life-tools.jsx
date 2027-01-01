@@ -1,3 +1,4 @@
+import { runtime } from "../core/runtime.mjs";
 import { HabitHeatmap } from "./dashboard-widgets";
 import React, { useEffect, useState } from "react";
 import { Plus, Check, Trash2, Timer, ChevronLeft, ChevronRight } from "lucide-react";
@@ -169,9 +170,14 @@ export function FocusTimer({ data, act, privateMode }) {
     const timer = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(timer);
   }, []);
-  const seconds = data.focus.deadline
-    ? Math.max(0, Math.ceil((data.focus.deadline - now) / 1000))
-    : data.focus.seconds;
+  const seconds =
+    runtime()?.focus_remaining(
+      data.focus.deadline ? data.focus.deadline - now : NaN,
+      data.focus.seconds,
+    ) ??
+    (data.focus.deadline
+      ? Math.max(0, Math.ceil((data.focus.deadline - now) / 1000))
+      : data.focus.seconds);
   const patch = (focus) => act("organizer", { focus });
   return (
     <div className="life-tools">

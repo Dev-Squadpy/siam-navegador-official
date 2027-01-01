@@ -204,3 +204,46 @@ pub extern "C" fn widget_target(index: i32, delta: i32, count: i32) -> i32 {
         _ => -1,
     }
 }
+
+// Pack four weeks in calendar order; bit 27 is the current local date.
+#[no_mangle]
+pub extern "C" fn habit_record(mask: u32, today: i32, day: i32) -> u32 {
+    let age = today.saturating_sub(day);
+    if (0..28).contains(&age) {
+        mask | (1 << (27 - age))
+    } else {
+        mask
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn habit_run(mask: u32) -> u32 {
+    let recent = mask << 4;
+    (if recent.leading_zeros() == 1 {
+        recent << 1
+    } else {
+        recent
+    })
+    .leading_ones()
+}
+
+// Sizes are expressed in tracks. Avoid orphaned multi-column tiles on narrow phones.
+#[no_mangle]
+pub extern "C" fn pulse_span(columns: u32, requested: u32, needs_room: u32) -> u32 {
+    let tracks = columns.clamp(1, 6);
+    let minimum = if needs_room != 0 { 2 } else { 1 };
+    match requested {
+        3 => tracks,
+        2 => 2.min(tracks),
+        _ => minimum.min(tracks),
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn focus_remaining(delta_ms: f64, paused: u32) -> u32 {
+    if delta_ms.is_nan() {
+        return paused.min(86400);
+    }
+    let millis = delta_ms.clamp(0.0, 86400000.0) as u32;
+    (millis + 999) / 1000
+}

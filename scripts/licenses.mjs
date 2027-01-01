@@ -3,6 +3,8 @@ import path from "node:path";
 const lock = JSON.parse(await readFile("package-lock.json", "utf8"));
 const sections = [
   "Siam: third-party notices",
+  "AndroidX WebKit 1.16.0 (Android Open Source Project) and Kotlin stdlib 2.1.20 (JetBrains and contributors), Apache-2.0. https://developer.android.com/jetpack/androidx/releases/webkit https://github.com/JetBrains/kotlin",
+  await readFile("assets/apache-2.0.txt","utf8"),
   "Electron/Chromium notices are distributed alongside the executable as LICENSE.electron.txt and LICENSES.chromium.html.",
 ];
 let collected = 0;

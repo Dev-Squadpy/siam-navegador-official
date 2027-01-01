@@ -590,6 +590,7 @@ export function ActivityIsland({
   const cycle = (step) => {
     if (items.length) pin(items[(items.indexOf(current) + step + items.length) % items.length].id);
   };
+  const tiny = !expanded && prefs.notchSize === "mini";
   const bare = !expanded && ["picture", "clean"].includes(prefs.notchContent);
   const ordered = current ? [current] : [];
   const title = summary?.title || hour.format(clock);
@@ -633,7 +634,7 @@ export function ActivityIsland({
         )}
         <div className="activity-header">
           {" "}
-          {position === "side" && !expanded && !bare && (
+          {position === "side" && !expanded && !tiny && !bare && (
             <div className="orbit-rail">
               {[
                 current,
@@ -669,76 +670,93 @@ export function ActivityIsland({
           <button
             className="activity-summary"
             ref={trigger}
-            aria-label={bare ? "Abrir isla " + side : undefined}
+            aria-label={tiny || bare ? "Abrir isla " + side : undefined}
             aria-expanded={expanded}
             aria-controls={regionId}
             onClick={onToggle}
           >
-            {prefs.notchShape === "siamese" ? (
+            {tiny && !bare ? (
               <span
-                className="siam-pet"
-                aria-hidden="true"
-                key={visualKey}
-                data-awake={!!summary || expanded}
-                data-motion={prefs.animations !== false && !prefs.reduceEffects}
+                className="orbit-button"
+                style={{ "--progress": Math.round((current.progress ?? 0) * 360) + "deg" }}
               >
-                <img src="./brand/siam.png" alt="" />
-                <b>
-                  {!summary && !expanded
-                    ? "z"
-                    : summary?.kind === "download"
-                      ? "↓"
-                      : summary?.kind === "media"
-                        ? "♫"
-                        : "✦"}
-                </b>
-              </span>
-            ) : !summary ? (
-              <span className="island-date" aria-hidden="true">
-                <b>{weekday.format(clock).replace(".", "")}</b>
-                {clock.getDate()}
+                <current.icon size={16} />
               </span>
             ) : (
-              <span
-                className="activity-tile"
-                key={visualKey}
-                style={
-                  summary.progress == null ? undefined : { "--arc": summary.progress * 360 + "deg" }
-                }
-                data-meter={summary.progress != null}
-              >
-                <Glyph icon={summary?.icon || Activity} playing={summary?.playing} size={16} />
-              </span>
+              <>
+                {prefs.notchShape === "siamese" ? (
+                  <span
+                    className="siam-pet"
+                    aria-hidden="true"
+                    key={visualKey}
+                    data-awake={!!summary || expanded}
+                    data-motion={prefs.animations !== false && !prefs.reduceEffects}
+                  >
+                    <img src="./brand/siam.png" alt="" />
+                    <b>
+                      {!summary && !expanded
+                        ? "z"
+                        : summary?.kind === "download"
+                          ? "↓"
+                          : summary?.kind === "media"
+                            ? "♫"
+                            : "✦"}
+                    </b>
+                  </span>
+                ) : !summary ? (
+                  <span className="island-date" aria-hidden="true">
+                    <b>{weekday.format(clock).replace(".", "")}</b>
+                    {clock.getDate()}
+                  </span>
+                ) : (
+                  <span
+                    className="activity-tile"
+                    key={visualKey}
+                    style={
+                      summary.progress == null
+                        ? undefined
+                        : { "--arc": summary.progress * 360 + "deg" }
+                    }
+                    data-meter={summary.progress != null}
+                  >
+                    <Glyph icon={summary?.icon || Activity} playing={summary?.playing} size={16} />
+                  </span>
+                )}
+                <span className="activity-title" key={"title-" + visualKey}>
+                  <motion.strong
+                    key={summary?.kind === "media" && summary?.id === player?.id ? lyric : title}
+                    initial={still ? false : { opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18 }}
+                  >
+                    {expanded
+                      ? hour.format(clock)
+                      : (summary?.kind === "media" && summary?.id === player?.id && lyric) || title}
+                  </motion.strong>
+                  {!expanded && summary && <small>{summary.detail}</small>}
+                  {!summary && <span className="sr-only">Actividades</span>}
+                </span>
+                {!summary && (
+                  <span
+                    className="island-day"
+                    aria-label={clock.getHours() + " horas del día transcurridas"}
+                  >
+                    {Array.from({ length: 24 }, (_, i) => (
+                      <i
+                        key={i}
+                        data-past={i < clock.getHours()}
+                        data-now={i === clock.getHours()}
+                      />
+                    ))}
+                  </span>
+                )}
+                {value && <span className="activity-summary-value">{value}</span>}
+                <span className="sr-only"> · Isla {side}</span>
+                <ChevronDown className="activity-chevron" size={13} aria-hidden="true" />
+              </>
             )}
-            <span className="activity-title" key={"title-" + visualKey}>
-              <motion.strong
-                key={summary?.kind === "media" && summary?.id === player?.id ? lyric : title}
-                initial={still ? false : { opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.18 }}
-              >
-                {expanded
-                  ? hour.format(clock)
-                  : (summary?.kind === "media" && summary?.id === player?.id && lyric) || title}
-              </motion.strong>
-              {!expanded && summary && <small>{summary.detail}</small>}
-              {!summary && <span className="sr-only">Actividades</span>}
-            </span>
-            {!summary && (
-              <span
-                className="island-day"
-                aria-label={clock.getHours() + " horas del día transcurridas"}
-              >
-                {Array.from({ length: 24 }, (_, i) => (
-                  <i key={i} data-past={i < clock.getHours()} data-now={i === clock.getHours()} />
-                ))}
-              </span>
-            )}
-            {value && <span className="activity-summary-value">{value}</span>}
-            <span className="sr-only"> · Isla {side}</span>
-            <ChevronDown className="activity-chevron" size={13} aria-hidden="true" />
           </button>
-          {askAI && visible("ai") && !bare && (
+          {askAI && visible("ai") && !bare && !tiny && (
             <button className="activity-ai" onClick={askAI} aria-label="Pedir ayuda a la IA">
               <Sparkles size={17} aria-hidden="true" />
             </button>

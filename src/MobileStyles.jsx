@@ -30,7 +30,8 @@ export default function MobileStyles({ state, tab }) {
         <>
           <p className="drawer-intro">
             Añade hasta cuatro paquetes ZIP o XPI sin firmar. Admite estilos de lectura HTTPS y
-            filtros de dominios de Manifest V3. Sin scripts. No se aplican en privado.
+            filtros de dominios V3, o scripts de contenido V2/V3 en WebView con aislamiento. Solo en
+            navegación normal. Sin APIs chrome.*.
           </p>
           <label className="field-label">
             Revisar archivo
@@ -57,16 +58,18 @@ export default function MobileStyles({ state, tab }) {
             <div className="info-card">
               <strong>{review.name}</strong>
               <p>
-                {review.type === "block"
-                  ? "Bloquea recursos de estos dominios y sus subdominios en todas las páginas normales. No impide abrir la página principal."
-                  : "Estilo para estos sitios HTTPS"}
+                {review.type === "script"
+                  ? "JavaScript puede leer y modificar el contenido de estos sitios y enviar datos por red. Instala solo código de confianza."
+                  : review.type === "block"
+                    ? "Bloquea recursos de estos dominios y sus subdominios en todas las páginas normales. No impide abrir la página principal."
+                    : "Estilo para estos sitios HTTPS"}
               </p>
               <p style={{ overflowWrap: "anywhere" }}>{review.sites.join(", ")}</p>
               <pre style={{ maxHeight: 145, overflow: "auto", whiteSpace: "pre-wrap" }}>
-                {review.css}
+                {review.script || review.css}
               </pre>
               <button className="primary-button full" onClick={() => save([...items, review])}>
-                Instalar extensión
+                {review.script ? "Permitir JavaScript en estos sitios" : "Instalar extensión"}
               </button>
               <button className="secondary-button full" onClick={() => show(null)}>
                 Cancelar
@@ -77,8 +80,12 @@ export default function MobileStyles({ state, tab }) {
             <div className="info-card" key={i}>
               <strong>{item.name}</strong>
               <p>
-                {item.type === "block" ? "Filtro de dominios" : "Estilo de lectura"} ·{" "}
-                {item.disabled ? "Inactivo" : "Activo"}
+                {item.type === "script"
+                  ? "JavaScript aislado"
+                  : item.type === "block"
+                    ? "Filtro de dominios"
+                    : "Estilo de lectura"}{" "}
+                · {item.disabled ? "Inactivo" : "Activo"}
               </p>
               <details>
                 <summary>{item.sites.length} dominios</summary>

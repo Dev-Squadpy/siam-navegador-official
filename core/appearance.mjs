@@ -25,10 +25,24 @@ export const SURFACES = {
   widget: "Widgets",
   menu: "Menú",
 };
+const pulseIds = [
+  "week",
+  "todos",
+  "shield",
+  "memo",
+  "time",
+  "next",
+  "list",
+  "timer",
+  "charge",
+  "habit",
+  "mood",
+];
 export const APPEARANCE_DEFAULTS = {
   dockTone: "mint",
   dockPins: ["focus", "calc", "pet"],
   homePulse: [],
+  pulseTiles: {},
   homeWidgets: [],
   ...cleanStudio({}),
   sidebarWidth: 240,
@@ -93,8 +107,25 @@ export function cleanAppearance(input = {}, image = () => "") {
           ),
         ].slice(0, 6)
       : ["focus", "calc", "pet"],
-    homePulse: ["week", "todos", "shield", "memo", "time", "next", "list"].filter(
-      (k) => Array.isArray(input.homePulse) && input.homePulse.includes(k),
+    homePulse: Array.isArray(input.homePulse)
+      ? [...new Set(input.homePulse.filter((k) => pulseIds.includes(k)))]
+      : [],
+    pulseTiles: Object.fromEntries(
+      pulseIds.flatMap((k) => {
+        const t = input.pulseTiles?.[k];
+        if (!t || typeof t !== "object") return [];
+        return [
+          [
+            k,
+            {
+              skin: ["paper", "ink", "glass"].includes(t.skin) ? t.skin : "glow",
+              radius: [10, 16, 32].includes(t.radius) ? t.radius : 22,
+              span: [2, 3].includes(t.span) ? t.span : 1,
+              ...(typeof t.ink === "string" && /^#[a-f\d]{6}$/i.test(t.ink) ? { ink: t.ink } : {}),
+            },
+          ],
+        ];
+      }),
     ),
     homeWidgets: Array.isArray(input.homeWidgets)
       ? [...new Set(input.homeWidgets.filter((k) => Object.hasOwn(WIDGETS, k)))]

@@ -181,7 +181,9 @@ public final class FloatingIsland extends Service {
     private WindowManager.LayoutParams params;
     private LinearLayout card;
     private TextView headline;
-    private boolean expanded, edge, pet, motion, bottom, attached;
+    private boolean expanded, edge, pet, motion, bottom, attached, mini;
+    private int side;
+    private boolean compact(){return !expanded && (side!=0 || mini);}
 
     private int dp(int px){return Math.round(px*getResources().getDisplayMetrics().density);}
     private final Runnable tick = new Runnable(){
@@ -193,10 +195,16 @@ public final class FloatingIsland extends Service {
             int battery=getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
             String charge=battery>=0&&battery<=100?battery+" %":"";
             String focus=String.format(Locale.ROOT,"%02d:%02d",left/60,left%60);
-            headline.setText((left>0?focus:time)+(charge.isEmpty()?"":"     "+charge));
-            headline.setCompoundDrawables(new Meter(battery,left>0,pet),null,new Chevron(expanded),null);
-            headline.setCompoundDrawablePadding(dp(10));
-            headline.setContentDescription(headline.getText()+(expanded?" Contraer":" Expandir"));
+            boolean compact=compact();
+            String value=(left>0?focus:time)+(charge.isEmpty()?"":"     "+charge);
+            Meter meter=new Meter(battery,left>0,pet);
+            if(compact)meter.setBounds(0,0,dp(28),dp(28));
+            headline.setPadding(dp(compact?10:12),0,dp(compact?10:12),0);
+            headline.setMinHeight(dp(compact?48:44));
+            headline.setText(compact?"":value);
+            headline.setCompoundDrawables(meter,null,compact?null:new Chevron(expanded),null);
+            headline.setCompoundDrawablePadding(compact?0:dp(10));
+            headline.setContentDescription(value+" · Mantén pulsado para mover."+(expanded?" Contraer":" Expandir"));
             handler.postDelayed(this,left>0?1000:60000-System.currentTimeMillis()%60000);
         }
     };
@@ -211,7 +219,7 @@ public final class FloatingIsland extends Service {
         final int charge; final boolean focus,cat;
         Meter(int n,boolean running,boolean pet){charge=n;focus=running;cat=pet;}
         public void draw(Canvas c){
-            float p=dp(19)/2f;
+            float p=getBounds().width()/2f;
             pen.setColor(0xff343539);c.drawCircle(p,p,p-dp(2),pen);
             pen.setColor(focus?0xffffbf61:charge<20?0xffff7979:0xff79edbd);
             if(charge>=0&&charge<=100)c.drawArc(dp(2),dp(2),2*p-dp(2),2*p-dp(2),-90,3.6f*charge,false,pen);
@@ -236,14 +244,17 @@ public final class FloatingIsland extends Service {
     private void display(){
         if(!Settings.canDrawOverlays(this)){stopSelf();return;}
         GradientDrawable bg=new GradientDrawable();bg.setColor(Color.BLACK);
-        float a=edge&&!bottom?0:dp(24), b=edge&&bottom?0:dp(24);
+        boolean flush=edge && side==0 && !compact();
+        float a=flush&&!bottom?0:dp(24), b=flush&&bottom?0:dp(24);
         bg.setCornerRadii(new float[]{a,a,a,a,b,b,b,b});
         card.setBackground(bg);card.setClipToOutline(true);card.setElevation(dp(8));
-        card.setPadding(expanded?0:dp(7),0,expanded?0:dp(7),expanded?dp(5):0);
+        int inset=expanded||compact()?0:dp(7);
+        card.setPadding(inset,0,inset,expanded?dp(5):0);
         headline.setTextSize(expanded?13:14);
         if(expanded&&board!=null)board.setBackgroundColor(Color.BLACK);
-        params.gravity=Gravity.CENTER_HORIZONTAL|(bottom?Gravity.BOTTOM:Gravity.TOP);
-        params.y=edge?0:dp(10);
+        params.gravity=side!=0?Gravity.CENTER_VERTICAL|(side>0?Gravity.RIGHT:Gravity.LEFT):Gravity.CENTER_HORIZONTAL|(bottom?Gravity.BOTTOM:Gravity.TOP);
+        params.y=side!=0||flush?0:dp(10);
+        params.x=side!=0?dp(6):0;
         try{
             if(attached)wm.updateViewLayout(card,params);
             else {wm.addView(card,params);attached=true;}
@@ -265,6 +276,8 @@ public final class FloatingIsland extends Service {
             .addAction(new Notification.Action.Builder(null,"Detener",stop).build()).setOngoing(true).build();
         startForeground(301,notification);
         edge="edge".equals(i.getStringExtra("shape"));pet="siamese".equals(i.getStringExtra("shape"));
+        mini=i.getBooleanExtra("mini",false);
+        side=i.getBooleanExtra("side",false)?1:0;
         bottom=i.getBooleanExtra("bottom",false);motion=i.getBooleanExtra("motion",true);
         if(card==null){
             wm=getSystemService(WindowManager.class);
@@ -277,7 +290,13 @@ public final class FloatingIsland extends Service {
                 if(motion&&android.animation.ValueAnimator.areAnimatorsEnabled()){card.animate().cancel();card.setPivotY(bottom?card.getHeight():0);card.setScaleX(.94f);card.setScaleY(.95f);card.setAlpha(.85f);}
                 display();
             });
-            headline.setOnLongClickListener(v->{bottom=!bottom;display();return true;});
+            headline.setOnLongClickListener(v->{
+                if(side==1)side=-1;
+                else if(side==-1){side=0;bottom=true;}
+                else if(bottom)bottom=false;
+                else side=1;
+                display();return true;
+            });
 
         }
         display();return START_NOT_STICKY;

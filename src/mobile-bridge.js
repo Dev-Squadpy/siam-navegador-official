@@ -130,6 +130,8 @@ export function overlayIsland(enabled, s) {
     action: "overlay",
     enabled,
     shape: s.notchShape,
+    side: s.activityPlacement === "side",
+    mini: s.notchSize === "mini",
     bottom: s.activityPlacement === "bottom",
     motion:
       s.animations !== false &&

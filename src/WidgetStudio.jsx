@@ -657,6 +657,30 @@ function Tile({ id, state, clock, data, act, open, navigate }) {
 function QRCodeView({ value }) {
   return <QR value={value} size={124} marginSize={3} />;
 }
+// Heavy widgets start near the viewport. Once loaded keep drafts and timers intact.
+function VisibleBody({ children }) {
+  const ref = useRef(null);
+  const [ready, setReady] = useState(() => typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    if (ready) return;
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          watcher.disconnect();
+          setReady(true);
+        }
+      },
+      { rootMargin: "320px 0px" },
+    );
+    watcher.observe(ref.current);
+    return () => watcher.disconnect();
+  }, [ready]);
+  return (
+    <div className="studio-body" ref={ref} style={ready ? undefined : { minHeight: 116 }}>
+      {ready ? children : null}
+    </div>
+  );
+}
 export default function Studio(props) {
   const { state, act } = props,
     settings = state.settings,
@@ -753,7 +777,7 @@ export default function Studio(props) {
               <X size={14} />
             </button>
           </header>
-          <div className="studio-body">
+          <VisibleBody>
             <Suspense fallback={<small>Cargando…</small>}>
               {id.startsWith("metric") ? (
                 <Measure id={id} />
@@ -763,7 +787,7 @@ export default function Studio(props) {
                 <Tile {...props} id={id} />
               )}
             </Suspense>
-          </div>
+          </VisibleBody>
         </motion.article>
       ))}
     </div>

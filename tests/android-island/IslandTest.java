@@ -43,12 +43,41 @@ public class IslandTest extends Instrumentation {
         stats.putString("memory",stage+" PSS_KiB="+mem.getTotalPss()+" private_dirty_KiB="+mem.getTotalPrivateDirty());
         sendStatus(1,stats);
     }
+    void contentProbe(Activity activity) throws Exception {
+        final WebView[] probe=new WebView[1];
+        final ArrayBlockingQueue<String> results=new ArrayBlockingQueue<>(1);
+        runOnMainSync(()->{
+            try{
+                WebView w=probe[0]=new WebView(activity);
+                w.getSettings().setJavaScriptEnabled(true);
+                java.lang.reflect.Method attach=getTargetContext().getClassLoader().loadClass(pkg+".ContentScripts").getDeclaredMethod("attach",WebView.class,String.class);
+                attach.setAccessible(true);
+                String json="[{\"type\":\"script\",\"sites\":[\"example.org\"],\"script\":\"window.siamPrivate=1;document.documentElement.setAttribute('data-probe','ok')\"}]";
+                if(!(Boolean)attach.invoke(null,w,json)){results.offer("UNAVAILABLE");return;}
+                w.setWebViewClient(new android.webkit.WebViewClient(){
+                    public void onPageFinished(WebView view,String url){
+                        view.evaluateJavascript("document.documentElement.getAttribute('data-probe')+'-'+typeof window.siamPrivate",v->{
+                            if(url.contains("example.org")&&"\"ok-undefined\"".equals(v))
+                                view.loadDataWithBaseURL("https://example.net/","<html>test</html>","text/html","UTF-8",null);
+                            else results.offer(url.contains("example.net")&&"\"null-undefined\"".equals(v)?"PASS":"FAIL "+v);
+                        });
+                    }
+                });
+                w.loadDataWithBaseURL("https://example.org/","<html>test</html>","text/html","UTF-8",null);
+            }catch(Exception e){results.offer(e.toString());}
+        });
+        String result=results.poll(15,TimeUnit.SECONDS);
+        runOnMainSync(()->probe[0].destroy());
+        Bundle report=new Bundle();report.putString("contentScripts",result);sendStatus(1,report);
+        if(!"PASS".equals(result)&&!"UNAVAILABLE".equals(result))throw new Exception("contentScripts: "+result);
+    }
     void toggle(){runOnMainSync(()->pill.performClick());}
     public void onCreate(Bundle b){super.onCreate(b);start();}
     public void onStart(){
         Bundle out=new Bundle();
         try {
             Activity a=startActivitySync(new Intent().setClassName(pkg+".beta",pkg+".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            contentProbe(a);
             home=(WebView)get("MainActivity",a,"home");
             waitFor("document.querySelector('.app')");
             js("localStorage.setItem('bruma-preferences',JSON.stringify({settings:{setupComplete:true,historyDays:7,assistantEnabled:true,freeSoftwareOnly:false,theme:'forest',wallpaper:'aurora',notchShape:'edge',homePulse:['week','time','shield','list'],homeWidgets:['focus','world','pet','screen']}})); location.reload()");
@@ -68,6 +97,11 @@ public class IslandTest extends Instrumentation {
             Thread.sleep(1800);
             if(!a.isDestroyed()||!pill.isShown())throw new Exception("Activity or overlay state");
             capture("notch");memory("folded");
+            runOnMainSync(()->pill.performLongClick());
+            Thread.sleep(440);
+            capture("button");
+            if(pill.getWidth()>pill.getHeight()+4)throw new Exception("Button did not collapse");
+            for(int t=0;t<3;t++)runOnMainSync(()->pill.performLongClick());
             toggle();
             waitFor("document.querySelector('.pocket select')?.options.length===78");
             waitFor("document.querySelector('.si-glance .si-week')");

@@ -146,7 +146,7 @@ final class ActivityDock extends LinearLayout {
             base.setCornerRadii(side?new float[]{r,r,0,0,0,0,r,r}:lower?new float[]{r,r,r,r,0,0,0,0}:new float[]{0,0,0,0,r,r,r,r});
         }
         if(!"clean".equals(content))loadArtwork(artwork,base,motion,paper);
-        if ("siamese".equals(i.getStringExtra("notchShape")) && "live".equals(content) && !side) {
+        if (!mini && "siamese".equals(i.getStringExtra("notchShape")) && "live".equals(content) && !side) {
             pet = new android.widget.ImageView(getContext());
             pet.setImageResource(getContext().getApplicationInfo().icon);
             pet.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -161,8 +161,8 @@ final class ActivityDock extends LinearLayout {
     }
     // Neither a decoded image nor a GIF can determine the size of the WebView overlay.
     @Override protected void onMeasure(int w,int h){
-        int width=opened()?310:side?54:mini?118:wide?252:164;
-        int height=opened()?(mediaCard()?168:132):showsRail()?ringKeys.size()*58:44;
+        int width=opened()?310:mini?48:side?54:wide?252:164;
+        int height=opened()?(mediaCard()?168:132):showsRail()?ringKeys.size()*58:mini?48:44;
         super.onMeasure(MeasureSpec.makeMeasureSpec(Math.min(dp(width),MeasureSpec.getSize(w)),MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(Math.min(dp(height),MeasureSpec.getSize(h)),MeasureSpec.EXACTLY));
     }
@@ -496,6 +496,19 @@ final class ActivityDock extends LinearLayout {
         String[] captions={"Hoy","Batería","Conexión","Audio","Enfoque","Descargas"};
         int k=java.util.Arrays.asList("clock","power","network","media","focus","download").indexOf(key);
         status.setText(opened()?"⌃    "+captions[k]:!"live".equals(content)?"":side?(music?"♫":time):label+"  ⌄");
+        if(!opened()&&mini){
+            status.setText("");
+            status.setPadding(0,0,0,0);
+            status.setContentDescription("Abrir actividades · "+label);
+            GradientDrawable dot=new GradientDrawable();
+            dot.setShape(GradientDrawable.OVAL);
+            dot.setStroke(dp(3),music?0xffab96ff:left>0?0xffffad69:0xff6ce3ca);
+            dot.setColor(0x2225dcd1);
+            dot.setBounds(0,0,dp(24),dp(24));
+            status.setCompoundDrawablePadding(0);
+            status.setCompoundDrawables(dot,null,null,null);
+            status.setPadding(dp(7),0,0,0);
+        }else if(mini)status.setCompoundDrawables(null,null,null,null);
         if(!opened())return;
         boolean media=mediaCard();
         if(deck.getLayoutParams().height!=dp(media?80:44)){

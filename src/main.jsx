@@ -430,17 +430,21 @@ function App() {
     const unsub = subscribe(setState);
     invoke("state").then(setState);
     let timer;
+    let sleeping = false;
     function clockMode(e) {
+      if (e?.type === "siam-floating") sleeping = e.detail === "sleep";
       clearInterval(timer);
-      if (e?.detail !== "sleep") {
+      if (!sleeping && (!document.hidden || e?.type === "siam-floating")) {
         setClock(new Date());
         timer = setInterval(() => setClock(new Date()), 1000);
       }
     }
+    document.addEventListener("visibilitychange", clockMode);
     clockMode();
     if (mobile) window.addEventListener("siam-floating", clockMode);
     return () => {
       unsub();
+      document.removeEventListener("visibilitychange", clockMode);
       window.removeEventListener("siam-floating", clockMode);
       clearInterval(timer);
     };
@@ -554,6 +558,20 @@ function App() {
   useEffect(() => {
     const handler = (e) => {
       if (e.defaultPrevented) return;
+      if (!tab?.private && (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === "y") {
+          e.preventDefault();
+          openPanel("personalize:cards");
+          return;
+        }
+        if (k === "b" && activeIslandPlacement(settings) !== "off") {
+          e.preventDefault();
+          const pos = activeIslandPlacement(settings);
+          setExpandedActivity((prev) => (prev ? "" : pos === "both" ? "top" : pos));
+          return;
+        }
+      }
       if (
         !e.altKey &&
         !e.shiftKey &&
@@ -647,7 +665,13 @@ function App() {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [state?.activeId, state?.tabs, settings?.shortcuts]);
+  }, [
+    state?.activeId,
+    state?.tabs,
+    settings?.shortcuts,
+    settings?.activityPlacement,
+    settings?.simpleLayout,
+  ]);
   useEffect(() => {
     if (!state) return;
     const bar = document.querySelector(".tab-strip");
