@@ -28,6 +28,7 @@ export const SURFACES = {
 export const APPEARANCE_DEFAULTS = {
   dockTone: "mint",
   dockPins: ["focus", "calc", "pet"],
+  homePulse: [],
   homeWidgets: [],
   ...cleanStudio({}),
   sidebarWidth: 240,
@@ -92,6 +93,9 @@ export function cleanAppearance(input = {}, image = () => "") {
           ),
         ].slice(0, 6)
       : ["focus", "calc", "pet"],
+    homePulse: ["week", "todos", "shield", "memo"].filter(
+      (k) => Array.isArray(input.homePulse) && input.homePulse.includes(k),
+    ),
     homeWidgets: Array.isArray(input.homeWidgets)
       ? [...new Set(input.homeWidgets.filter((k) => Object.hasOwn(WIDGETS, k)))]
       : [],

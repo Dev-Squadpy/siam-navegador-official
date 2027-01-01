@@ -5,9 +5,31 @@ import { Check, Plus, Search } from "lucide-react";
 import "./studio.css";
 export function WidgetCatalog({ settings, update }) {
   const [filter, search] = useState("");
+  const pulse = settings.homePulse || [];
   const list = settings.homeWidgets || [];
   return (
     <div className="studio-catalog">
+      <h3>Resumen de inicio</h3>
+      <small>Estas tarjetas aparecen bajo el buscador, incluso con la isla apagada.</small>
+      {Object.entries({
+        week: "Esta semana",
+        todos: "Tareas completadas",
+        shield: "Bloqueos por sesión",
+        memo: "Última nota",
+      }).map(([key, title]) => (
+        <button
+          key={key}
+          aria-pressed={pulse.includes(key)}
+          onClick={() =>
+            update({
+              homePulse: pulse.includes(key) ? pulse.filter((k) => k !== key) : [...pulse, key],
+            })
+          }
+        >
+          {title}
+          {pulse.includes(key) ? <Check size={17} /> : <Plus size={17} />}
+        </button>
+      ))}
       <h3>Widget Studio</h3>
       <small>Elige un estilo o aplica su colección completa.</small>
       <div className="pack-shelf">
@@ -26,7 +48,7 @@ export function WidgetCatalog({ settings, update }) {
         <button onClick={() => update({ homeWidgets: packs[settings.widgetPack || "Glass"] })}>
           Aplicar colección
         </button>
-        <button onClick={() => update({ homeWidgets: [] })}>Quitar todos</button>
+        <button onClick={() => update({ homeWidgets: [], homePulse: [] })}>Quitar todos</button>
       </div>
       <label>
         <Search size={15} />

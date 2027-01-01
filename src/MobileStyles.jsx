@@ -3,30 +3,34 @@ import { stylesFor, inspectStyle } from "../core/mobile-styles.mjs";
 export default function MobileStyles({ state, tab }) {
   const id = state.identity?.id;
   const locked = tab.private || !!state.managed || state.settings.freeSoftwareOnly;
-  const [items, set] = useState(() => stylesFor(id, state.settings, locked)),
+  const [items, set] = useState(() => stylesFor(id, state.settings, locked, true)),
     [review, show] = useState(null),
     [msg, tell] = useState("");
   function save(next) {
     if (!id || locked || next.length > 4) return;
     try {
+      if (JSON.stringify(next).length > 62000) {
+        tell("El conjunto supera el límite de 62 KB. Quita una extensión.");
+        return;
+      }
       localStorage.setItem("siam-reading-" + id, JSON.stringify(next));
       set(next);
       show(null);
       tell("Cambios guardados. Abre la página de nuevo.");
     } catch {
-      tell("No se pudo guardar el estilo.");
+      tell("No se pudo guardar la extensión.");
     }
   }
   return (
     <>
-      <h2>Extensiones de lectura</h2>
+      <h2>Extensiones de Android</h2>
       {locked ? (
         <p>Abre un perfil normal sin restricciones para gestionar extensiones.</p>
       ) : (
         <>
           <p className="drawer-intro">
-            Instala hasta cuatro estilos de Chrome o Firefox. Admite paquetes ZIP o XPI sin firmar
-            con un único bloque de CSS para dominios HTTPS concretos. No se ejecutan scripts.
+            Añade hasta cuatro paquetes ZIP o XPI sin firmar. Admite estilos de lectura HTTPS y
+            filtros de dominios de Manifest V3. Sin scripts. No se aplican en privado.
           </p>
           <label className="field-label">
             Revisar archivo
@@ -52,12 +56,17 @@ export default function MobileStyles({ state, tab }) {
           {review && (
             <div className="info-card">
               <strong>{review.name}</strong>
-              <p>{review.sites.join(", ")}</p>
+              <p>
+                {review.type === "block"
+                  ? "Bloquea recursos de estos dominios y sus subdominios en todas las páginas normales. No impide abrir la página principal."
+                  : "Estilo para estos sitios HTTPS"}
+              </p>
+              <p style={{ overflowWrap: "anywhere" }}>{review.sites.join(", ")}</p>
               <pre style={{ maxHeight: 145, overflow: "auto", whiteSpace: "pre-wrap" }}>
                 {review.css}
               </pre>
               <button className="primary-button full" onClick={() => save([...items, review])}>
-                Permitir en estos sitios
+                Instalar extensión
               </button>
               <button className="secondary-button full" onClick={() => show(null)}>
                 Cancelar
@@ -67,7 +76,22 @@ export default function MobileStyles({ state, tab }) {
           {items.map((item, i) => (
             <div className="info-card" key={i}>
               <strong>{item.name}</strong>
-              <p>{item.sites.join(", ")}</p>
+              <p>
+                {item.type === "block" ? "Filtro de dominios" : "Estilo de lectura"} ·{" "}
+                {item.disabled ? "Inactivo" : "Activo"}
+              </p>
+              <details>
+                <summary>{item.sites.length} dominios</summary>
+                <p style={{ overflowWrap: "anywhere" }}>{item.sites.join(", ")}</p>
+              </details>
+              <button
+                className="secondary-button"
+                onClick={() =>
+                  save(items.map((s, k) => (i === k ? { ...s, disabled: !s.disabled } : s)))
+                }
+              >
+                {item.disabled ? "Activar" : "Desactivar"}
+              </button>
               <button
                 className="secondary-button"
                 onClick={() => save(items.filter((_, k) => k !== i))}

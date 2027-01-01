@@ -55,8 +55,15 @@ run(path.join(java, "bin/javac.exe"), [
   "android/tests/SafeUrlTest.java",
   "android/tests/PrivateSessionFilesTest.java",
   "android/tests/DomainFilterTest.java",
+  "android/src/org/devsquadpy/siam/ExtensionDomains.java",
+  "android/tests/ExtensionDomainsTest.java",
 ]);
 run(path.join(java, "bin/java.exe"), ["-cp", path.join(output, "policy-test"), "SafeUrlTest"]);
+run(path.join(java, "bin/java.exe"), [
+  "-cp",
+  path.join(output, "policy-test"),
+  "ExtensionDomainsTest",
+]);
 run(path.join(java, "bin/java.exe"), [
   "-cp",
   path.join(output, "policy-test"),

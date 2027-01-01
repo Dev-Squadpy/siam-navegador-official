@@ -25,8 +25,32 @@ public class BrowserActivity extends Activity {
     private DomainFilter domainFilter;
     private volatile boolean blockDomains;
     private final java.util.concurrent.atomic.AtomicInteger blocked=new java.util.concurrent.atomic.AtomicInteger();
-    private WebResourceResponse filterRequest(String url) {
-        if(!blockDomains||domainFilter==null||!domainFilter.blocks(url))return null;
+    private volatile java.util.Set<String> extensionHosts=java.util.Collections.emptySet();
+    private void loadFilters() {
+        if(privateSession())return;
+        String data=getIntent().getStringExtra("readingStyles");
+        if(data==null||data.length()>64000)return;
+        try{
+            java.util.Set<String> hosts=new java.util.HashSet<>();
+            org.json.JSONArray items=new org.json.JSONArray(data);
+            for(int i=0;i<Math.min(4,items.length());i++){
+                org.json.JSONObject item=items.getJSONObject(i);
+                if(!"block".equals(item.optString("type"))||item.optBoolean("disabled"))continue;
+                org.json.JSONArray sites=item.getJSONArray("sites");
+                for(int n=0;n<Math.min(128,sites.length());n++){
+                    String host=sites.getString(n);
+                    if(host.length()<=253&&host.matches("([a-z0-9-]+[.])+[a-z]{2,63}")) hosts.add(host);
+                }
+            }
+            extensionHosts=java.util.Collections.unmodifiableSet(hosts);
+        }catch(org.json.JSONException ignored){}
+    }
+    private WebResourceResponse filterRequest(WebResourceRequest request) {
+        Uri uri=request.getUrl();
+        boolean reject=!request.isForMainFrame()&&!extensionHosts.isEmpty()&&
+            ("https".equals(uri.getScheme())||"http".equals(uri.getScheme()))&&
+            ExtensionDomains.matches(extensionHosts,uri.getHost());
+        if(!reject&&(!blockDomains||domainFilter==null||!domainFilter.blocks(uri.toString())))return null;
         blocked.incrementAndGet();
         return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
     }
@@ -41,6 +65,7 @@ public class BrowserActivity extends Activity {
             StringBuilder css=new StringBuilder();
             for(int i=0;i<Math.min(4,styles.length());i++){
                 org.json.JSONObject item=styles.getJSONObject(i);
+                if(item.optBoolean("disabled")||"block".equals(item.optString("type"))) continue;
                 org.json.JSONArray sites=item.getJSONArray("sites");
                 for(int n=0;n<sites.length();n++)if(uri.getHost().equalsIgnoreCase(sites.getString(n))){
                     String value=item.getString("css");
@@ -109,7 +134,7 @@ public class BrowserActivity extends Activity {
     }
     private void shieldPanel(){
         new AlertDialog.Builder(this).setTitle("Bloqueo de dominios")
-          .setMessage((blockDomains?"Activo":"Desactivado")+" · "+blocked.get()+" solicitudes bloqueadas en esta sesión.\n"+(domainFilter==null?"Lista no disponible.":domainFilter.count()+" reglas locales.")+"\nCookies de terceros y ventanas emergentes bloqueadas.")
+          .setMessage((blockDomains?"Activo":"Desactivado")+" · "+blocked.get()+" solicitudes bloqueadas en esta sesión.\nDominios de extensiones independientes: "+extensionHosts.size()+".\n"+(domainFilter==null?"Lista no disponible.":domainFilter.count()+" reglas locales.")+"\nCookies de terceros y ventanas emergentes bloqueadas.")
           .setNegativeButton("Cerrar",null).setPositiveButton(blockDomains?"Desactivar":"Activar",(a,b)->{if(domainFilter!=null){blockDomains=!blockDomains;page.reload();}}).show();
     }
     private int foreground;
@@ -217,12 +242,13 @@ public class BrowserActivity extends Activity {
                 return false;
             }
         });
+        loadFilters();
         blockDomains=getIntent().getBooleanExtra("blockDomains",true);
         try(java.io.InputStream rules=getAssets().open("adblock-domains.bin")) {domainFilter=DomainFilter.shared(rules);}
         catch(Exception failure){blockDomains=false;Toast.makeText(this,"El filtro de dominios no pudo cargarse",Toast.LENGTH_LONG).show();}
         page = new WebView(this);
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
-            @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {return filterRequest(request.getUrl().toString());}
+            @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {return filterRequest(request);}
         });
         if(privateSession()) {
             page.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
@@ -248,7 +274,7 @@ public class BrowserActivity extends Activity {
         if(privateSession()) { settings.setCacheMode(WebSettings.LOAD_NO_CACHE);settings.setSaveFormData(false); }
         CookieManager.getInstance().setAcceptThirdPartyCookies(page,false);
         page.setWebViewClient(new WebViewClient() {
-            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request) {return filterRequest(request.getUrl().toString());}
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request) {return filterRequest(request);}
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !SafeUrl.web(request.getUrl().toString());
             }

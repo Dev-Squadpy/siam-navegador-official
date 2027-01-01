@@ -1,3 +1,4 @@
+import HomePulse from "./HomePulse";
 import { studioRequest } from "./mobile-bridge";
 import FloatingBoard from "./FloatingBoard";
 import { clearJobs } from "./agent-session";
@@ -1451,6 +1452,13 @@ function App() {
                   )}
                 {!tab.private && (
                   <div className="home-customize-actions">
+                    <button
+                      onClick={() => openPanel("personalize:cards")}
+                      aria-label="Widgets de inicio"
+                    >
+                      <LayoutGrid size={16} />
+                      Widgets
+                    </button>
                     <Universe state={state} act={act} navigate={navigate} />
                     <button onClick={() => openPanel("personalize")}>
                       <SlidersHorizontal size={16} />
@@ -1464,6 +1472,7 @@ function App() {
                     )}
                   </div>
                 )}
+                {!tab.private && <HomePulse state={state} clock={clock} open={openPanel} />}
                 <HomeDashboard
                   state={state}
                   act={act}

@@ -1,3 +1,7 @@
+## 0.35.1
+
+- Resumen independiente en la nueva pestaña, catálogo de inicio, filtros declarativos en Android, limpieza de enlaces en Rust y Perplexity. [Detalles y compatibilidad](docs/RELEASE-0.35.1.md).
+
 ## 0.22.0
 
 ## 0.26.0

@@ -171,3 +171,36 @@ pub extern "C" fn calendar_progress(
     };
     ((date - start) * 1440 + minute) * 1000 / ((end - start) * 1440)
 }
+
+// Monday-first week. Return a day index only for events in the visible week.
+#[no_mangle]
+pub extern "C" fn week_slot(today: i32, event: i32) -> i32 {
+    let monday = today as i64 - (today as i64 + 3).rem_euclid(7);
+    let index = event as i64 - monday;
+    if today == i32::MIN || event == i32::MIN || !(0..7).contains(&index) {
+        -1
+    } else {
+        index as i32
+    }
+}
+
+// Fixed-point ratios for the dashboard, including an empty task list.
+#[no_mangle]
+pub extern "C" fn progress_ratio(done: u32, total: u32) -> u32 {
+    if total == 0 {
+        return 0;
+    }
+    ((done.min(total) as u64 * 1000 + total as u64 / 2) / total as u64) as u32
+}
+
+// Resolve reorder operations in the same core on Android and desktop.
+#[no_mangle]
+pub extern "C" fn widget_target(index: i32, delta: i32, count: i32) -> i32 {
+    if !(0..count).contains(&index) {
+        return -1;
+    }
+    match index.checked_add(delta) {
+        Some(to) if (0..count).contains(&to) => to,
+        _ => -1,
+    }
+}

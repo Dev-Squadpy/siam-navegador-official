@@ -1,0 +1,138 @@
+.home-pulse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  margin: 0 auto 18px;
+  container-type: inline-size;
+}
+.home-pulse button {
+  --ink: #8bc1ff;
+  position: relative;
+  display: flex;
+  flex: 1 1 142px;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 14px 16px;
+  min-height: 112px;
+  background: #111114;
+  border: 1px solid #ffffff18;
+  color: #fafafd;
+  border-radius: 21px;
+  box-shadow: 0 5px 18px #0002;
+  transition: background 0.16s ease;
+}
+.home-pulse button:hover {
+  background: #202024;
+}
+.home-pulse button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.home-pulse button > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: auto;
+}
+.home-pulse svg {
+  width: 16px;
+  height: 16px;
+}
+.home-pulse button.pulse-week {
+  flex: 1.8 1 260px;
+}
+.home-pulse .pulse-dates {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 3px;
+}
+.pulse-dates > span {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 4px 0;
+  font: 500 10px/1 system-ui;
+  color: #babad0;
+  border-radius: 11px;
+  flex: 1;
+}
+.pulse-dates b {
+  font-size: 16px;
+  color: #fff;
+}
+.pulse-dates i {
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+}
+.pulse-dates [data-event="true"] {
+  background: currentColor;
+}
+.pulse-dates [aria-current],
+.pulse-dates [aria-current] b {
+  background: var(--ink);
+  color: #071524;
+}
+.home-pulse button.pulse-tasks {
+  --ink: #74ebbf;
+}
+.home-pulse button.pulse-note {
+  --ink: #ffcf71;
+}
+.home-pulse button.pulse-shield {
+  --ink: #beacff;
+}
+.home-pulse strong {
+  font: 600 28px/1.1 system-ui;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.home-pulse small {
+  font-size: 11px;
+  color: #c0c0ca;
+  letter-spacing: 0;
+}
+.pulse-tasks strong small {
+  font-size: 15px;
+}
+.pulse-tasks i {
+  height: 6px;
+  border-radius: 9px;
+  background: linear-gradient(to right, var(--ink) var(--done), #333338 var(--done));
+  width: 100%;
+  margin: 4px 0;
+}
+.pulse-note > b {
+  display: block;
+  width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+@container (max-width: 510px) {
+  .home-pulse button {
+    flex-basis: 44%;
+    min-height: 104px;
+    padding: 13px;
+  }
+  .home-pulse button.pulse-week {
+    flex-basis: 100%;
+  }
+}
+.home-customize-actions {
+  flex-wrap: wrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-pulse button {
+    transition: none;
+  }
+}

@@ -331,7 +331,9 @@ export function ControlCenter({ section, state, tab, act, notify, onClose, deskt
           </p>
         </>
       )}
-      {section === "extensions" && mobile && <MobileStyles {...{ state, tab }} />}
+      {section === "extensions" && mobile && (
+        <MobileStyles key={state.identity?.id + ":" + !!tab.private} {...{ state, tab }} />
+      )}
       {section === "extensions" && !mobile && (
         <>
           <div className="control-title">

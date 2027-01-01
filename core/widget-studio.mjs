@@ -1,3 +1,4 @@
+import { runtime } from "./runtime.mjs";
 import { extras } from "./widget-extras.mjs";
 export const modules = {
   world: "Relojes del mundo",
@@ -79,9 +80,13 @@ export function cleanStudio(input) {
 }
 export function moveWidget(items, id, dir) {
   const i = items.indexOf(id);
-  if (i < 0 || i + dir < 0 || i + dir >= items.length) return items;
+  if (!Number.isSafeInteger(dir) || Math.abs(dir) >= items.length) return items;
+  const dest =
+    runtime()?.widget_target(i, dir, items.length) ??
+    (i < 0 || i + dir < 0 || i + dir >= items.length ? -1 : i + dir);
+  if (dest < 0) return items;
   const next = items.slice();
   next.splice(i, 1);
-  next.splice(i + dir, 0, id);
+  next.splice(dest, 0, id);
   return next;
 }

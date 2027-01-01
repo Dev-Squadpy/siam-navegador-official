@@ -138,3 +138,69 @@ test("Android accepts only site-scoped styles without scripts, network or privil
   assert.deepEqual(stylesFor("default", {}, true), []);
   assert.deepEqual(stylesFor("default", { freeSoftwareOnly: true }, false), []);
 });
+
+test("Rust weekly boundaries, task ratios and home layout survive settings validation", () => {
+  const wasm = runtime();
+  const monday = wasm.ordinal(2026, 12, 28);
+  for (let i = 0; i < 7; i++) assert.equal(wasm.week_slot(monday + 5, monday + i), i);
+  assert.equal(wasm.week_slot(monday, monday - 1), -1);
+  assert.equal(wasm.week_slot(monday, monday + 7), -1);
+  assert.equal(wasm.progress_ratio(0, 0), 0);
+  assert.equal(wasm.progress_ratio(2, 3), 667);
+  assert.equal(wasm.progress_ratio(11, 10), 1000);
+  assert.equal(wasm.widget_target(0, -1, 4), -1);
+  assert.equal(wasm.widget_target(1, 2, 4), 3);
+  assert.deepEqual(cleanSettings({ homePulse: ["week", "week", "memo", "user-code"] }).homePulse, [
+    "week",
+    "memo",
+  ]);
+});
+test("Nested MV3 filter packages never broaden unsupported rule conditions", async () => {
+  const make = (condition, action = "block") =>
+    zipSync({
+      "filter/manifest.json": Buffer.from(
+        JSON.stringify({
+          manifest_version: 3,
+          version: "1.0",
+          name: "Lectura sin anuncios",
+          permissions: ["declarativeNetRequest"],
+          declarative_net_request: {
+            rule_resources: [{ id: "ads", enabled: true, path: "rules.json" }],
+          },
+        }),
+      ),
+      "filter/rules.json": Buffer.from(
+        JSON.stringify([{ id: 1, action: { type: action }, condition }]),
+      ),
+    });
+  const scope = { requestDomains: ["ADS.example.org"] };
+  const ext = await inspectStyle(make(scope));
+  assert.deepEqual(ext.sites, ["ads.example.org"]);
+  assert.equal(ext.type, "block");
+  for (const condition of [
+    { ...scope, resourceTypes: ["image"] },
+    { ...scope, excludedRequestDomains: ["x.ads.example.org"] },
+    { requestDomains: ["*"] },
+    { requestDomains: ["ads..org"] },
+  ])
+    await assert.rejects(inspectStyle(make(condition)));
+  await assert.rejects(inspectStyle(make(scope, "redirect")));
+  const previous = globalThis.localStorage;
+  try {
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (key) =>
+          key === "siam-reading-work" ? JSON.stringify([ext, { ...ext, disabled: true }]) : null,
+      },
+    });
+    assert.equal(stylesFor("work", {}, false).length, 1);
+    assert.equal(stylesFor("work", {}, false, true).length, 2);
+    assert.deepEqual(stylesFor("private", {}, false), []);
+    assert.deepEqual(stylesFor("work", {}, true), []);
+  } finally {
+    delete globalThis.localStorage;
+    if (previous)
+      Object.defineProperty(globalThis, "localStorage", { configurable: true, value: previous });
+  }
+});

@@ -51,9 +51,13 @@ public class IslandTest extends Instrumentation {
             Activity a=startActivitySync(new Intent().setClassName(pkg+".beta",pkg+".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             home=(WebView)get("MainActivity",a,"home");
             waitFor("document.querySelector('.app')");
-            js("localStorage.setItem('bruma-preferences',JSON.stringify({settings:{setupComplete:true,historyDays:7,assistantEnabled:true,freeSoftwareOnly:false,theme:'forest',wallpaper:'aurora',notchShape:'edge',homeWidgets:['focus','world','pet','screen']}})); location.reload()");
+            js("localStorage.setItem('bruma-preferences',JSON.stringify({settings:{setupComplete:true,historyDays:7,assistantEnabled:true,freeSoftwareOnly:false,theme:'forest',wallpaper:'aurora',notchShape:'edge',homePulse:['week','todos','shield','memo'],homeWidgets:['focus','world','pet','screen']}})); location.reload()");
             waitFor("document.querySelector('.focus-widget')");
+            waitFor("document.querySelectorAll('.home-pulse button').length===4 && document.querySelector('.pulse-dates [aria-current]')");
             capture("movil");memory("home");
+            js("document.querySelector('.home-pulse').scrollIntoView({block:'center',behavior:'instant'})");
+            Thread.sleep(550); capture("inicio");
+
             js("window.dispatchEvent(new CustomEvent('siam-native-result',{detail:{type:'home',blocked:7,url:'https://example.org/',title:'Sitio QA',visits:{'example.org':125000}}}))");
             Thread.sleep(600);
             runOnMainSync(()->a.startForegroundService(new Intent().setClassName(pkg+".beta",pkg+".FloatingIsland").putExtra("shape","edge")));
