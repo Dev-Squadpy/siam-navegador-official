@@ -155,3 +155,56 @@
     display: none;
   }
 }
+
+.app.dashboard-ui.pocket {
+  background: #000;
+  color-scheme: dark;
+  padding: 4px 12px 10px;
+  gap: 6px;
+  font-family: Inter, system-ui, sans-serif;
+}
+.app.dashboard-ui.pocket > nav select {
+  appearance: none;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  color: #fafafa;
+  background: transparent;
+  cursor: pointer;
+  padding: 0 4px;
+  text-overflow: ellipsis;
+}
+.app.dashboard-ui.pocket > nav button {
+  width: 37px;
+  min-height: 40px;
+  color: #c2c3ca;
+}
+.app.dashboard-ui.pocket > footer {
+  gap: 6px;
+}
+.app.dashboard-ui.pocket > footer button {
+  border-radius: 15px;
+  color: #eee;
+  background: #151619;
+  min-height: 41px;
+}
+.app.dashboard-ui.pocket > main {
+  scrollbar-width: none;
+}
+.pocket[data-motion="false"] > main {
+  animation: none;
+}
+@media (max-height: 380px) {
+  .pocket > footer {
+    display: none;
+  }
+  .app.dashboard-ui.pocket {
+    gap: 2px;
+  }
+  .app.dashboard-ui.pocket > nav button {
+    min-height: 35px;
+  }
+  .app.dashboard-ui.pocket > nav select {
+    min-height: 36px;
+  }
+}

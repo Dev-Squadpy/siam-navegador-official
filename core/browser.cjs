@@ -21,6 +21,9 @@ const DEFAULT_SETTINGS = {
   searchEngine: "duckduckgo",
   mode: "balanced",
   blockTrackers: true,
+  cleanLinks: true,
+  privacySignal: false,
+  blockPings: false,
   assistantEnabled: false,
   model: "llama3.2",
   compact: false,
@@ -89,6 +92,9 @@ function cleanSettings(input = {}) {
         : "duckduckgo",
     mode: ["balanced", "minimal"].includes(input.mode) ? input.mode : DEFAULT_SETTINGS.mode,
     blockTrackers: input.blockTrackers !== false,
+    cleanLinks: input.cleanLinks !== false,
+    privacySignal: input.privacySignal === true,
+    blockPings: input.blockPings === true,
     assistantEnabled: input.assistantEnabled === true,
     model:
       typeof input.model === "string" && /^[a-zA-Z0-9_.:/-]{1,100}$/.test(input.model)

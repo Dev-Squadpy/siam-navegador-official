@@ -51,9 +51,13 @@ public class IslandTest extends Instrumentation {
             Activity a=startActivitySync(new Intent().setClassName(pkg+".beta",pkg+".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             home=(WebView)get("MainActivity",a,"home");
             waitFor("document.querySelector('.app')");
-            js("localStorage.setItem('bruma-preferences',JSON.stringify({settings:{setupComplete:true,historyDays:7,assistantEnabled:true,freeSoftwareOnly:false,theme:'forest',wallpaper:'aurora',notchShape:'edge',homeWidgets:['focus','world','pet','screen']}})); location.reload()");
+            js("localStorage.setItem('bruma-preferences',JSON.stringify({settings:{setupComplete:true,historyDays:7,assistantEnabled:true,freeSoftwareOnly:false,theme:'forest',wallpaper:'aurora',notchShape:'edge',homePulse:['week','time','shield','list'],homeWidgets:['focus','world','pet','screen']}})); location.reload()");
             waitFor("document.querySelector('.focus-widget')");
+            waitFor("document.querySelectorAll('.home-pulse > button').length===3 && document.querySelector('.pulse-list form') && document.querySelector('.pulse-dates [aria-current]')");
             capture("movil");memory("home");
+            js("document.querySelector('.home-pulse').scrollIntoView({block:'center',behavior:'instant'})");
+            Thread.sleep(550); capture("inicio");
+
             js("window.dispatchEvent(new CustomEvent('siam-native-result',{detail:{type:'home',blocked:7,url:'https://example.org/',title:'Sitio QA',visits:{'example.org':125000}}}))");
             Thread.sleep(600);
             runOnMainSync(()->a.startForegroundService(new Intent().setClassName(pkg+".beta",pkg+".FloatingIsland").putExtra("shape","edge")));
@@ -65,15 +69,19 @@ public class IslandTest extends Instrumentation {
             if(!a.isDestroyed()||!pill.isShown())throw new Exception("Activity or overlay state");
             capture("notch");memory("folded");
             toggle();
-            waitFor("document.querySelector('.pocket select')?.options.length===77");
+            waitFor("document.querySelector('.pocket select')?.options.length===78");
+            waitFor("document.querySelector('.si-glance .si-week')");
+            js("document.querySelector('.si-glance .si-year').click()");
+            waitFor("document.querySelector('.si-year').innerText.includes('Mes')");
+            capture("overview");
             if(!home.isShown())throw new Exception("WebView not attached");memory("expanded");
             js("window.pick=i=>{let s=document.querySelector('.pocket select');s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}));return s.value}");
             try(java.util.Scanner scan=new java.util.Scanner(getContext().getAssets().open("exercise.js"),"UTF-8").useDelimiter("\\A")){ js(scan.next()); }
             int failed=0;
-            for(int i=0;i<77;i++){
+            for(int i=1;i<=77;i++){
                 String id=js("pick("+i+")");Thread.sleep(350);
                 waitFor("(!document.querySelector('.pocket [data-key]') || document.querySelector('.pocket [data-key]').dataset.key==="+id+") && document.querySelector('.pocket main article,.pocket main .dashboard-tools')?.offsetHeight>0 && !document.querySelector('.studio-body')?.innerText.includes('Cargando')");
-                if(i==0){
+                if(i==1){
                     js("document.querySelector('.focus-widget .secondary-button').click()");
                     waitFor("document.querySelector('.focus-widget').innerText.includes('Pausar')");
                     toggle();Thread.sleep(500);toggle();

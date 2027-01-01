@@ -1,12 +1,12 @@
 import React, { useState } from "react";
-import { ChevronLeft, ChevronRight, Maximize2, Minus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minus, Timer, ListChecks } from "lucide-react";
 import { cleanOrganizer } from "../core/organizer.mjs";
 import Universe from "./Universe";
 import { HomeDashboard } from "./productivity";
 import { WIDGETS } from "../core/appearance.mjs";
 import { mobile, studioRequest } from "./mobile-bridge";
 import "./floating.css";
-import { Dock } from "./Dock";
+import { Dock, Overview } from "./Dock";
 function QuickAdd({ id, state, act }) {
   const [message, setMessage] = useState("");
   const [key, label, limit, length] = {
@@ -80,7 +80,7 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
   const [id, pick] = useState(() => {
     try {
       const recent = sessionStorage.getItem("siam-last-widget");
-      return ids.includes(recent) ? recent : ids[0];
+      return ids.includes(recent) ? recent : "";
     } catch {
       return ids[0];
     }
@@ -91,7 +91,8 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
     } catch {}
   }, [id]);
   function move(n) {
-    pick(ids[(ids.indexOf(id) + n + ids.length) % ids.length]);
+    const pages = ["", ...ids];
+    pick(pages[(pages.indexOf(id) + n + pages.length) % pages.length]);
   }
   function control(kind) {
     return mobile ? studioRequest(kind).catch(() => false) : act("floating-control", kind);
@@ -103,6 +104,8 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
   return (
     <div
       className="app dashboard-ui pocket"
+      data-dock-tone={state.settings.dockTone}
+      data-motion={state.settings.animations !== false && !state.settings.reduceEffects}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.stopPropagation();
@@ -115,6 +118,7 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
           <ChevronLeft />
         </button>
         <select aria-label="Widget" value={id} onChange={(e) => pick(e.target.value)}>
+          <option value="">Resumen</option>
           {ids.map((k) => (
             <option key={k} value={k}>
               {WIDGETS[k]}
@@ -136,28 +140,36 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
         {["tasks", "notes", "agenda", "habits"].includes(id) && (
           <QuickAdd id={id} state={state} act={act} />
         )}
-        <HomeDashboard
-          state={{
-            ...state,
-            settings: {
-              ...state.settings,
-              homeWidgets: [id],
-              wideWidgets: [],
-              studioLayout: "grid",
-              ecosystem: "",
-            },
-          }}
-          open={(name) => restore(() => open(name))}
-          clock={clock}
-          act={(kind, ...args) =>
-            kind === "activate" && mobile ? restore(() => act(kind, ...args)) : act(kind, ...args)
-          }
-          navigate={visit}
-        />
+        {!id ? (
+          <Overview {...{ state, clock, pick }} />
+        ) : (
+          <HomeDashboard
+            state={{
+              ...state,
+              settings: {
+                ...state.settings,
+                homeWidgets: [id],
+                wideWidgets: [],
+                studioLayout: "grid",
+                ecosystem: "",
+              },
+            }}
+            open={(name) => restore(() => open(name))}
+            clock={clock}
+            act={(kind, ...args) =>
+              kind === "activate" && mobile ? restore(() => act(kind, ...args)) : act(kind, ...args)
+            }
+            navigate={visit}
+          />
+        )}
       </main>
       <footer>
-        <button onClick={() => pick("focus")}>Enfoque</button>
-        <button onClick={() => pick("tasks")}>Tareas</button>
+        <button onClick={() => pick("focus")}>
+          <Timer /> Enfoque
+        </button>
+        <button onClick={() => pick("tasks")}>
+          <ListChecks /> Tareas
+        </button>
         <Universe compact state={state} act={act} navigate={visit} />
       </footer>
     </div>

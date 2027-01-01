@@ -1,3 +1,4 @@
+import { cleanLink } from "../core/shields.mjs";
 import { shortcutURL } from "../core/experience.mjs";
 import { sessionVisit, sessionMove } from "../core/session-navigation.mjs";
 import { snapshotTabs } from "../core/tab-sessions.mjs";
@@ -6,7 +7,8 @@ import { MOD_KEYS, cleanPersonalization } from "../core/personalization.mjs";
 import personalizationDefaults from "../core/personalization-defaults.json";
 import searchEngines from "../core/search-engines.json";
 import { sessionTime, mobileShield } from "./studio-session.js";
-import { mobile, openMobilePage, studioRequest } from "./mobile-bridge.js";
+import { stylesFor } from "../core/mobile-styles.mjs";
+import { mobile, openMobilePage as nativePage, studioRequest } from "./mobile-bridge.js";
 export { mobile } from "./mobile-bridge.js";
 import { cleanSetup, freeSoftwareSettings, assertSoftwareAction } from "../core/setup.mjs";
 const defaults = {
@@ -15,6 +17,7 @@ const defaults = {
   searchEngine: "duckduckgo",
   mode: "balanced",
   blockTrackers: true,
+  cleanLinks: true,
   assistantEnabled: false,
   model: "llama3.2",
   compact: false,
@@ -68,6 +71,9 @@ try {
 const requestedSpace = new URL(location.href).searchParams.get("space");
 const identity = spaces.find((i) => i.id === requestedSpace) || spaces[0];
 const storageKey = identity.id === "default" ? "bruma-preferences" : `siam-space-${identity.id}`;
+function openMobilePage(url, settings, locked, deadline) {
+  return nativePage(url, settings, locked, deadline, stylesFor(identity.id, settings, locked));
+}
 function profileStore(key, payload) {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("siam-large-profiles", 1);
@@ -383,7 +389,7 @@ export async function invoke(action, data) {
             : custom
               ? custom.url.replace("{searchTerms}", encodeURIComponent(raw))
               : `${(searchEngines[state.settings.searchEngine] || searchEngines.duckduckgo).url}${encodeURIComponent(raw)}`;
-      const parsed = new URL(url);
+      const parsed = new URL(state.settings.cleanLinks !== false ? cleanLink(url) : url);
       if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password)
         throw new Error("Solo se permiten direcciones HTTP y HTTPS sin credenciales.");
       if (mobile)

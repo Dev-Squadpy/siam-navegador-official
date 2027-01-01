@@ -161,7 +161,7 @@ public final class FloatingIsland extends Service {
  android.util.DisplayMetrics metrics=getResources().getDisplayMetrics();
  params.flags&=~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
  params.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
- card.addView(board,new LinearLayout.LayoutParams(Math.min(dp(420),metrics.widthPixels-dp(34)),Math.max(dp(120),Math.min(dp(430),metrics.heightPixels-dp(125)))));
+ card.addView(board,new LinearLayout.LayoutParams(Math.min(dp(416),metrics.widthPixels-dp(22)),Math.max(dp(120),Math.min(dp(456),metrics.heightPixels-dp(134)))));
  board.evaluateJavascript("window.dispatchEvent(new CustomEvent('siam-floating',{detail:true}))",null);
  expanded=true;
  }
@@ -193,11 +193,37 @@ public final class FloatingIsland extends Service {
             int battery=getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
             String charge=battery>=0&&battery<=100?battery+" %":"";
             String focus=String.format(Locale.ROOT,"%02d:%02d",left/60,left%60);
-            headline.setText((pet?"ฅ  ":expanded?"":"•  ")+(left>0?focus:time)+"   "+charge+(expanded?"  ⌃":"  ⌄"));
+            headline.setText((left>0?focus:time)+(charge.isEmpty()?"":"     "+charge));
+            headline.setCompoundDrawables(new Meter(battery,left>0,pet),null,new Chevron(expanded),null);
+            headline.setCompoundDrawablePadding(dp(10));
             headline.setContentDescription(headline.getText()+(expanded?" Contraer":" Expandir"));
             handler.postDelayed(this,left>0?1000:60000-System.currentTimeMillis()%60000);
         }
     };
+    private abstract class Glyph extends android.graphics.drawable.Drawable {
+        final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
+        Glyph(){setBounds(0,0,dp(19),dp(19));pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(dp(2));pen.setStrokeCap(Paint.Cap.ROUND);}
+        public void setAlpha(int alpha){pen.setAlpha(alpha);}
+        public void setColorFilter(ColorFilter filter){pen.setColorFilter(filter);}
+        public int getOpacity(){return PixelFormat.TRANSLUCENT;}
+    }
+    private final class Meter extends Glyph{
+        final int charge; final boolean focus,cat;
+        Meter(int n,boolean running,boolean pet){charge=n;focus=running;cat=pet;}
+        public void draw(Canvas c){
+            float p=dp(19)/2f;
+            pen.setColor(0xff343539);c.drawCircle(p,p,p-dp(2),pen);
+            pen.setColor(focus?0xffffbf61:charge<20?0xffff7979:0xff79edbd);
+            if(charge>=0&&charge<=100)c.drawArc(dp(2),dp(2),2*p-dp(2),2*p-dp(2),-90,3.6f*charge,false,pen);
+            if(cat){pen.setColor(0xffacf1ff);c.drawPoint(.76f*p,p,pen);c.drawPoint(1.24f*p,p,pen);}
+            else c.drawCircle(p,p,dp(1),pen);
+        }
+    }
+    private final class Chevron extends Glyph {
+        final boolean up;
+        Chevron(boolean open){up=open!=bottom;}
+        public void draw(Canvas c){float p=dp(19)/2f,y=up?dp(2):-dp(2);pen.setColor(0xffaaaab3);c.drawLine(p-dp(4),p+y,p,p-y,pen);c.drawLine(p,p-y,p+dp(4),p+y,pen);}
+    }
     private TextView label(LinearLayout parent,String name,int color,View.OnClickListener action){
         TextView t=new TextView(this);
         t.setGravity(Gravity.CENTER);
@@ -209,10 +235,13 @@ public final class FloatingIsland extends Service {
     }
     private void display(){
         if(!Settings.canDrawOverlays(this)){stopSelf();return;}
-        GradientDrawable bg=new GradientDrawable();bg.setColor(0xff090a0d);
+        GradientDrawable bg=new GradientDrawable();bg.setColor(Color.BLACK);
         float a=edge&&!bottom?0:dp(24), b=edge&&bottom?0:dp(24);
         bg.setCornerRadii(new float[]{a,a,a,a,b,b,b,b});
-        card.setBackground(bg);card.setClipToOutline(true);card.setElevation(dp(6));
+        card.setBackground(bg);card.setClipToOutline(true);card.setElevation(dp(8));
+        card.setPadding(expanded?0:dp(7),0,expanded?0:dp(7),expanded?dp(5):0);
+        headline.setTextSize(expanded?13:14);
+        if(expanded&&board!=null)board.setBackgroundColor(Color.BLACK);
         params.gravity=Gravity.CENTER_HORIZONTAL|(bottom?Gravity.BOTTOM:Gravity.TOP);
         params.y=edge?0:dp(10);
         try{
@@ -245,7 +274,7 @@ public final class FloatingIsland extends Service {
             card.setPadding(dp(8),0,dp(8),0);
             headline=label(card,"",Color.WHITE,v->{
                 if(board!=null)fold();else unfold();
-                if(motion&&android.animation.ValueAnimator.areAnimatorsEnabled()){card.setScaleX(.92f);card.setScaleY(.93f);}
+                if(motion&&android.animation.ValueAnimator.areAnimatorsEnabled()){card.animate().cancel();card.setPivotY(bottom?card.getHeight():0);card.setScaleX(.94f);card.setScaleY(.95f);card.setAlpha(.85f);}
                 display();
             });
             headline.setOnLongClickListener(v->{bottom=!bottom;display();return true;});

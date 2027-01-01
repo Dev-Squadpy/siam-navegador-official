@@ -26,7 +26,9 @@ export const SURFACES = {
   menu: "Menú",
 };
 export const APPEARANCE_DEFAULTS = {
+  dockTone: "mint",
   dockPins: ["focus", "calc", "pet"],
+  homePulse: [],
   homeWidgets: [],
   ...cleanStudio({}),
   sidebarWidth: 240,
@@ -83,6 +85,7 @@ export function cleanAppearance(input = {}, image = () => "") {
   return {
     ...cleanStudio(input),
     homeReadability: input.homeReadability === "glass" ? "glass" : "solid",
+    dockTone: ["sunset", "mono"].includes(input.dockTone) ? input.dockTone : "mint",
     dockPins: Array.isArray(input.dockPins)
       ? [
           ...new Set(
@@ -90,6 +93,9 @@ export function cleanAppearance(input = {}, image = () => "") {
           ),
         ].slice(0, 6)
       : ["focus", "calc", "pet"],
+    homePulse: ["week", "todos", "shield", "memo", "time", "next", "list"].filter(
+      (k) => Array.isArray(input.homePulse) && input.homePulse.includes(k),
+    ),
     homeWidgets: Array.isArray(input.homeWidgets)
       ? [...new Set(input.homeWidgets.filter((k) => Object.hasOwn(WIDGETS, k)))]
       : [],

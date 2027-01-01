@@ -25,12 +25,118 @@ public class BrowserActivity extends Activity {
     private DomainFilter domainFilter;
     private volatile boolean blockDomains;
     private final java.util.concurrent.atomic.AtomicInteger blocked=new java.util.concurrent.atomic.AtomicInteger();
-    private WebResourceResponse filterRequest(String url) {
-        if(!blockDomains||domainFilter==null||!domainFilter.blocks(url))return null;
+    private volatile java.util.Set<String> extensionHosts=java.util.Collections.emptySet();
+    private void loadFilters() {
+        if(privateSession())return;
+        String data=getIntent().getStringExtra("readingStyles");
+        if(data==null||data.length()>64000)return;
+        try{
+            java.util.Set<String> hosts=new java.util.HashSet<>();
+            org.json.JSONArray items=new org.json.JSONArray(data);
+            for(int i=0;i<Math.min(4,items.length());i++){
+                org.json.JSONObject item=items.getJSONObject(i);
+                if(!"block".equals(item.optString("type"))||item.optBoolean("disabled"))continue;
+                org.json.JSONArray sites=item.getJSONArray("sites");
+                for(int n=0;n<Math.min(128,sites.length());n++){
+                    String host=sites.getString(n);
+                    if(host.length()<=253&&host.matches("([a-z0-9-]+[.])+[a-z]{2,63}")) hosts.add(host);
+                }
+            }
+            extensionHosts=java.util.Collections.unmodifiableSet(hosts);
+        }catch(org.json.JSONException ignored){}
+    }
+    private WebResourceResponse filterRequest(WebResourceRequest request) {
+        Uri uri=request.getUrl();
+        boolean reject=!request.isForMainFrame()&&!extensionHosts.isEmpty()&&
+            ("https".equals(uri.getScheme())||"http".equals(uri.getScheme()))&&
+            ExtensionDomains.matches(extensionHosts,uri.getHost());
+        if(!reject&&(!blockDomains||domainFilter==null||!domainFilter.blocks(uri.toString())))return null;
         blocked.incrementAndGet();
         return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",java.util.Collections.emptyMap(),new java.io.ByteArrayInputStream(new byte[0]));
     }
+    private void applyReadingStyle(WebView view,String url){
+        if(privateSession()||url==null||!url.equals(view.getUrl())||!url.startsWith("https://"))return;
+        try{
+            java.net.URI uri=new java.net.URI(url);
+            if(uri.getHost()==null||(uri.getPort()!=-1&&uri.getPort()!=443))return;
+            String data=getIntent().getStringExtra("readingStyles");
+            if(data==null||data.equals("[]"))return;
+            org.json.JSONArray styles=new org.json.JSONArray(data);
+            StringBuilder css=new StringBuilder();
+            for(int i=0;i<Math.min(4,styles.length());i++){
+                org.json.JSONObject item=styles.getJSONObject(i);
+                if(item.optBoolean("disabled")||"block".equals(item.optString("type"))) continue;
+                org.json.JSONArray sites=item.getJSONArray("sites");
+                for(int n=0;n<sites.length();n++)if(uri.getHost().equalsIgnoreCase(sites.getString(n))){
+                    String value=item.getString("css");
+                    if(value.length()<=12000&&value.matches("[a-zA-Z0-9_.,# >%:;!{}-]+"))css.append(value);
+                    break;
+                }
+            }
+            if(css.length()==0)return;
+            String origin=org.json.JSONObject.quote("https://"+uri.getHost().toLowerCase(java.util.Locale.ROOT));
+            view.evaluateJavascript("(()=>{if(location.origin!=="+origin+"||!document.head||document.querySelector('style[data-siam-reader]'))return;const el=document.createElement('style');el.dataset.siamReader='';el.textContent="+org.json.JSONObject.quote(css.toString())+";document.head.append(el)})()",null);
+        }catch(Exception ignored){}
+    }
     private EditText address;
+    private boolean desktopMode;
+    private String mobileAgent;
+    private Button shortcut;
+    private final String[] choices={"Pestañas","Recargar","Inicio","Vista de escritorio","Tamaño del texto","VPN","Bloqueo de dominios"};
+    private final String[] symbols={"▢","↻","⌂","▣","Aa","VPN","◈"};
+    private int shortcutId=0;
+    private void setShortcut(int id){
+        shortcutId=id<0||id>=choices.length?0:id;
+        shortcut.setText(symbols[shortcutId]);shortcut.setTextSize(shortcutId==5?12:19);
+        shortcut.setContentDescription(choices[shortcutId]+". Mantén pulsado para cambiar");
+    }
+    private void customize(){
+        new AlertDialog.Builder(this).setTitle("Botón junto a la dirección")
+            .setSingleChoiceItems(choices,shortcutId,(d,i)->{
+                setShortcut(i);
+                if(!privateSession())getSharedPreferences("siam-toolbar",MODE_PRIVATE).edit().putInt("shortcut",i).apply();
+                d.dismiss();
+            }).setNegativeButton("Cancelar",null).show();
+    }
+    private void quickAction(int id) {
+        switch(id) {
+            case 0:returnHome("tabs");break;
+            case 1:page.reload();break;
+            case 2:returnHome("home");break;
+            case 3:
+                desktopMode=!desktopMode;
+                page.getSettings().setUseWideViewPort(desktopMode);
+                page.getSettings().setLoadWithOverviewMode(desktopMode);
+                page.getSettings().setUserAgentString(desktopMode?mobileAgent.replaceFirst("\\(Linux;[^)]*\\)","(X11; Linux x86_64)").replace(" Mobile "," "):mobileAgent);
+                Toast.makeText(this,desktopMode?"Vista de escritorio":"Vista móvil",Toast.LENGTH_SHORT).show();
+                page.reload();break;
+            case 4:
+                new AlertDialog.Builder(this).setTitle("Tamaño del texto")
+                    .setItems(new String[]{"85 %","100 %","115 %","130 %","150 %"},(d,i)->{
+                        int size=new int[]{85,100,115,130,150}[i];
+                        page.getSettings().setTextZoom(size);
+                        if(!privateSession())getSharedPreferences("siam-toolbar",MODE_PRIVATE).edit().putInt("zoom",size).apply();
+                    }).show();break;
+            case 5:networkPanel();break;
+            case 6:shieldPanel();break;
+        }
+    }
+    private void networkPanel(){
+        android.net.ConnectivityManager cm=getSystemService(android.net.ConnectivityManager.class);
+        android.net.NetworkCapabilities cap=cm.getNetworkCapabilities(cm.getActiveNetwork());
+        boolean vpn=cap!=null&&cap.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN);
+        new AlertDialog.Builder(this).setTitle("VPN de Android")
+          .setMessage((vpn?"Android indica una VPN activa en esta red.":"Android no informa de una VPN activa.")+" Elige el proveedor y controla la conexión en los ajustes del sistema. Siam no comprueba la salida del túnel.")
+          .setPositiveButton("Ajustes de VPN",(d,i)->{
+            try{startActivity(new Intent(android.provider.Settings.ACTION_VPN_SETTINGS));}
+            catch(android.content.ActivityNotFoundException err){startActivity(new Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS));}
+          }).setNegativeButton("Cerrar",null).show();
+    }
+    private void shieldPanel(){
+        new AlertDialog.Builder(this).setTitle("Bloqueo de dominios")
+          .setMessage((blockDomains?"Activo":"Desactivado")+" · "+blocked.get()+" solicitudes bloqueadas en esta sesión.\nDominios de extensiones independientes: "+extensionHosts.size()+".\n"+(domainFilter==null?"Lista no disponible.":domainFilter.count()+" reglas locales.")+"\nCookies de terceros y ventanas emergentes bloqueadas.")
+          .setNegativeButton("Cerrar",null).setPositiveButton(blockDomains?"Desactivar":"Activar",(a,b)->{if(domainFilter!=null){blockDomains=!blockDomains;page.reload();}}).show();
+    }
     private int foreground;
     private int background;
     private Button back;
@@ -108,14 +214,41 @@ public class BrowserActivity extends Activity {
             return false;
         });
         toolbar.addView(address,new LinearLayout.LayoutParams(0,dp(46),1));
-        toolbar.addView(button("▢","Ver pestañas",()->returnHome("tabs")));
-        toolbar.addView(button("⋮","Menú",this::menu));
+        shortcut=button("▢","Pestañas",()->quickAction(shortcutId));
+        setShortcut(privateSession()?0:getSharedPreferences("siam-toolbar",MODE_PRIVATE).getInt("shortcut",0));
+        shortcut.setOnLongClickListener(v->{customize();return true;});
+        toolbar.addView(shortcut);
+        Button menuButton=button("⋯","Menú",this::menu);
+        menuButton.setOnLongClickListener(v->{customize();return true;});
+        toolbar.addView(menuButton);
+        // Swipes start on the navigation control, never on page content or selected text.
+        back.setOnTouchListener(new android.view.View.OnTouchListener(){
+            float x,y; boolean tracking;
+            public boolean onTouch(android.view.View v,android.view.MotionEvent ev){
+                switch(ev.getActionMasked()){
+                    case 0:x=ev.getRawX();y=ev.getRawY();tracking=true;break;
+                    case 3:tracking=false;break;
+                    case 1:
+                        if(!tracking)return false;
+                        tracking=false;
+                        float dx=ev.getRawX()-x,dy=ev.getRawY()-y;
+                        if(Math.max(Math.abs(dx),Math.abs(dy))>=dp(46)){
+                            v.setPressed(false);
+                            if(Math.abs(dy)>Math.abs(dx))returnHome("tabs");
+                            else if(dx>0){if(page.canGoForward())page.goForward();}else goBack();
+                            return true;
+                        }
+                }
+                return false;
+            }
+        });
+        loadFilters();
         blockDomains=getIntent().getBooleanExtra("blockDomains",true);
         try(java.io.InputStream rules=getAssets().open("adblock-domains.bin")) {domainFilter=DomainFilter.shared(rules);}
         catch(Exception failure){blockDomains=false;Toast.makeText(this,"El filtro de dominios no pudo cargarse",Toast.LENGTH_LONG).show();}
         page = new WebView(this);
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
-            @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {return filterRequest(request.getUrl().toString());}
+            @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {return filterRequest(request);}
         });
         if(privateSession()) {
             page.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
@@ -132,13 +265,16 @@ public class BrowserActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setSafeBrowsingEnabled(true);
         settings.setGeolocationEnabled(false);
-        settings.setSupportMultipleWindows(false);
+        mobileAgent=settings.getUserAgentString();
+        if(!privateSession())settings.setTextZoom(getSharedPreferences("siam-toolbar",MODE_PRIVATE).getInt("zoom",100));
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(true);
         if(privateSession()) { settings.setCacheMode(WebSettings.LOAD_NO_CACHE);settings.setSaveFormData(false); }
         CookieManager.getInstance().setAcceptThirdPartyCookies(page,false);
         page.setWebViewClient(new WebViewClient() {
-            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request) {return filterRequest(request.getUrl().toString());}
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request) {return filterRequest(request);}
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !SafeUrl.web(request.getUrl().toString());
             }
@@ -149,6 +285,7 @@ public class BrowserActivity extends Activity {
                 updateNavigation();
             }
             @Override public void onPageFinished(WebView view, String current) {
+                applyReadingStyle(view,current);
                 if(resumed&&tabLyrics!=null)tabLyrics.start();
                 if(SafeUrl.web(current)) address.setText(current);
                 updateNavigation();
@@ -163,6 +300,13 @@ public class BrowserActivity extends Activity {
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setProgressTintList(android.content.res.ColorStateList.valueOf(foreground));
         page.setWebChromeClient(new WebChromeClient() {
             @Override public void onProgressChanged(WebView view,int value){progress.setProgress(value);progress.setVisibility(value<100?android.view.View.VISIBLE:android.view.View.INVISIBLE);if(activityDock!=null)activityDock.setPageProgress(value);if(secondaryDock!=null)secondaryDock.setPageProgress(value);}
+            @Override public boolean onCreateWindow(WebView v,boolean dialog,boolean gesture,android.os.Message result) {
+                // Do not create a child WebView or attach a privileged bridge.
+                if(!gesture){blocked.incrementAndGet();return false;}
+                WebView.HitTestResult hit=v.getHitTestResult();
+                if(hit!=null && hit.getType()==WebView.HitTestResult.SRC_ANCHOR_TYPE && SafeUrl.web(hit.getExtra())) v.loadUrl(hit.getExtra());
+                return false;
+            }
             @Override public void onPermissionRequest(PermissionRequest request) { request.deny(); }
         });
         page.setDownloadListener((download,userAgent,disposition,mime,size)->{
@@ -269,7 +413,7 @@ public class BrowserActivity extends Activity {
         }
         if(!SafeUrl.web(value)) {
             if(value.matches("[a-zA-Z0-9.-]+\\.[a-zA-Z0-9.-]+[^\\s]*")) value="https://"+value;
-            else try { value="https://duckduckgo.com/?q="+URLEncoder.encode(value,"UTF-8"); } catch(Exception error) { return; }
+            else try { String pattern=getIntent().getStringExtra("searchTemplate");value=(pattern==null?"https://duckduckgo.com/?q={searchTerms}":pattern).replace("{searchTerms}",URLEncoder.encode(value,"UTF-8").replace("+","%20")); } catch(Exception error) { return; }
         }
         if(SafeUrl.web(value)) page.loadUrl(value);
     }
@@ -284,6 +428,20 @@ public class BrowserActivity extends Activity {
         Button tabs=button("▢","Ver pestañas",()->{holder[0].dismiss();returnHome("tabs");});
         for(Button item:new Button[]{previous,next,reload,tabs}) quick.addView(item,new LinearLayout.LayoutParams(0,dp(48),1));
         title.addView(quick);
+        LinearLayout row=new LinearLayout(this);
+        String[] titles={"Aa",desktopMode?"Móvil":"Escritorio","VPN","Editar"};
+        for(int i=0;i<4;i++){
+            final int slot=i;
+            Button tool=button(titles[i],i==3?"Editar barra":choices[new int[]{4,3,5}[i]],()->{
+                holder[0].dismiss();
+                if(slot==3)customize();else quickAction(new int[]{4,3,5}[slot]);
+            });
+            tool.setAllCaps(false);tool.setTextSize(i==0?16:12);tool.setSingleLine(true);
+            row.addView(tool,new LinearLayout.LayoutParams(0,dp(48),1));
+        }
+        title.addView(row);
+        TextView hint=new TextView(this);hint.setTextSize(12);hint.setTextColor(foreground);hint.setAlpha(.76f);hint.setPadding(dp(9),dp(7),0,0);
+        hint.setText("Desliza ↑ o ↓ desde Atrás para ver las pestañas.");title.addView(hint);
         String[] items=privateSession()?new String[]{"Volver al inicio","Cerrar sesión privada","Compartir enlace","Bloqueo de dominios"}:new String[]{"Nueva pestaña","Inicio y personalización","Añadir marcador","Compartir enlace","Abrir con otra aplicación","Borrar cookies y caché","Bloqueo de dominios"};
         ArrayAdapter<String> adapter=new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,items) {
             @Override public android.view.View getView(int position,android.view.View convertView,android.view.ViewGroup parent){
@@ -307,7 +465,7 @@ public class BrowserActivity extends Activity {
             if("Abrir con otra aplicación".equals(chosen))try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(current)));}catch(Exception error){Toast.makeText(this,"No hay una aplicación compatible",Toast.LENGTH_SHORT).show();}
         }).create();
         holder[0]=dialog;
-        dialog.setOnShowListener(d->{GradientDrawable shape=new GradientDrawable();shape.setColor(background);shape.setCornerRadius(dp(28));dialog.getWindow().setBackgroundDrawable(shape);dialog.getListView().setDivider(null);dialog.getListView().setPadding(dp(6),0,dp(6),dp(12));android.view.WindowManager.LayoutParams layout=dialog.getWindow().getAttributes();layout.width=Math.min(getResources().getDisplayMetrics().widthPixels-dp(24),dp(380));dialog.getWindow().setAttributes(layout);});
+        dialog.setOnShowListener(d->{GradientDrawable shape=new GradientDrawable();shape.setColor(background);shape.setCornerRadius(dp(28));dialog.getWindow().setBackgroundDrawable(shape);dialog.getListView().setDivider(null);dialog.getListView().setPadding(dp(6),0,dp(6),dp(12));android.view.WindowManager.LayoutParams layout=dialog.getWindow().getAttributes();layout.width=Math.min(getResources().getDisplayMetrics().widthPixels-dp(24),dp(380));layout.gravity=android.view.Gravity.BOTTOM|android.view.Gravity.CENTER_HORIZONTAL;layout.y=dp(12);dialog.getWindow().setAttributes(layout);});
         dialog.show();
     }
     @Override public void onBackPressed() {goBack();}

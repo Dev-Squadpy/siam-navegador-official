@@ -672,6 +672,7 @@ function NotchEditor({ settings: s, update, desktop }) {
         </div>
       </div>
       {Object.entries({
+        dockTone: ["Color del Dock", { mint: "Menta", sunset: "Atardecer", mono: "Grafito" }],
         notchShape: [
           "Forma",
           { pill: "Isla flotante", edge: "Notch al borde", siamese: "Siamese Mode" },

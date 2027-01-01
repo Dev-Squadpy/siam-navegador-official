@@ -764,3 +764,21 @@
   text-overflow: ellipsis;
   display: block;
 }
+.app .activity-island .si-deck:has(.widgetdock) .si-body {
+  padding-bottom: 6px;
+}
+.app .activity-island .si-deck .widgetdock > select {
+  appearance: auto;
+  background: #17181c;
+  color: #f4f5fa;
+  border-radius: 18px;
+  height: 38px;
+  width: 100%;
+  padding-inline: 14px;
+  border: none;
+  font-size: 14px;
+}
+.app .activity-island .si-deck .widgetdock .dockrail button {
+  padding-inline: 14px;
+  min-height: 38px;
+}

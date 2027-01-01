@@ -3,15 +3,16 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
-if (process.platform !== "win32" || !process.env.BRUMA_EXECUTABLE)
-  throw Error("Set BRUMA_EXECUTABLE to the Windows build");
+if (process.platform !== "win32") throw Error("Windows only");
 const temp = await mkdtemp(path.join(os.tmpdir(), "siam-widget-test-"));
 let app;
 try {
   app = await _electron.launch({
-    executablePath: path.resolve(process.env.BRUMA_EXECUTABLE),
+    ...(process.env.BRUMA_EXECUTABLE
+      ? { executablePath: path.resolve(process.env.BRUMA_EXECUTABLE) }
+      : {}),
     chromiumSandbox: true,
-    args: ["--ozone-platform=headless"],
+    args: [...(process.env.BRUMA_EXECUTABLE ? [] : ["."]), "--ozone-platform=headless"],
     env: { ...process.env, BRUMA_DATA_DIR: temp },
     timeout: 40000,
   });
@@ -58,6 +59,16 @@ try {
       .emit("focus"),
   );
   const picker = page.getByLabel("Widget", { exact: true });
+  await page.locator(".si-week").waitFor({ state: "visible" });
+  const dots = page.locator(".si-year");
+  assert.match(await dots.innerText(), /Día/);
+  await dots.click();
+  assert.match(await dots.innerText(), /Mes/);
+  if (process.env.SIAM_ISLAND_SCREEN)
+    await page.screenshot({ path: process.env.SIAM_ISLAND_SCREEN });
+  await page.getByRole("button", { name: "Abrir agenda" }).click();
+  assert.equal(await picker.inputValue(), "agenda");
+  await page.getByRole("button", { name: "Resumen", exact: true }).click();
   await picker.selectOption("tasks");
   assert.ok((await picker.locator("option").count()) >= 60);
   await page.getByLabel("Siguiente", { exact: true }).first().click();

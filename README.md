@@ -1,12 +1,41 @@
 # Siam
 
-[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.35.md) · [Cambios](CHANGELOG.md)
+[Web y demostración](https://dev-squadpy.github.io/siam-navegador-web/) · [Guías](docs/README.md) · [Novedades](docs/RELEASE-0.35.1.md) · [Cambios](CHANGELOG.md)
 
 Siam es un navegador de código abierto para Windows y Android. Personaliza tu espacio y usa la isla flotante para controlar música, consultar tareas o convertir unidades sin dejar la página.
 
 Siam usa [Rust y WebAssembly](native/siam-runtime/README.md) para fechas, conversiones, prioridades de la isla y suspensión de pestañas.
 
 El lanzador de perfiles (`npm run siam`), el servidor MCP y las herramientas de compilación de filtros y sumas están escritos en Rust. El navegador sigue usando Electron, React y Android WebView. Para trabajar con los módulos nativos instala Rust estable y Cargo, ejecuta `npm run test:rust` y consulta la [guía de distribución](docs/DISTRIBUTION.md).
+
+## Siam 0.35.1 · Beta
+
+[Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.1/Siam-0.35.1-windows.zip) · [Android · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.1/Siam-0.35.1-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.1/Siam-0.35.1-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.1/SHA256SUMS.txt)
+
+### Tu nueva pestaña
+
+Pulsa **Widgets** junto a Personalizar. En **Resumen de inicio**, activa Esta semana, Tareas completadas, Bloqueos por sesión o Última nota. Pulsa **Resumen** para cambiar de colección o añadir Próxima cita, Ritmo del día y Lista rápida. Puedes crear y completar tareas sin salir del inicio. El resumen se guarda por perfil, se oculta en privado y sigue funcionando con la isla apagada. En **Widget Studio** puedes buscar entre los 77 widgets y cambiar su distribución. Las tarjetas de Studio se pueden arrastrar y ampliar.
+
+### Extensiones para Android
+
+En un perfil normal abre **Extensiones de Android**. Elige un ZIP o un XPI sin firmar, revisa los dominios y confirma la instalación. Puedes tener hasta cuatro paquetes y activar, desactivar o quitar cada uno. Vuelve a abrir la página para aplicar los cambios. El modo privado y el modo de software libre excluyen estos paquetes.
+
+- Estilos de lectura de Manifest V2 o V3 con un bloque CSS para sitios HTTPS específicos.
+- Filtros estáticos de Manifest V3 con reglas de bloqueo por `requestDomains`. Se aplican a subrecursos HTTP y HTTPS que WebView entrega al filtro, incluidos los subdominios. Las navegaciones principales quedan fuera.
+- Los paquetes no se actualizan solos. Se rechazan los scripts, las acciones en segundo plano, las redirecciones y los permisos adicionales. La compatibilidad con extensiones de escritorio es parcial.
+
+### Distribución
+
+El APK usa la firma beta. Los ejecutables de Windows llevan una firma autofirmada que Windows puede marcar como desconocida. Comprueba las sumas antes de abrir los archivos. El motor sigue usando Electron, React y Android WebView. Rust calcula la posición semanal, los porcentajes de tareas y la reordenación de tarjetas.
+
+### Isla y navegación
+
+Abre **Dock → Resumen** para ver la semana, las tareas y la actividad. Toca la matriz de puntos para cambiar entre día, mes y año. Elige Menta, Atardecer o Grafito en los ajustes de la isla. En Android puedes mantener pulsado el botón junto a la dirección para cambiarlo y deslizar desde Atrás para consultar pestañas.
+
+- Perplexity se puede elegir como buscador. Las búsquedas que envíes a ese motor se procesan en su servicio.
+- Siam usa Rust para reconocer parámetros publicitarios en enlaces directos y calcular el progreso del calendario. El escudo de escritorio permite bloquear solicitudes de tipo ping y enviar la cabecera Sec-GPC de forma opcional.
+- En escritorio, importa extensiones de contenido compatibles desde perfiles Chromium o paquetes locales. Revisa los permisos antes de importar cada paquete.
+- La conexión de Windows necesita el cliente WARP configurado. Android abre los ajustes de VPN del dispositivo y muestra el estado comunicado por el sistema.
 
 ## Siam 0.35.0 · Beta · Dock y 12 calculadoras en Rust
 

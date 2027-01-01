@@ -78,6 +78,7 @@ test("all search choices encode input and preserve web addresses; invalid choice
     encoded = encodeURIComponent(q);
   const prefixes = {
     duckduckgo: "https://duckduckgo.com/?q=",
+    perplexity: "https://www.perplexity.ai/search?q=",
     google: "https://www.google.com/search?q=",
     bing: "https://www.bing.com/search?q=",
     brave: "https://search.brave.com/search?q=",

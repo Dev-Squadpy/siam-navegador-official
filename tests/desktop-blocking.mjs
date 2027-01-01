@@ -7,7 +7,9 @@ import path from "node:path";
 const profile = await mkdtemp(path.join(os.tmpdir(), "bruma-blocking-"));
 await readyProfile(profile);
 let received = 0;
+const hits = new Map();
 const server = http.createServer((req, res) => {
+  hits.set(req.url, req.headers);
   res.setHeader("Cache-Control", "no-store");
   if (req.url === "/matomo.js") {
     received++;
@@ -80,6 +82,32 @@ const fetchTracker = async () => {
 };
 try {
   await launch();
+  await command("settings", { privacySignal: true, blockPings: true, cleanLinks: true });
+  await command("navigate", origin + "/privacy?utm_source=social&item=42&fbclid=testing");
+  await settled();
+  expect(hits.get("/privacy?item=42")?.["sec-gpc"]).toBe("1");
+  const sendBeacon = (url) =>
+    app.evaluate(({ webContents }, url) => {
+      const wc = webContents
+        .getAllWebContents()
+        .find((w) => w.getURL().startsWith("http://127.0.0.1:"));
+      return wc.executeJavaScript("navigator.sendBeacon(" + JSON.stringify(url) + ",'ok')");
+    }, url);
+  const stateBefore = await command("state");
+  const before = stateBefore.tabs.find((t) => t.id === stateBefore.activeId).blocked;
+  expect(await sendBeacon("/denied")).toBe(true);
+  await expect
+    .poll(async () => {
+      const s = await command("state");
+      return s.tabs.find((t) => t.id === s.activeId).blocked;
+    })
+    .toBeGreaterThan(before);
+  expect(hits.has("/denied")).toBe(false);
+  await command("settings", { privacySignal: false, blockPings: false });
+  expect(await sendBeacon("/allowed")).toBe(true);
+  await expect.poll(() => hits.has("/allowed")).toBe(true);
+  expect(hits.get("/allowed")["sec-gpc"]).toBeUndefined();
+  expect(hits.has("/denied")).toBe(false);
   await navigate();
   expect((await command("state")).blocking.mode).toBe("easyprivacy");
   expect(await fetchTracker()).toBe("blocked");

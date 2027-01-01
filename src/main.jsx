@@ -1,3 +1,4 @@
+import HomePulse, { PulseControls } from "./HomePulse";
 import { studioRequest } from "./mobile-bridge";
 import FloatingBoard from "./FloatingBoard";
 import { clearJobs } from "./agent-session";
@@ -228,6 +229,7 @@ function App() {
   const [torSource, setTorSource] = useState("managed"),
     [torPort, setTorPort] = useState("9152"),
     [torBusy, setTorBusy] = useState(false);
+  const [androidVPN, setAndroidVPN] = useState("Comprueba la red del dispositivo.");
   const [vpnBusy, setVpnBusy] = useState(false),
     [vpnConsent, setVpnConsent] = useState(false);
   const [networkHost, setNetworkHost] = useState("example.com"),
@@ -1450,6 +1452,14 @@ function App() {
                   )}
                 {!tab.private && (
                   <div className="home-customize-actions">
+                    <button
+                      onClick={() => openPanel("personalize:cards")}
+                      aria-label="Widgets de inicio"
+                    >
+                      <LayoutGrid size={16} />
+                      Widgets
+                    </button>
+                    <PulseControls state={state} act={act} />
                     <Universe state={state} act={act} navigate={navigate} />
                     <button onClick={() => openPanel("personalize")}>
                       <SlidersHorizontal size={16} />
@@ -1462,6 +1472,9 @@ function App() {
                       </button>
                     )}
                   </div>
+                )}
+                {!tab.private && (
+                  <HomePulse act={act} state={state} clock={clock} open={openPanel} />
                 )}
                 <HomeDashboard
                   state={state}
@@ -1759,12 +1772,51 @@ function App() {
                 version={brumaVersion}
               />
             )}
-            {panel === "vpn" && (
+            {panel === "vpn" && mobile && (
+              <>
+                <h2>VPN de Android</h2>
+                <p className="drawer-intro">
+                  Usa el proveedor instalado en el teléfono. Android informa del transporte de red.
+                  Esto no verifica la salida ni la dirección IP.
+                </p>
+                <p className="info-card" role="status">
+                  {androidVPN}
+                </p>
+                {["vpn-status", "vpn-settings"].map((kind, i) => (
+                  <button
+                    key={kind}
+                    className="secondary-button full"
+                    disabled={vpnBusy || tab.private}
+                    onClick={async () => {
+                      setVpnBusy(true);
+                      try {
+                        const connected = await studioRequest(kind);
+                        setAndroidVPN(
+                          i
+                            ? "Comprueba la red al volver."
+                            : connected
+                              ? "Android detectó una VPN activa en esta red."
+                              : "Android no detectó una VPN activa en esta red.",
+                        );
+                      } catch {
+                        setAndroidVPN("No se pudo consultar la red de Android.");
+                      } finally {
+                        setVpnBusy(false);
+                      }
+                    }}
+                  >
+                    {i ? "Ajustes de VPN" : "Comprobar red"}
+                  </button>
+                ))}
+                {tab.private && <p>Abre una pestaña normal para consultar la red.</p>}
+              </>
+            )}
+            {panel === "vpn" && !mobile && (
               <>
                 <h2>VPN gratuita</h2>
                 <p className="drawer-intro">
-                  Cloudflare WARP cifra la conexión del equipo. Su plan básico es gratuito; no
-                  permite elegir país.
+                  Conecta el equipo con el cliente oficial Cloudflare WARP. El indicador se activa
+                  al verificar el túnel.
                 </p>
                 <div className="vpn-state" role="status">
                   <span
@@ -1914,6 +1966,35 @@ function App() {
                     />
                   </Setting>
                 )}
+                {[
+                  [
+                    "cleanLinks",
+                    "Limpiar enlaces",
+                    "Quita identificadores de campaña al abrir enlaces desde Siam. Conserva firmas y códigos de acceso conocidos.",
+                  ],
+                  ...(desktop
+                    ? [
+                        [
+                          "blockPings",
+                          "Bloquear balizas",
+                          "Frena solicitudes de tipo ping. Algunas estadísticas de sitios dejarán de funcionar.",
+                        ],
+                        [
+                          "privacySignal",
+                          "Global Privacy Control",
+                          "Envía Sec-GPC para pedir que no se vendan ni compartan tus datos. Se omite en Tor.",
+                        ],
+                      ]
+                    : []),
+                ].map(([key, title, description]) => (
+                  <Setting key={key} title={title} description={description}>
+                    <Toggle
+                      label={title}
+                      value={key === "cleanLinks" ? settings[key] !== false : !!settings[key]}
+                      onChange={(v) => updateSettings({ [key]: v })}
+                    />
+                  </Setting>
+                ))}
                 {desktop ? (
                   <div className="info-card">
                     <strong>{state.blocking?.name}</strong>
