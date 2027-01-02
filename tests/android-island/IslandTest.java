@@ -104,8 +104,7 @@ public class IslandTest extends Instrumentation {
             Object service=get("FloatingIsland",null,"current");
             pill=(View)get("FloatingIsland",service,"headline");
             runOnMainSync(a::finishAndRemoveTask);
-            Thread.sleep(1800);
-            if(!a.isDestroyed()||!pill.isShown())throw new Exception("Activity or overlay state");
+            waitClosed(a,"initial");
             capture("notch");memory("folded");
             runOnMainSync(()->pill.performLongClick());
             Thread.sleep(440);
