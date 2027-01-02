@@ -8,6 +8,10 @@ Siam usa [Rust y WebAssembly](native/siam-runtime/README.md) para fechas, conver
 
 El lanzador de perfiles (`npm run siam`), el servidor MCP y las herramientas de compilación de filtros y sumas están escritos en Rust. El navegador sigue usando Electron, React y Android WebView. Para trabajar con los módulos nativos instala Rust estable y Cargo, ejecuta `npm run test:rust` y consulta la [guía de distribución](docs/DISTRIBUTION.md).
 
+## Órbita · Vista previa para desarrollo
+
+En **Inicio → Resumen → Órbita** puedes combinar tarjetas y cambiar el orden, el ancho, el acabado, los bordes y el color de cada una. En **Personalizar → Barras e islas → Una mano** se agrupan el buscador inferior y el botón lateral. [Guía de la versión de prueba](docs/RELEASE-0.36.md).
+
 ## Siam 0.35.1 · Beta
 
 [Windows x64 · ZIP](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.1/Siam-0.35.1-windows.zip) · [Android · APK](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.1/Siam-0.35.1-android.apk) · [Código fuente](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.1/Siam-0.35.1-source.zip) · [SHA-256](https://github.com/Dev-Squadpy/siam-navegador-official/releases/download/v0.35.1/SHA256SUMS.txt)

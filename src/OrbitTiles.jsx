@@ -102,7 +102,7 @@ export function TileOptions({ selected, settings, act, names }) {
 
 export function FocusTile({ focus, clock, act, style }) {
   const left = runtime().focus_remaining(
-    focus.deadline ? focus.deadline - clock.getTime() : NaN,
+    focus.deadline ? Math.min(focus.seconds * 1000, focus.deadline - clock.getTime()) : NaN,
     focus.seconds,
   );
   const toggle = () =>
@@ -110,7 +110,10 @@ export function FocusTile({ focus, clock, act, style }) {
       focus: !left
         ? { deadline: 0, seconds: 1500 }
         : focus.deadline
-          ? { deadline: 0, seconds: left }
+          ? {
+              deadline: 0,
+              seconds: Math.min(left, Math.max(0, Math.ceil((focus.deadline - Date.now()) / 1000))),
+            }
           : { deadline: Date.now() + left * 1000, seconds: left },
     });
   const Icon = !left ? RotateCcw : focus.deadline ? Pause : Play;
@@ -166,7 +169,7 @@ export function BatteryTile({ style }) {
     };
   }, []);
   return (
-    <article className="orb-card orb-battery" style={style}>
+    <article className="orb-card orb-charge-card" style={style}>
       <span>
         <BatteryCharging />
         Batería

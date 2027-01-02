@@ -268,6 +268,7 @@ public class BrowserActivity extends Activity {
         try(java.io.InputStream rules=getAssets().open("adblock-domains.bin")) {domainFilter=DomainFilter.shared(rules);}
         catch(Exception failure){blockDomains=false;Toast.makeText(this,"El filtro de dominios no pudo cargarse",Toast.LENGTH_LONG).show();}
         page = new WebView(this);
+        page.setScrollBarStyle(android.view.View.SCROLLBARS_INSIDE_OVERLAY);
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) {return filterRequest(request);}
         });
@@ -406,12 +407,14 @@ public class BrowserActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        if(page!=null)page.onResume();
         resumed=true;track(true); if(tabLyrics!=null)tabLyrics.start();
         if (activityDock != null) activityDock.setForeground(true); if(secondaryDock!=null)secondaryDock.setForeground(true);
     }
     @Override protected void onPause() {
         resumed=false;track(false); if(tabLyrics!=null)tabLyrics.stop();
         if (activityDock != null) activityDock.setForeground(false); if(secondaryDock!=null)secondaryDock.setForeground(false);
+        if(page!=null)page.onPause();
         super.onPause();
     }
     private Button button(String text, String label, Runnable action) {

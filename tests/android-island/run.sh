@@ -2,11 +2,13 @@
 set -euo pipefail
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/35.0.0:$PATH"
 sudo chmod 666 /dev/kvm
-sdkmanager "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64" >/dev/null
+api="${SIAM_EMULATOR_API:-35}"
+case "$api" in 35|37.2) ;; *) exit 2 ;; esac
+sdkmanager "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-${api};google_apis;x86_64" >/dev/null
 export ANDROID_USER_HOME="$RUNNER_TEMP/siam-user"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p "$ANDROID_AVD_HOME"
-echo no | avdmanager create avd -f -n siam -k "system-images;android-35;google_apis;x86_64"
+echo no | avdmanager create avd -f -n siam -k "system-images;android-${api};google_apis;x86_64"
 if [[ ! -f "$ANDROID_AVD_HOME/siam.ini" ]]; then
   ini=$(find "$HOME" "$RUNNER_TEMP" -name siam.ini -print -quit)
   test -n "$ini"
@@ -32,6 +34,7 @@ zip -q test.apk classes.dex
 # Android requires matching certificates for instrumentation. Use an ephemeral pair only on this VM.
 apksigner sign --ks "$RUNNER_TEMP/ci.jks" --ks-pass pass:android --out test-ci.apk test.apk
 timeout 180 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -90 "$RUNNER_TEMP/emulator.log"; exit 1; }
+adb shell dumpsys webviewupdate | head -15
 adb shell wm size 720x1440
 adb shell wm density 320
 adb shell input keyevent 82

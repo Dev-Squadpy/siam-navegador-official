@@ -136,7 +136,7 @@ export default function HomePulse({ state, clock, open, act }) {
   useLayoutEffect(() => {
     if (!active) return;
     const ro = new ResizeObserver(([e]) =>
-      resize(Math.max(1, Math.min(6, Math.floor((e.contentRect.width + 10) / 156)))),
+      resize(Math.max(1, Math.min(6, Math.floor((e.contentRect.width + 10) / 153)))),
     );
     ro.observe(root.current);
     return () => ro.disconnect();
@@ -153,16 +153,16 @@ export default function HomePulse({ state, clock, open, act }) {
       ...(t.ink ? { "--ink": t.ink } : {}),
       ...(t.skin === "paper"
         ? {
-            "--surface": "#fffaf1",
-            "--surface-text": "#fff",
+            "--pulse-surface": "#fffaf1",
+            "--pulse-surface-text": "#fff",
             "--text": "#201f23",
             "--mute": "#58565a",
             "--ink": "color-mix(in srgb," + (t.ink || "#5795e9") + " 50%, #171923)",
           }
         : t.skin === "ink"
-          ? { "--surface": "#030303" }
+          ? { "--pulse-surface": "#030303" }
           : t.skin === "glass"
-            ? { "--surface": "#0b0c10bb", backdropFilter: "blur(12px)" }
+            ? { "--pulse-surface": "#0b0c10bb", backdropFilter: "blur(12px)" }
             : {}),
     };
   };
@@ -299,7 +299,7 @@ export default function HomePulse({ state, clock, open, act }) {
           <strong>{clock.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}</strong>
           <span className="pulse-ticks" aria-hidden="true">
             {Array.from({ length: 24 }, (_, i) => (
-              <i key={i} data-current={i < Math.floor((ratio * 24) / 1000.0)} />
+              <i key={i} data-current={i < Math.floor((ratio * 24) / 1000)} />
             ))}
           </span>
         </button>

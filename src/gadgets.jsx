@@ -1,3 +1,4 @@
+import { ShelfBrowser } from "./ShelfBrowser";
 import { Deck } from "./island/Deck";
 import { shelfFiles } from "../core/island-manager.mjs";
 import React, { useState, useRef } from "react";
@@ -8,6 +9,7 @@ import {
   ChevronLeft,
   X,
   LayoutGrid,
+  FolderOpen,
   Wrench,
   CircleDot,
   PanelsTopLeft,
@@ -52,6 +54,11 @@ export function Gadgets({
             <LayoutGrid size={17} />
           </button>
         )}{" "}
+        {!menu && (
+          <button aria-label="Abrir estante" onClick={() => choose("Estante")}>
+            <FolderOpen size={16} />
+          </button>
+        )}
         {menu && (
           <>
             <button onClick={() => choose("Hoy")} aria-pressed={group === "Hoy"}>
@@ -127,29 +134,10 @@ export function Gadgets({
               }}
             />
           </label>
-          {shelf.files.map((f, i) => (
-            <div key={i}>
-              <span>{f.name}</span>
-              <button
-                onClick={() => {
-                  const url = URL.createObjectURL(f),
-                    a = document.createElement("a");
-                  a.href = url;
-                  a.download = f.name;
-                  a.click();
-                  setTimeout(() => URL.revokeObjectURL(url), 10000);
-                }}
-              >
-                Guardar
-              </button>
-              <button
-                aria-label={"Quitar " + f.name}
-                onClick={() => setShelf({ ...shelf, files: shelf.files.filter((x) => x !== f) })}
-              >
-                ×
-              </button>
-            </div>
-          ))}
+          <ShelfBrowser
+            files={shelf.files}
+            remove={(f) => setShelf({ ...shelf, files: shelf.files.filter((x) => x !== f) })}
+          />
           <textarea
             aria-label="Texto temporal"
             maxLength={5000}

@@ -365,6 +365,50 @@ export function QuickPersonalize({
       )}
       {page === "bars" && (
         <>
+          <div className="orbit-setups">
+            <button
+              type="button"
+              onClick={() =>
+                update({
+                  activityPlacement: "side",
+                  notchSize: "mini",
+                  notchContent: "live",
+                  notchShape: "pill",
+                  toolbarPresentation: "dock",
+                  addressPosition: "bottom",
+                  tabsBottom: true,
+                })
+              }
+            >
+              <span aria-hidden="true">
+                <i />
+              </span>
+              <strong>Una mano</strong>
+              <small>Barra inferior y botón lateral</small>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                update({
+                  activityPlacement: "side",
+                  notchSize: "normal",
+                  notchContent: "live",
+                  notchShape: "edge",
+                  toolbarPresentation: "floating",
+                  addressPosition: "top",
+                  tabsBottom: false,
+                })
+              }
+            >
+              <span aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <strong>Indicadores</strong>
+              <small>Actividad en el borde</small>
+            </button>
+          </div>
           <label className="quick-toggle">
             <span>Modo simple</span>
             <input
@@ -400,7 +444,7 @@ export function QuickPersonalize({
               <strong>Isla sobre otras apps</strong>
               <small>
                 Se mantiene al cerrar Siam. Permite mostrar sobre otras apps. Mantén pulsado el
-                reloj para cambiar de borde.
+                botón para cambiar de borde. Vuelve a activar la isla para aplicar los ajustes.
               </small>
               <button
                 className="secondary-button"

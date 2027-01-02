@@ -558,7 +558,7 @@ function App() {
   useEffect(() => {
     const handler = (e) => {
       if (e.defaultPrevented) return;
-      if (!tab?.private && (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) {
+      if (tab && !tab.private && (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) {
         const k = e.key.toLowerCase();
         if (k === "y") {
           e.preventDefault();

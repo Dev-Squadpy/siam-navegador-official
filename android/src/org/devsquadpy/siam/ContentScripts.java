@@ -32,6 +32,9 @@ final class ContentScripts {
                     origins,WebViewCompat.getExecutionWorld(page,"siam-extension-"+i));
             }
             return true;
-        } catch(Exception | LinkageError unsupported) {return false;}
+        } catch(Exception | LinkageError unsupported) {
+            android.util.Log.w("SIAMQA","Isolated world unavailable: "+unsupported.getClass().getSimpleName());
+            return false;
+        }
     }
 }

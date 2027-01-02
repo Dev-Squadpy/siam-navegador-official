@@ -100,7 +100,7 @@ test("browser ZIP: unwrap one directory, read locale, strip updater and reject p
 });
 
 import { inspectStyle, stylesFor } from "../core/mobile-styles.mjs";
-test("Android accepts only site-scoped styles without scripts, network or privileged permissions", async () => {
+test("Android CSS packages reject mixed scripts, network and privileged permissions", async () => {
   const pkg = (changes = {}, css = "article {line-height: 1.7; color: #345 !important; }") =>
     zipSync({
       "manifest.json": Buffer.from(
