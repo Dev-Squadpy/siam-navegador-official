@@ -22,7 +22,10 @@ final class StudioHost {
             try{
                 reply.put("type","studio").put("request",id);
                 try{reply.put("value",run(kind,value,model,hw));}
-                catch(Exception e){reply.put("error",true);}
+                catch(Exception e){
+                    android.util.Log.w("SIAMQA","Widget request failed: "+e.getClass().getSimpleName());
+                    reply.put("error",true);
+                }
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(()->{try{port.postMessage(new WebMessage(reply.toString()));}catch(RuntimeException ignored){}});
             }catch(JSONException ignored){}
         });
@@ -49,11 +52,20 @@ final class StudioHost {
         }else if(generate||"studio-models".equals(kind)){
             url=new URL("http://127.0.0.1:11434/api/"+(generate?"generate":"tags"));
         }else throw new IOException();
+        // A stale keep-alive connection or transient DNS error should not lose a public GET.
+        try { return query(kind,value,model,generate,url); }
+        catch(SocketException | UnknownHostException failure) {
+            if(!"get".equals(kind))throw failure;
+            Thread.sleep(250);
+            return query(kind,value,model,false,url);
+        }
+    }
+    private Object query(String kind,String value,String model,boolean generate,URL url)throws Exception{
         HttpURLConnection c=(HttpURLConnection)url.openConnection();
         try{
             c.setConnectTimeout(5000);c.setReadTimeout(generate?85000:10000);
             c.setInstanceFollowRedirects(false);c.setUseCaches(false);
-            c.setRequestProperty("User-Agent","Siam-Android/0.30");
+            c.setRequestProperty("User-Agent","Siam-Android/0.36");
             if(generate){
                 if(!model.matches("[a-zA-Z0-9_./:-]{1,90}")||value.isEmpty())throw new IOException();
                 c.setDoOutput(true);c.setRequestMethod("POST");c.setRequestProperty("Content-Type","application/json");

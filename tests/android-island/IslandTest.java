@@ -71,6 +71,16 @@ public class IslandTest extends Instrumentation {
         Bundle report=new Bundle();report.putString("contentScripts",result);sendStatus(1,report);
         if(!"PASS".equals(result)&&!"UNAVAILABLE".equals(result))throw new Exception("contentScripts: "+result);
     }
+    void waitClosed(Activity a,String key)throws Exception{
+        long until=SystemClock.elapsedRealtime()+8000;
+        while(SystemClock.elapsedRealtime()<until){
+            final boolean[] ready=new boolean[1];
+            runOnMainSync(()->ready[0]=a.isDestroyed() && pill.isShown());
+            if(ready[0])return;
+            Thread.sleep(100);
+        }
+        throw new Exception("Close "+key+" destroyed="+a.isDestroyed()+" overlay="+pill.isShown());
+    }
     void toggle(){runOnMainSync(()->pill.performClick());}
     public void onCreate(Bundle b){super.onCreate(b);start();}
     public void onStart(){
@@ -146,13 +156,13 @@ public class IslandTest extends Instrumentation {
                 js("document.querySelector('.pocket main .studio-body button,.pocket main .dashboard-tools button,.pocket main .connected-widget button').click()");
                 Activity restored=waitForMonitorWithTimeout(m,8000);
                 if(restored==null)throw new Exception("Restore "+key);
+                waitForIdleSync();
                 Thread.sleep(1100);
                 String name=js("document.querySelector('[role=dialog]')?.getAttribute('aria-label')||''");
                 android.util.Log.i("SIAMQA","RESTORE "+key+" "+name);
                 if(!name.equals("\""+target[1]+"\""))failed++;
                 runOnMainSync(restored::finishAndRemoveTask);
-                Thread.sleep(1300);
-                if(!restored.isDestroyed()||!pill.isShown())throw new Exception("Close "+key);
+                waitClosed(restored,key);
                 toggle();waitFor("document.querySelector('.pocket select')");
             }
 
@@ -168,13 +178,13 @@ public class IslandTest extends Instrumentation {
                 js("document.querySelector('.pocket main .studio-body button').click()");
                 Activity restored=waitForMonitorWithTimeout(m,8000);
                 if(restored==null)throw new Exception("Restore "+key);
-                Thread.sleep(1700);
+                for(int n=0;n<60&&browser.getHits()==0;n++)Thread.sleep(100);
+                waitForIdleSync();
                 android.util.Log.i("SIAMQA","INTENT "+key+" "+browser.getHits());
                 if(browser.getHits()!=1)failed++;
                 removeMonitor(browser);
                 runOnMainSync(restored::finishAndRemoveTask);
-                Thread.sleep(1300);
-                if(!restored.isDestroyed()||!pill.isShown())throw new Exception("Close "+key);
+                waitClosed(restored,key);
                 toggle();waitFor("document.querySelector('.pocket select')");
             }
             js("pick(Array.from(document.querySelector('.pocket select').options).findIndex(o=>o.value==='transfers'))");

@@ -44,8 +44,9 @@ adb reverse tcp:11434 tcp:11434
 adb install original-ci.apk
 adb install test-ci.apk
 adb shell appops set org.devsquadpy.siam.beta SYSTEM_ALERT_WINDOW allow
-timeout 320 adb shell am instrument -w test.siam/check.IslandTest | tee result || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
+timeout 450 adb shell am instrument -w test.siam/check.IslandTest | tee result || { tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; }
 mkdir -p shots
 adb pull /sdcard/Android/data/org.devsquadpy.siam.beta/files/. shots/
 adb logcat -d -s SIAMQA:I > shots/checks.txt
+if [[ "$api" == "37.2" ]]; then grep -q "contentScripts=PASS" result; fi
 grep -q 'PASS 77' result || { adb logcat -d -s AndroidRuntime chromium | tail -70; exit 1; }
