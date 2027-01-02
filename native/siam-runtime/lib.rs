@@ -247,3 +247,64 @@ pub extern "C" fn focus_remaining(delta_ms: f64, paused: u32) -> u32 {
     let millis = delta_ms.clamp(0.0, 86400000.0) as u32;
     (millis + 999) / 1000
 }
+
+// Linear reading order is independent of the number of visible rows.
+// The renderer uses scrolled columns for small screens rather than shrinking hit targets.
+#[no_mangle]
+pub extern "C" fn shelf_columns(width: u32, count: u32, rows: u32) -> u32 {
+    let capacity = (width.saturating_add(8) / 204).clamp(1, 4);
+    capacity.min(count.clamp(1, 6).div_ceil(rows.clamp(1, 2)))
+}
+
+#[no_mangle]
+pub extern "C" fn shelf_month(year: i32, month: i32, cell: i32) -> i32 {
+    let start = ordinal(year, month, 1);
+    if start == i32::MIN || !(0..42).contains(&cell) {
+        return 0;
+    }
+    let day = cell + 1 - (start + 3).rem_euclid(7);
+    if ordinal(year, month, day) == i32::MIN { 0 } else { day }
+}
+
+#[no_mangle]
+pub extern "C" fn shelf_reorder(bits: u32, from: u32, to: u32, len: u32) -> u32 {
+    if len > 6 || from >= len || to >= len { return bits; }
+    let mut out = 0;
+    for i in 0..len {
+        let src = if i == to { from } else if i >= from && i < to { i+1 }
+                  else if i > to && i <= from { i-1 } else { i };
+        out |= ((bits >> (src * 4)) & 15) << (i * 4);
+    }
+    out
+}
+
+#[no_mangle]
+pub extern "C" fn shelf_ticks(remaining: u32, total: u32, count: u32) -> u32 {
+    let n = count.min(120);
+    if total == 0 { return 0; }
+    (remaining.min(total) as u64 * n as u64).div_ceil(total as u64) as u32
+}
+
+#[cfg(test)]
+mod shelf_tests {
+    use super::*;
+    #[test]
+    fn bounds() {
+        assert_eq!(shelf_columns(360, 6, 1),1);
+        assert_eq!(shelf_columns(720, 6, 2),3);
+        assert_eq!(shelf_columns(900, 3, 2),2);
+        assert_eq!(shelf_month(2024, 2, 31),29);
+        assert_eq!(shelf_month(2025, 2, 33),0);
+        assert_eq!(shelf_ticks(u32::MAX, 1500, 41),41);
+        assert_eq!(shelf_ticks(5, 0, 41),0);
+    }
+    #[test]
+    fn round_trip() {
+        for i in 0..6 {
+            for j in 0..6 {
+                let moved = shelf_reorder(0x543210, i, j, 6);
+                assert_eq!(shelf_reorder(moved, j, i, 6),0x543210);
+            }
+        }
+    }
+}

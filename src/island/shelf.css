@@ -1,0 +1,758 @@
+.app .activity-slot[data-motion] .activity-island {
+  background:
+    linear-gradient(180deg, transparent 56%, color-mix(in srgb, var(--s-ink) 18%, transparent)),
+    color-mix(in srgb, var(--s-bg) var(--s-alpha), transparent) !important;
+  box-shadow:
+    0 14px 40px #0004,
+    inset 0 0 0 var(--s-edge) color-mix(in srgb, var(--s-ink) 36%, transparent) !important;
+  backdrop-filter: blur(var(--s-blur));
+  overflow: hidden;
+}
+.app .activity-slot[data-motion] .activity-island .si-skin {
+  display: none;
+}
+.app .activity-slot[data-motion][data-expanded="true"] .activity-island {
+  border-radius: var(--s-radius) !important;
+}
+.app
+  .activity-slot[data-motion][data-expanded="true"][data-shape="edge"].activity-top
+  .activity-island {
+  border-radius: 0 0 var(--s-radius) var(--s-radius) !important;
+}
+.app .activity-slot[data-motion="off"] .activity-island,
+.app .activity-slot[data-motion="off"] .activity-island * {
+  animation: none !important;
+  transition: none !important;
+}
+.app .activity-slot[data-motion][data-expanded="true"] .activity-island:has(.mt-board) {
+  width: min(var(--s-width), 100%, calc(100vw - 12px)) !important;
+}
+.app .activity-slot[data-motion] .activity-island:has(.mt-board) .activity-details {
+  max-height: min(610px, 80dvh);
+}
+.app .activity-slot .activity-island .si-deck:has(.mt-board) {
+  padding: 6px 17px 7px;
+  --ink: var(--s-ink);
+}
+.app .activity-slot .activity-island .si-deck:has(.mt-board) .si-body {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  display: block;
+  min-width: 0;
+}
+.app .activity-slot .si-deck:has(.mt-board) > header {
+  padding: 0 93px 0 5px;
+  height: 34px;
+}
+.app .activity-slot .si-deck:has(.mt-board) > header strong {
+  font-size: 12px;
+}
+.app .activity-slot .si-deck:has(.mt-board) > header > span {
+  color: #c2c2cf;
+}
+.app .si-deck:has(.mt-board) :is(.si-prev, .si-next) {
+  display: none !important;
+}
+.app .si-deck:has(.mt-board) .quick {
+  margin: 6px auto 0;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.app .activity-island .si-deck:has(.mt-board) .quick button {
+  background: #ffffff0d !important;
+  color: #dfdfe8;
+  min-height: 32px;
+  display: inline-flex;
+  font-size: 11px;
+  padding: 4px 10px !important;
+  gap: 6px;
+  border-radius: 20px;
+  align-items: center;
+}
+.app .activity-slot .activity-island .si-deck:has(.mt-board) footer {
+  margin: 1px auto 0;
+  max-width: 100%;
+  width: fit-content;
+  display: flex;
+  gap: 2px;
+  background: #ffffff0e;
+  border: 1px solid #ffffff12;
+  border-radius: 30px;
+  padding: 2px;
+  justify-content: flex-start;
+}
+.app .activity-slot .activity-island .si-deck:has(.mt-board) footer button {
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  color: #d9dbef;
+  border-radius: 50%;
+}
+.app .activity-slot .si-deck:has(.mt-board) footer button:after {
+  display: none;
+}
+.app .activity-slot .si-deck:has(.mt-board) footer button[aria-current="true"] {
+  background: var(--s-ink) !important;
+  color: #090912;
+}
+.mt-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--mt-rows), 155px);
+  grid-auto-columns: calc((100% + 8px) / var(--mt-columns) - 8px);
+  gap: 8px;
+  scroll-snap-type: x proximity;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff35 transparent;
+}
+.mt-board:not([data-columns="1"]) .mt-panel[data-wide="true"] {
+  grid-column: span 2;
+}
+.mt-panel,
+.mt-mini {
+  --hue: var(--tile-accent, #93b7ff);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  border-radius: var(--tile-radius, 16px);
+  background: var(--tile-bg, #ffffff0c);
+  box-shadow: inset 0 0 0 1px #ffffff08;
+  padding: 10px 12px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+.app .activity-slot .si-deck .mt-panel button:not(.mt-live *) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  padding: 0 !important;
+  margin: 0;
+  min-width: 0;
+  height: auto;
+  width: auto;
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+  background: transparent !important;
+}
+.app .activity-slot .si-deck .mt-panel button.mt-cap {
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tile-accent, #dddde6);
+  height: 20px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.app .activity-slot .si-deck .mt-panel .mt-cap svg {
+  opacity: 0.6;
+}
+.app .activity-slot .si-deck .mt-panel button:hover {
+  filter: brightness(1.28);
+}
+.app .activity-slot .si-deck .mt-panel :is(.mt-trigger, .mt-time, .mt-agenda, .mt-note) {
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.app .activity-slot .si-deck .mt-panel .mt-time {
+  font-size: 35px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mt-song,
+.mt-track,
+.mt-track span,
+.mt-sample,
+.mt-weather {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.mt-song {
+  flex: 1;
+  gap: 10px;
+}
+.app .activity-slot .si-deck .mt-song > button {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 10px !important;
+}
+.mt-track {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+}
+.mt-track i {
+  width: 38px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 26% 24%, #bffcff, transparent 32%),
+    linear-gradient(137deg, #307cff, #582599 60%, #ff7a53);
+  flex: none;
+}
+.mt-track span {
+  gap: 2px;
+}
+.mt-track b,
+.mt-track small,
+.mt-panel small,
+.mt-sample b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.mt-track small,
+.mt-panel small,
+.mt-weather small {
+  font-size: 10px;
+  color: #bfbfcc;
+}
+.mt-trackline,
+.mt-meter {
+  display: block;
+  height: 4px;
+  width: 100%;
+  border-radius: 10px;
+  background: #ffffff20;
+}
+.mt-trackline i,
+.mt-meter i {
+  display: block;
+  height: 100%;
+  background: var(--tile-accent, #fff);
+  border-radius: inherit;
+}
+.mt-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.app .activity-slot .si-deck .mt-controls button {
+  min-height: 26px !important;
+  min-width: 28px !important;
+}
+.mt-focus {
+  display: block;
+  position: relative;
+  aspect-ratio: 156/91;
+  width: 100%;
+  max-width: 163px;
+  align-self: center;
+  color: var(--tile-accent, #ffab22);
+}
+.mt-focus svg {
+  width: 100%;
+  height: 100%;
+}
+.mt-focus b,
+.mt-focus em {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  line-height: 1;
+}
+.mt-focus b {
+  top: 44%;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.mt-focus em {
+  top: 70%;
+  background: var(--tile-accent, #ffa414);
+  border-radius: 18px;
+  color: #0a0a10;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px 13px;
+  font-style: normal;
+}
+.mt-calendar {
+  display: grid;
+  gap: 3px;
+  font-size: 10px;
+  line-height: 1.15;
+  text-align: center;
+  width: 100%;
+  max-width: 190px;
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+}
+.mt-calendar b {
+  text-transform: capitalize;
+  color: var(--tile-accent, #ff796c);
+  font-size: 11px;
+}
+.mt-calendar > span {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+}
+.mt-calendar :is(em, i) {
+  font-style: normal;
+  display: inline-block;
+  line-height: 1.27;
+}
+.mt-calendar em,
+.mt-calendar b i {
+  opacity: 0.55;
+}
+.mt-calendar i[data-today="true"] {
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--tile-accent, #ff554b);
+  background: var(--tile-accent, #ef493e);
+}
+.mt-tasks {
+  display: grid;
+  gap: 3px;
+  margin: auto 0;
+}
+.app .activity-slot .si-deck .mt-tasks button {
+  font-size: 11px !important;
+  min-height: 24px;
+  justify-content: flex-start !important;
+}
+.mt-tasks button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mt-tasks button[aria-pressed="true"] span {
+  text-decoration: line-through;
+  opacity: 0.56;
+}
+.mt-tasks i {
+  border: 1px solid var(--hue);
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 16px;
+}
+.mt-live {
+  display: block;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.app
+  .activity-slot
+  .si-deck
+  .mt-live
+  :is(.workspace-card, .si-studio article, .workspace-dashboard, .si-studio, .studio-body) {
+  min-height: 0 !important;
+  max-width: 100%;
+  padding: 3px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+.app :is(.workspace-card, .dashboard-tools, .si-studio article)[data-custom="true"] {
+  background: var(--tile-bg) !important;
+  color: #fff;
+  --accent: var(--tile-accent);
+  border-radius: var(--tile-radius) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile-accent) 30%, transparent) !important;
+}
+.app :is(.workspace-card, .dashboard-tools)[data-shelf-wide="true"] {
+  grid-column: 1/-1;
+}
+@media (max-width: 500px) {
+  .app .activity-slot .activity-island .si-deck:has(.mt-board) {
+    padding-inline: 10px;
+  }
+  .app .activity-slot .activity-island .si-deck:has(.mt-board) .quick button {
+    font-size: 0;
+    gap: 0;
+    min-width: 42px;
+    min-height: 36px;
+    justify-content: center;
+  }
+  .app .activity-slot .si-deck:has(.mt-board) > header > span {
+    font-size: 10px;
+  }
+  .app .mt-board {
+    grid-auto-columns: 91%;
+  }
+}
+.studio-catalog.mt-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 9px;
+  align-items: start;
+}
+.mt-gallery > *:not(button) {
+  grid-column: 1/-1;
+}
+.mt-gallery h3 {
+  margin: 9px 0 0;
+}
+.mt-gallery .mt-toggle,
+.mt-presets {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mt-gallery .mt-toggle {
+  padding: 4px;
+  border-radius: 30px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.mt-gallery .mt-toggle button,
+.mt-gallery .mt-presets button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 9px;
+  border-radius: 20px;
+  min-height: 33px;
+  font-size: 12px;
+  background: transparent;
+  color: inherit;
+  border: none;
+}
+.mt-gallery .mt-presets button {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.mt-gallery :is(.mt-toggle, .mt-presets) button[aria-pressed="true"] {
+  background: #5554d7;
+  color: white;
+}
+.app .studio-catalog.mt-gallery > button {
+  display: grid;
+  grid-template-columns: 1fr 19px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 8px;
+  min-width: 0;
+  width: 100%;
+  font-size: 11px;
+  text-align: left;
+  height: auto;
+  min-height: 0;
+  line-height: 1.2;
+  border-radius: 17px;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid #9092ac30;
+}
+.app .studio-catalog.mt-gallery > button[aria-pressed="true"] {
+  border-color: #8985ff;
+  background: #706dff1a;
+}
+.app .studio-catalog.mt-gallery > button > span:not(.mt-mini) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 3px;
+}
+.app .studio-catalog.mt-gallery > button > span > small {
+  display: none;
+}
+.app .studio-catalog.mt-gallery > button:disabled {
+  opacity: 0.56;
+}
+.app .mt-gallery .mt-mini {
+  width: 100%;
+  background: var(--tile-bg, linear-gradient(140deg, #22232c, #07070b));
+  height: 108px;
+  display: flex;
+  justify-content: center;
+  grid-column: 1/-1;
+  font:
+    500 11px/1.2 system-ui,
+    sans-serif;
+  color: white;
+  min-width: 0;
+  padding: 8px;
+}
+.mt-gallery .mt-mini .mt-focus {
+  max-width: 130px;
+}
+.mt-mini .mt-focus b {
+  font-size: 14px;
+}
+.mt-mini .mt-focus em {
+  padding: 4px 10px;
+  font-size: 9px;
+}
+.mt-gallery .mt-calendar {
+  font-size: 9px;
+}
+.mt-gallery .mt-song {
+  gap: 8px;
+}
+.mt-gallery .mt-sample {
+  gap: 9px;
+}
+.mt-gallery .mt-sample svg {
+  color: var(--hue);
+}
+.mt-gallery .mt-sample b {
+  font-size: 12px;
+}
+.mt-gallery .mt-mini[data-mini="weather"] {
+  background: var(--tile-bg, linear-gradient(150deg, #2e70bf, #8fcafb));
+}
+.mt-gallery .mt-weather {
+  gap: 1px;
+}
+.mt-weather b {
+  font-size: 22px;
+}
+.mt-weather small {
+  color: white;
+}
+.mt-wave,
+.mt-matrix,
+.mt-check,
+.mt-colors {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.mt-wave i,
+.mt-matrix i,
+.mt-meter i {
+  background: var(--hue);
+  border-radius: 6px;
+  flex: 1;
+}
+.mt-wave {
+  height: 29px;
+}
+.mt-matrix {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 2px;
+}
+.mt-matrix i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+.mt-check {
+  font-size: 10px;
+  color: #ccccde;
+}
+.mt-colors {
+  height: 18px;
+  border-radius: 5px;
+  background: linear-gradient(to right, #ff9159 25%, #86efc1 25% 50%, #889fff 50% 75%, #ef8add 75%);
+}
+.mt-meter i {
+  width: 64%;
+}
+.mt-editor {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .mt-gallery .mt-editor label {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 12px system-ui;
+  min-height: 27px;
+  background: none;
+  border: none;
+}
+.app .mt-editor label input[type="range"] {
+  flex: 1;
+  padding: 0;
+  min-width: 40px;
+  accent-color: #7574ed;
+}
+.app .mt-editor label input[type="color"] {
+  padding: 0;
+  height: 30px;
+  width: 34px;
+  min-width: 34px;
+  cursor: pointer;
+}
+.mt-editor output {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mt-editor select {
+  max-width: 100%;
+  border: 1px solid #8883;
+  color: inherit;
+  background: var(--panel);
+  font-size: 12px;
+  padding: 6px;
+  border-radius: 12px;
+}
+.mt-stage {
+  background:
+    radial-gradient(ellipse at 20% 100%, #b684ff, transparent 45%),
+    linear-gradient(145deg, #0a0a37, #2733fe);
+  border-radius: 19px;
+  display: grid;
+  place-items: center;
+  padding: 10px 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mt-stage > div {
+  border-radius: calc(var(--s-radius) * 0.6);
+  border: var(--s-edge) solid color-mix(in srgb, var(--s-ink) 55%, transparent);
+  background: color-mix(in srgb, var(--s-bg) var(--s-alpha), transparent);
+  backdrop-filter: blur(var(--s-blur));
+  color: white;
+  padding: 8px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(89px, 1fr);
+  gap: 6px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.app .mt-gallery .mt-stage button {
+  padding: 0;
+  border-radius: 11px;
+  min-width: 0;
+  border: none;
+  background: none;
+  overflow: hidden;
+  position: relative;
+  height: 69px;
+}
+.app .mt-gallery .mt-stage .mt-mini {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 156%;
+  transform-origin: top left;
+  transform: scale(0.64);
+}
+.mt-stage button[aria-pressed="true"] {
+  outline: 2px solid var(--s-ink);
+}
+.mt-gallery > button {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 143px;
+}
+.app .activity-slot[data-motion] .activity-island:has(.si-deck) nav.g-tabs[data-compact="true"] {
+  width: 87px !important;
+  max-width: 87px !important;
+  grid-template-columns: repeat(3, 29px) !important;
+  grid-auto-flow: column;
+  grid-template-rows: 29px !important;
+  align-items: center;
+}
+.app
+  .activity-slot[data-motion]
+  .activity-island:has(.si-deck)
+  nav.g-tabs[data-compact="true"]
+  button {
+  position: static !important;
+  inset: auto !important;
+}
+.app .activity-slot[data-motion] .activity-island:has(.si-deck) .si-deck > header {
+  padding-right: 88px;
+}
+.app
+  .activity-slot
+  .activity-island
+  .si-deck:has(.mt-board)
+  footer
+  button[aria-current="true"]
+  svg {
+  color: #111124 !important;
+  stroke: #111124 !important;
+}
+.app .activity-slot .activity-island .si-deck:has(.mt-board) .quick {
+  display: flex;
+  gap: 5px;
+  padding-block: 1px;
+  justify-content: center;
+}
+.app .activity-slot .activity-island .si-deck:has(.mt-board) .quick button {
+  width: auto !important;
+  flex: 0 1 auto !important;
+  flex-direction: row !important;
+  min-height: 30px;
+  font-weight: 500;
+}
+.app .mt-editor .mt-presets label {
+  width: auto;
+  flex: 0 1 auto;
+  gap: 6px;
+}
+.app .mt-gallery .mt-mini .mt-meter {
+  background: transparent;
+  height: auto;
+}
+.app .mt-gallery .mt-mini .mt-meter i {
+  width: 100%;
+  height: 5px;
+  background: repeating-linear-gradient(to right, #ffffff25 0 18%, transparent 18% 20%);
+}
+.app
+  .mt-gallery
+  .mt-mini:is(
+    [data-mini="charge"],
+    [data-mini="battery"],
+    [data-mini="transfers"],
+    [data-mini="countdown"]
+  )
+  .mt-meter
+  i {
+  background: linear-gradient(90deg, #a0f995 70%, #ffffff20 70%);
+}
+.app
+  .mt-gallery
+  :is(
+    [data-mini="mood"],
+    [data-mini="github"],
+    [data-mini="habits"],
+    [data-mini="habit"],
+    [data-mini="tasks"]
+  ) {
+  --hue: var(--tile-accent, #80e8b0);
+}
+.app
+  .mt-gallery
+  :is(
+    [data-mini="countdown"],
+    [data-mini="alert"],
+    [data-mini="terminal"],
+    [data-mini="sketch"],
+    [data-mini^="metric"]
+  ) {
+  --hue: var(--tile-accent, #ffb06e);
+}
+.app
+  .mt-gallery
+  :is(
+    [data-mini="json"],
+    [data-mini="voice"],
+    [data-mini="palette"],
+    [data-mini="calc"],
+    [data-mini="flash"]
+  ) {
+  --hue: var(--tile-accent, #c4a5ff);
+}

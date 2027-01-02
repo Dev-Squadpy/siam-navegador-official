@@ -71,7 +71,15 @@ try {
 const requestedSpace = new URL(location.href).searchParams.get("space");
 const identity = spaces.find((i) => i.id === requestedSpace) || spaces[0];
 const storageKey = identity.id === "default" ? "bruma-preferences" : `siam-space-${identity.id}`;
+const appleHost = location.protocol === "siam-ui:" && location.hostname === "home";
 function openMobilePage(url, settings, locked, deadline) {
+  if (appleHost) {
+    const target = new URL(url);
+    if (locked || target.protocol !== "https:" || target.username || target.password)
+      throw Error("Esta vista previa admite páginas HTTPS normales.");
+    location.assign(target.href);
+    return;
+  }
   return nativePage(url, settings, locked, deadline, stylesFor(identity.id, settings, locked));
 }
 function profileStore(key, payload) {
@@ -328,7 +336,7 @@ export async function invoke(action, data) {
     case "activate": {
       const target = state.tabs.find((t) => t.id === data);
       if (!target) throw Error("Pestaña desconocida");
-      if (mobile && /^https?:/.test(target.url))
+      if ((mobile || appleHost) && /^https?:/.test(target.url))
         await openMobilePage(
           target.url,
           state.settings,
@@ -343,7 +351,7 @@ export async function invoke(action, data) {
       const moved = structuredClone(tab);
       const url = sessionMove(moved, action === "back" ? -1 : 1);
       if (!url) break;
-      if (mobile && /^https?:/.test(url))
+      if ((mobile || appleHost) && /^https?:/.test(url))
         await openMobilePage(url, state.settings, tab.private, state.organizer.focus.deadline);
       Object.assign(tab, moved);
       break;
@@ -392,7 +400,7 @@ export async function invoke(action, data) {
       const parsed = new URL(state.settings.cleanLinks !== false ? cleanLink(url) : url);
       if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password)
         throw new Error("Solo se permiten direcciones HTTP y HTTPS sin credenciales.");
-      if (mobile)
+      if (mobile || appleHost)
         await openMobilePage(
           parsed.href,
           state.settings,

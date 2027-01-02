@@ -1,3 +1,4 @@
+import { shelfDefault, cleanShelf } from "./shelf.mjs";
 import { readableText } from "./colors.mjs";
 import { modules, cleanStudio } from "./widget-studio.mjs";
 export const WIDGETS = {
@@ -39,6 +40,7 @@ const pulseIds = [
   "mood",
 ];
 export const APPEARANCE_DEFAULTS = {
+  islandShelf: shelfDefault,
   dockTone: "mint",
   dockPins: ["focus", "calc", "pet"],
   homePulse: [],
@@ -98,6 +100,7 @@ export function cleanAppearance(input = {}, image = () => "") {
   }
   return {
     ...cleanStudio(input),
+    islandShelf: cleanShelf(input.islandShelf, WIDGETS),
     homeReadability: input.homeReadability === "glass" ? "glass" : "solid",
     dockTone: ["sunset", "mono"].includes(input.dockTone) ? input.dockTone : "mint",
     dockPins: Array.isArray(input.dockPins)

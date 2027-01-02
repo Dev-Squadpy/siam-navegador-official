@@ -39,7 +39,7 @@ import { WIDGETS } from "../core/appearance.mjs";
 import { runtime } from "../core/runtime.mjs";
 import "./dock.css";
 
-const icons = {
+export const icons = {
   focus: Timer,
   calc: Calculator,
   pet: Cat,

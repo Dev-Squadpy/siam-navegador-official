@@ -1,3 +1,4 @@
+import { tileStyle } from "../core/shelf.mjs";
 import Notebook from "./notebook";
 import { ECOSYSTEMS } from "../core/experience.mjs";
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
@@ -1075,7 +1076,7 @@ export function HomeDashboard({ state, open, clock, privateMode, act, navigate }
         </article>
       )}
       {widgets.has("agenda") && (
-        <article className="workspace-card agenda-card">
+        <article className="workspace-card agenda-card" {...tileProps(state.settings, "agenda")}>
           <header>
             <h3>
               <CalendarDays size={19} />
@@ -1124,7 +1125,7 @@ export function HomeDashboard({ state, open, clock, privateMode, act, navigate }
         </article>
       )}
       {widgets.has("tasks") && (
-        <article className="workspace-card tasks-card">
+        <article className="workspace-card tasks-card" {...tileProps(state.settings, "tasks")}>
           <header>
             <h3>
               <SquareCheckBig size={19} />
@@ -1149,7 +1150,7 @@ export function HomeDashboard({ state, open, clock, privateMode, act, navigate }
       {(widgets.has("notes") || widgets.has("recents")) && (
         <div className="dashboard-sidecards">
           {widgets.has("notes") && (
-            <article className="workspace-card notes-card">
+            <article className="workspace-card notes-card" {...tileProps(state.settings, "notes")}>
               <header>
                 <h3>
                   <NotebookPen size={19} />
@@ -1169,7 +1170,10 @@ export function HomeDashboard({ state, open, clock, privateMode, act, navigate }
             </article>
           )}
           {widgets.has("recents") && (
-            <article className="workspace-card recents-card">
+            <article
+              className="workspace-card recents-card"
+              {...tileProps(state.settings, "recents")}
+            >
               <header>
                 <h3>
                   <Clock3 size={19} />
@@ -1204,7 +1208,11 @@ export function HomeDashboard({ state, open, clock, privateMode, act, navigate }
         </div>
       )}
       {widgets.has("tools") && (
-        <nav className="dashboard-tools" aria-label="Herramientas rápidas">
+        <nav
+          className="dashboard-tools"
+          {...tileProps(state.settings, "tools")}
+          aria-label="Herramientas rápidas"
+        >
           <button onClick={() => open("media")}>
             <Download size={17} />
             <span>Descargar y convertir</span>
@@ -1224,4 +1232,9 @@ export function HomeDashboard({ state, open, clock, privateMode, act, navigate }
       )}
     </section>
   );
+}
+
+function tileProps(settings, id) {
+  const t = settings.islandShelf?.tiles[id];
+  return t ? { "data-custom": true, "data-shelf-wide": t.wide, style: tileStyle(t) } : {};
 }

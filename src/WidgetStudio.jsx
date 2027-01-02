@@ -1,3 +1,4 @@
+import { tileStyle } from "../core/shelf.mjs";
 import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -739,7 +740,9 @@ export default function Studio(props) {
           layout={!reduce}
           key={id}
           data-key={id}
-          data-wide={wide.includes(id)}
+          style={tileStyle(settings.islandShelf?.tiles[id])}
+          data-custom={!!settings.islandShelf?.tiles[id]}
+          data-wide={wide.includes(id) || settings.islandShelf?.tiles[id]?.wide === true}
           initial={reduce ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.22 }}
@@ -763,9 +766,20 @@ export default function Studio(props) {
             <button
               aria-label={"Cambiar ancho de " + modules[id]}
               onClick={() =>
-                update({
-                  wideWidgets: wide.includes(id) ? wide.filter((k) => k !== id) : [...wide, id],
-                })
+                settings.islandShelf?.tiles[id]?.wide
+                  ? update({
+                      islandShelf: {
+                        ...settings.islandShelf,
+                        tiles: {
+                          ...settings.islandShelf.tiles,
+                          [id]: { ...settings.islandShelf.tiles[id], wide: false },
+                        },
+                      },
+                      wideWidgets: wide.filter((k) => k !== id),
+                    })
+                  : update({
+                      wideWidgets: wide.includes(id) ? wide.filter((k) => k !== id) : [...wide, id],
+                    })
               }
             >
               {wide.includes(id) ? <Minimize2 size={13} /> : <Maximize2 size={13} />}

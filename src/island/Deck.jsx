@@ -1,3 +1,5 @@
+import { Board } from "./Board";
+import { SlidersHorizontal } from "lucide-react";
 import { Dock, Overview } from "../Dock";
 import { LayoutGrid } from "lucide-react";
 import { HomeDashboard } from "../productivity";
@@ -77,7 +79,11 @@ export function Deck({
   askAI,
 }) {
   const prefs = state.settings,
-    reduce = useReducedMotion() || prefs.animations === false || prefs.reduceEffects;
+    reduce =
+      useReducedMotion() ||
+      prefs.islandShelf?.motion === "off" ||
+      prefs.animations === false ||
+      prefs.reduceEffects;
   const locked =
     state.tor?.enabled || state.managed || state.tabs.find((t) => t.id === state.activeId)?.private;
   const enabled = (k) => !prefs.notchWidgets || prefs.notchWidgets.includes(k);
@@ -95,9 +101,7 @@ export function Deck({
     ["Más", Ellipsis],
   ].filter(Boolean);
   const [id, pick] = useState("");
-  const [page, select] = useState(
-      live[0]?.kind === "media" && enabled("media") ? "Música" : "Ahora",
-    ),
+  const [page, select] = useState("Ahora"),
     [msg, say] = useState(""),
     [busy, wait] = useState(false);
   const index = Math.max(
@@ -156,7 +160,7 @@ export function Deck({
       data-page={name}
       onKeyDown={(e) => {
         if (
-          !e.target.closest("input,textarea,select,.widgetdock") &&
+          !e.target.closest("input,textarea,select,.widgetdock,.mt-board") &&
           ["ArrowLeft", "ArrowRight"].includes(e.key)
         ) {
           e.stopPropagation();
@@ -164,7 +168,7 @@ export function Deck({
         }
       }}
       onTouchStart={(e) =>
-        (swipe.current = e.target.closest("input,textarea,select,.widgetdock")
+        (swipe.current = e.target.closest("input,textarea,select,.widgetdock,.mt-board")
           ? null
           : e.touches[0].clientX)
       }
@@ -196,52 +200,79 @@ export function Deck({
         className="si-body"
         initial={reduce ? false : { opacity: 0, y: 6, filter: "blur(3px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-        transition={spring}
+        transition={
+          reduce
+            ? { duration: 0 }
+            : prefs.islandShelf?.motion === "soft"
+              ? { duration: 0.22 }
+              : spring
+        }
       >
         {name === "Ahora" ? (
           <>
-            <div className="si-main">
-              {live.length ? (
-                <AnimatePresence initial={false}>
-                  {live.slice(0, 2).map((i) => (
-                    <motion.button
-                      layout={!reduce}
-                      transition={spring}
-                      key={i.id}
-                      initial={reduce ? false : { opacity: 0, scale: 0.7 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={reduce ? undefined : { opacity: 0, scale: 0.7 }}
-                      onClick={
-                        i.kind === "media"
-                          ? () => select("Música")
-                          : i.action || (() => select("Música"))
-                      }
-                    >
-                      <i.icon size={18} />
-                      <span>
-                        {i.title}
-                        <small>
-                          {i.detail} {i.value}
-                        </small>
-                        {i.progress != null && <progress value={i.progress} />}
-                      </span>
-                    </motion.button>
-                  ))}
-                </AnimatePresence>
-              ) : (
-                <button onClick={go("calendar")}>
-                  <div className="si-date">
-                    <em>{clock.toLocaleDateString("es", { month: "short" }).replace(".", "")}</em>
-                    {clock.getDate()}
-                  </div>
-                  <span>
-                    {clock.toLocaleDateString("es", { weekday: "long" })}
-                    <small>{tasks.filter((t) => !t.done).length || "Sin"} tareas pendientes</small>
-                  </span>
+            {!locked && prefs.islandShelf ? (
+              <Board
+                {...{ state, clock, act, go, player, query, control, select, launch }}
+                detail={(k) => {
+                  pick(k);
+                  select("Dock");
+                }}
+              />
+            ) : (
+              <div className="si-main">
+                {live.length ? (
+                  <AnimatePresence initial={false}>
+                    {live.slice(0, 2).map((i) => (
+                      <motion.button
+                        layout={!reduce}
+                        transition={spring}
+                        key={i.id}
+                        initial={reduce ? false : { opacity: 0, scale: 0.7 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={reduce ? undefined : { opacity: 0, scale: 0.7 }}
+                        onClick={
+                          i.kind === "media"
+                            ? () => select("Música")
+                            : i.action || (() => select("Música"))
+                        }
+                      >
+                        <i.icon size={18} />
+                        <span>
+                          {i.title}
+                          <small>
+                            {i.detail} {i.value}
+                          </small>
+                          {i.progress != null && <progress value={i.progress} />}
+                        </span>
+                      </motion.button>
+                    ))}
+                  </AnimatePresence>
+                ) : (
+                  <button onClick={go("calendar")}>
+                    <div className="si-date">
+                      <em>{clock.toLocaleDateString("es", { month: "short" }).replace(".", "")}</em>
+                      {clock.getDate()}
+                    </div>
+                    <span>
+                      {clock.toLocaleDateString("es", { weekday: "long" })}
+                      <small>
+                        {tasks.filter((t) => !t.done).length || "Sin"} tareas pendientes
+                      </small>
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="si-row quick">
+              {!locked && (
+                <button
+                  aria-label="Editar isla"
+                  title="Editar isla"
+                  onClick={go("personalize:cards")}
+                >
+                  <SlidersHorizontal size={16} />
                 </button>
               )}
-            </div>
-            <div className="si-row quick">
               {enabled("media") && !locked && (
                 <button
                   aria-label="Reconocer"

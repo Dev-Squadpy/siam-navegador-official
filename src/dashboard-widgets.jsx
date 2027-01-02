@@ -1,3 +1,4 @@
+import { tileStyle } from "../core/shelf.mjs";
 import { studioFetch, mobile } from "./mobile-bridge.js";
 import { Choice, Options, useLocalPanel, StorageWarning } from "./personal-ui";
 import React, { useState } from "react";
@@ -155,7 +156,7 @@ function forecast(entry) {
     return null;
   }
 }
-export function WeatherWidget({ profile, privateMode, networkBlocked, full = false }) {
+export function WeatherWidget({ decoration, profile, privateMode, networkBlocked, full = false }) {
   const disabled = privateMode || networkBlocked;
   const [prefs, set, failed] = useLocalPanel(profile, "weather", disabled);
   const cache = (Array.isArray(prefs.cities) ? prefs.cities : [])
@@ -201,6 +202,7 @@ export function WeatherWidget({ profile, privateMode, networkBlocked, full = fal
   return (
     <article
       className="workspace-card weather-widget"
+      {...decoration}
       data-full={full}
       data-ready={!!result}
       data-scenery={prefs.scene || "sky"}
@@ -447,7 +449,7 @@ export function DashboardWidgets({ state, data, clock, act, open, navigate, priv
   return (
     <>
       {widgets.has("clock") && (
-        <article className="workspace-card clock-widget">
+        <article className="workspace-card clock-widget" {...tileProps(state.settings, "clock")}>
           <header>
             <h3>
               <Clock3 size={19} />
@@ -471,7 +473,10 @@ export function DashboardWidgets({ state, data, clock, act, open, navigate, priv
         </article>
       )}
       {widgets.has("progress") && (
-        <article className="workspace-card progress-widget">
+        <article
+          className="workspace-card progress-widget"
+          {...tileProps(state.settings, "progress")}
+        >
           <header>
             <h3>
               <Check size={19} />
@@ -494,7 +499,7 @@ export function DashboardWidgets({ state, data, clock, act, open, navigate, priv
         </article>
       )}
       {widgets.has("habits") && (
-        <article className="workspace-card habits-widget">
+        <article className="workspace-card habits-widget" {...tileProps(state.settings, "habits")}>
           <header>
             <h3>
               <Flame size={19} />
@@ -537,7 +542,7 @@ export function DashboardWidgets({ state, data, clock, act, open, navigate, priv
         </article>
       )}
       {widgets.has("focus") && (
-        <article className="workspace-card focus-widget">
+        <article className="workspace-card focus-widget" {...tileProps(state.settings, "focus")}>
           <header>
             <h3>
               <Timer size={19} />
@@ -574,13 +579,17 @@ export function DashboardWidgets({ state, data, clock, act, open, navigate, priv
       )}
       {widgets.has("weather") && (
         <WeatherWidget
+          decoration={tileProps(state.settings, "weather")}
           profile={state.identity?.id}
           privateMode={privateMode}
           networkBlocked={state.tor?.enabled || !!state.managed?.enabled}
         />
       )}
       {widgets.has("services") && (
-        <article className="workspace-card connected-widget">
+        <article
+          className="workspace-card connected-widget"
+          {...tileProps(state.settings, "services")}
+        >
           <header>
             <h3>
               <ExternalLink size={19} />
@@ -619,4 +628,9 @@ export function DashboardWidgets({ state, data, clock, act, open, navigate, priv
       )}
     </>
   );
+}
+
+function tileProps(settings, id) {
+  const t = settings.islandShelf?.tiles[id];
+  return t ? { "data-custom": true, "data-shelf-wide": t.wide, style: tileStyle(t) } : {};
 }

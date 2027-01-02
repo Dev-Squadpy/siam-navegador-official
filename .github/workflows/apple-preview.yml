@@ -1,0 +1,55 @@
+name: Apple preview
+on:
+  push:
+    branches: [native/orbit-036]
+    paths: ["apple/**", ".github/workflows/apple-preview.yml", "src/**", "core/**", "native/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: siam-apple-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apple:
+    runs-on: macos-15
+    timeout-minutes: 24
+    env:
+      SIAM_TEST_SOFTWARE_GPU: "1"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: |
+          rustc --edition 2021 --test apple/policy.rs -o "$RUNNER_TEMP/policy"
+          "$RUNNER_TEMP/policy"
+          rustc --edition 2021 --test native/siam-runtime/lib.rs -o "$RUNNER_TEMP/layout"
+          "$RUNNER_TEMP/layout"
+          rustup target add wasm32-unknown-unknown
+          node scripts/compile-runtime.mjs
+          npm run build
+      - name: iOS device compile
+        run: bash apple/build.sh iphoneos
+      - name: iOS simulator and shelf
+        if: ${{ !cancelled() && hashFiles('dist/index.html') != '' }}
+        run: bash apple/build.sh iphonesimulator
+      - name: macOS Apple Silicon
+        if: ${{ !cancelled() && hashFiles('dist/index.html') != '' }}
+        run: |
+          node node_modules/electron/install.js
+          npm run licenses
+          npx electron-builder --dir --mac --arm64 --publish never
+          npm run test:package
+          ditto -c -k --keepParent release/mac-arm64/Siam.app release/Siam-mac-arm64.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apple-preview
+          path: |
+            release/iphonesimulator/simulator.png
+            release/Siam-mac-arm64.zip
+            artifacts/bruma-native.png
+          retention-days: 7

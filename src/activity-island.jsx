@@ -1,5 +1,6 @@
 import { currentSong } from "./studio-session";
 import { identify, lyrics } from "./island/song.mjs";
+import { shelfStyle } from "../core/shelf.mjs";
 import { Skin } from "./island/Deck";
 import { motion, useReducedMotion } from "motion/react";
 import { desktop } from "./bridge";
@@ -265,7 +266,11 @@ export function ActivityIsland({
   };
   const sounding = state.tabs.filter((tab) => !tab.private && tab.audible && !tab.muted);
   const audible = sounding.find((t) => t.id === state.activeId) || sounding[0];
-  const still = useReducedMotion() || prefs.animations === false || prefs.reduceEffects;
+  const still =
+    useReducedMotion() ||
+    prefs.islandShelf?.motion === "off" ||
+    prefs.animations === false ||
+    prefs.reduceEffects;
   const [track, setTrack] = useState(null),
     [song, setSong] = useState(null);
   const privateView =
@@ -602,6 +607,8 @@ export function ActivityIsland({
     <section
       className={`activity-slot activity-${position}`}
       aria-label={`Isla ${side}`}
+      style={shelfStyle(prefs.islandShelf)}
+      data-motion={still ? "off" : prefs.islandShelf?.motion}
       data-content={prefs.notchContent}
       data-shape={prefs.notchShape}
       data-size={prefs.notchSize}
@@ -612,7 +619,13 @@ export function ActivityIsland({
     >
       <motion.div
         layout={still ? false : "size"}
-        transition={{ type: "spring", stiffness: 360, damping: 27, mass: 0.8 }}
+        transition={
+          still
+            ? { duration: 0 }
+            : prefs.islandShelf?.motion === "soft"
+              ? { duration: 0.23, ease: "easeOut" }
+              : { type: "spring", stiffness: 360, damping: 27, mass: 0.8 }
+        }
         className="activity-island"
         onPointerEnter={enter}
         onPointerLeave={exit}
