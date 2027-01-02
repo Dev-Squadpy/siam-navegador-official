@@ -113,16 +113,21 @@ public class IslandTest extends Instrumentation {
             if(pill.getWidth()>pill.getHeight()+4)throw new Exception("Button did not collapse");
             for(int t=0;t<3;t++)runOnMainSync(()->pill.performLongClick());
             toggle();
-            waitFor("document.querySelector('.pocket select')?.options.length===78");
+            waitFor("document.querySelector('.pocket select')?.options.length===81");
             waitFor("document.querySelector('.si-glance .si-week')");
             js("document.querySelector('.si-glance .si-year').click()");
             waitFor("document.querySelector('.si-year').innerText.includes('Mes')");
             capture("overview");
+            js("document.querySelector('.pocket .mt-switch').click()");
+            waitFor("document.querySelectorAll('.pocket .mt-panel').length===3");
+            capture("shelf");
+            js("document.querySelector('.pocket .mt-switch').click()");
+            waitFor("document.querySelector('.si-glance .si-week')");
             if(!home.isShown())throw new Exception("WebView not attached");memory("expanded");
             js("window.pick=i=>{let s=document.querySelector('.pocket select');s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}));return s.value}");
             try(java.util.Scanner scan=new java.util.Scanner(getContext().getAssets().open("exercise.js"),"UTF-8").useDelimiter("\\A")){ js(scan.next()); }
             int failed=0;
-            for(int i=1;i<=77;i++){
+            for(int i=1;i<=80;i++){
                 String id=js("pick("+i+")");Thread.sleep(350);
                 waitFor("(!document.querySelector('.pocket [data-key]') || document.querySelector('.pocket [data-key]').dataset.key==="+id+") && document.querySelector('.pocket main article,.pocket main .dashboard-tools')?.offsetHeight>0 && !document.querySelector('.studio-body')?.innerText.includes('Cargando')");
                 if(i==1){
@@ -196,7 +201,7 @@ public class IslandTest extends Instrumentation {
             android.util.Log.i("SIAMQA","DOWNLOADS "+source);
             if(!source.contains("documentsui")&&!source.contains("downloads"))failed++;
             if(failed>0)throw new Exception("Failures "+failed);
-            out.putString("result","PASS 77");
+            out.putString("result","PASS 80");
             finish(Activity.RESULT_OK,out);
         }catch(Throwable e){out.putString("error",android.util.Log.getStackTraceString(e));finish(Activity.RESULT_CANCELED,out);}
     }

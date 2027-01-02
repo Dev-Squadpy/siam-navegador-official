@@ -24,6 +24,9 @@ export const modules = {
   tabs: "Pestañas",
   aquarium: "Acuario",
   game: "Memoria",
+  prompter: "Teleprónter",
+  breathe: "Respiración",
+  clips: "Recortes rápidos",
   ...extras,
   ...{
     metric0: "Descuento",

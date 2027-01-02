@@ -268,7 +268,7 @@ export function Deck({
                 <button
                   aria-label="Editar isla"
                   title="Editar isla"
-                  onClick={go("personalize:cards")}
+                  onClick={go("personalize:island-cards")}
                 >
                   <SlidersHorizontal size={16} />
                 </button>

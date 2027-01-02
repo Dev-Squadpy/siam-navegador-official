@@ -49,4 +49,4 @@ mkdir -p shots
 adb pull /sdcard/Android/data/org.devsquadpy.siam.beta/files/. shots/
 adb logcat -d -s SIAMQA:I > shots/checks.txt
 if [[ "$api" == "37.2" ]]; then grep -q "contentScripts=PASS" result; fi
-grep -q 'PASS 77' result || { adb logcat -d -s AndroidRuntime chromium | tail -70; exit 1; }
+grep -q 'PASS 80' result || { adb logcat -d -s AndroidRuntime chromium | tail -70; exit 1; }

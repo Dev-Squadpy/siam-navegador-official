@@ -308,3 +308,8 @@ mod shelf_tests {
         }
     }
 }
+
+#[no_mangle]
+pub extern "C" fn breath_phase(seconds:u32) -> u32 {
+    if seconds >= 60 { 2 } else { (seconds % 10 >= 4) as u32 }
+}

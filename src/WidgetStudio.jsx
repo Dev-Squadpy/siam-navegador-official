@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { mobile, studioRequest } from "./mobile-bridge.js";
 import { extras } from "../core/widget-extras.mjs";
+const Utilities = lazy(() => import("./island/Utilities"));
 const Extra = lazy(() => import("./ExtraCards.jsx"));
 import { modules, moveWidget } from "../core/widget-studio.mjs";
 import { solve, units } from "./island/tools.mjs";
@@ -358,6 +359,8 @@ function Tile({ id, state, clock, data, act, open, navigate }) {
     id === "tracker" ? { ms: 0, start: 0 } : id === "palette" ? "#7957dc" : "",
   );
   const tabs = state.tabs.filter((t) => !t.private);
+  if (["prompter", "breathe", "clips"].includes(id))
+    return <Utilities id={id} CopyButton={CopyButton} />;
   if (id === "calc") return <Calc />;
   if (id === "ambient") return <Sound />;
   if (id === "sketch") return <Sketch />;

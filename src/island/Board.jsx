@@ -19,9 +19,10 @@ import { HomeDashboard } from "../productivity";
 
 function BoardCard({ id, state, act, clock, go, player, query, control, select, launch, detail }) {
   const { focus = {}, tasks = [], events = [], notes = [] } = state.organizer || {};
-  const left = focus.deadline
-    ? Math.max(0, Math.ceil((focus.deadline - clock.getTime()) / 1000))
-    : focus.seconds || 1500;
+  const delta = focus.deadline ? focus.deadline - Date.now() : NaN;
+  const left =
+    runtime()?.focus_remaining(delta, focus.seconds || 1500) ??
+    (focus.deadline ? Math.max(0, Math.ceil(delta / 1000)) : focus.seconds || 1500);
   const running = !!(left && focus.deadline);
 
   const widget = () => detail(id);
@@ -146,8 +147,8 @@ export function Board(props) {
   }, []);
   const columns = runtime()?.shelf_columns(width, s.cards.length, s.rows) ?? 1;
   const rows = Math.min(s.rows, s.cards.length || 1);
-  const slots = s.cards.reduce((n, id) => n + (s.tiles[id]?.wide && columns > 1 ? 2 : 1), 0);
-  const span = slots <= columns * rows && rows === 1 ? slots : columns;
+
+  const span = Math.max(1, columns);
   return (
     <div
       className="mt-board"
@@ -159,7 +160,7 @@ export function Board(props) {
         <BoardCard key={id} id={id} {...props} />
       ))}
       {!s.cards.length && (
-        <button className="mt-empty" onClick={props.go("personalize:cards")}>
+        <button className="mt-empty" onClick={props.go("personalize:island-cards")}>
           <Plus />
           Añadir widgets a la isla
         </button>

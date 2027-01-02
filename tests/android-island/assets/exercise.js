@@ -27,6 +27,25 @@ window.testCard = async (id) => {
     return "OK";
   }
   switch (id) {
+    case "breathe":
+      click(".mt-breathe button");
+      await has("Detener");
+      click(".mt-breathe button");
+      await has("Empezar");
+      break;
+    case "prompter":
+      await input("Hola mundo", ".mt-tool textarea");
+      click(".mt-tool button");
+      await has("mundo");
+      await check(() => q(".mt-reading b")?.innerText === "mundo");
+      break;
+    case "clips":
+      await input("#90ffce", ".mt-tool input");
+      click(".mt-tool button");
+      await has("#90ffce");
+      click(".mt-tool [aria-label='Quitar recorte']");
+      await check(() => !q(".mt-clip"));
+      break;
     case "habits":
     case "agenda":
     case "tasks":

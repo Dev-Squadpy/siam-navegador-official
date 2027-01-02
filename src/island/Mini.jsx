@@ -58,6 +58,9 @@ import { icons } from "../Dock";
 import "./shelf.css";
 
 const example = {
+  prompter: "Guion · 150 ppm",
+  breathe: "Inspira · 4 s",
+  clips: "Texto · Color · Enlace",
   world: "Lima 08:20 · Tokio 22:20",
   countdown: "02 : 18 : 24",
   tracker: "Diseño · 01:24",
@@ -69,7 +72,7 @@ const example = {
   json: '{ "siam": true }',
   palette: "#9B8AFB · Aa",
   qr: "▦ ▧ ▦",
-  trending: "★  1 245 esta semana",
+  trending: "★  1 245 estrellas",
   local: "proyectos / siam",
   photos: "Viajes · 12 fotos",
   pet: "Molly",
@@ -260,6 +263,9 @@ export function Mini({ id, tile, clock = samples }) {
     icons[id] ||
     (id.startsWith("metric") ? Calculator : null) ||
     {
+      prompter: BookOpen,
+      breathe: Activity,
+      clips: FileText,
       countdown: Hourglass,
       tracker: Timer,
       sketch: Brush,

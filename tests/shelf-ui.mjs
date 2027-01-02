@@ -46,9 +46,9 @@ try {
       await click("Iniciar sesión de enfoque");
       await click("Pausar sesión");
       await click("Editar isla");
-      await click("Isla dinámica");
+      await p.locator(".mt-editor").waitFor();
       await shot("config");
-      assert.equal(await p.locator("[data-preview] .mt-mini").count(), 77);
+      assert.equal(await p.locator("[data-preview] .mt-mini").count(), 80);
       await click("Dos filas");
       await p.getByLabel("Buscar widgets").fill("tareas");
       await p.locator('[data-preview="tasks"]').click();

@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: siam-apple-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   apple:
     runs-on: macos-15

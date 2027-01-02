@@ -116,7 +116,7 @@ export function QuickPersonalize({
   themes,
   initialPage = "root",
 }) {
-  const [page, setPage] = useState(initialPage);
+  const [page, setPage] = useState(initialPage === "island-cards" ? "cards" : initialPage);
   const [target, setTarget] = useState("page");
   const [busy, setBusy] = useState(false);
   const heading = useRef(null);
@@ -218,7 +218,13 @@ export function QuickPersonalize({
           )}
         </>
       )}
-      {page === "cards" && <WidgetCatalog settings={settings} update={update} />}
+      {page === "cards" && (
+        <WidgetCatalog
+          islandFirst={initialPage === "island-cards"}
+          settings={settings}
+          update={update}
+        />
+      )}
       {page === "look" && (
         <>
           <label className="field-label">

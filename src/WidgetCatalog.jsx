@@ -7,10 +7,10 @@ import { packs, modules } from "../core/widget-studio.mjs";
 import { WIDGETS } from "../core/appearance.mjs";
 import { Check, Plus, Search } from "lucide-react";
 import "./studio.css";
-export function WidgetCatalog({ settings, update }) {
+export function WidgetCatalog({ settings, update, islandFirst }) {
   const [filter, search] = useState("");
   const pulse = settings.homePulse || [];
-  const [target, setTarget] = useState("home");
+  const [target, setTarget] = useState(islandFirst ? "island" : "home");
   const island = target === "island";
   const shelf = settings.islandShelf || shelfDefault;
   const list = island ? shelf.cards : settings.homeWidgets || [];

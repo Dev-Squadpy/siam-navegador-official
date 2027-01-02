@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, Minus, Timer, ListChecks } from "lucide-react";
 import { cleanOrganizer } from "../core/organizer.mjs";
+import { Board } from "./island/Board";
+import { shelfStyle } from "../core/shelf.mjs";
 import Universe from "./Universe";
 import { HomeDashboard } from "./productivity";
 import { WIDGETS } from "../core/appearance.mjs";
@@ -68,6 +70,7 @@ function QuickAdd({ id, state, act }) {
   );
 }
 export default function FloatingBoard({ state, clock, open, navigate, act }) {
+  const [shelf, showShelf] = useState(false);
   const ids = [
     ...new Set([
       ...(state.settings.homeWidgets || []),
@@ -104,6 +107,7 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
   return (
     <div
       className="app dashboard-ui pocket"
+      style={shelfStyle(state.settings.islandShelf)}
       data-dock-tone={state.settings.dockTone}
       data-motion={state.settings.animations !== false && !state.settings.reduceEffects}
       onKeyDown={(e) => {
@@ -141,7 +145,27 @@ export default function FloatingBoard({ state, clock, open, navigate, act }) {
           <QuickAdd id={id} state={state} act={act} />
         )}
         {!id ? (
-          <Overview {...{ state, clock, pick }} />
+          <>
+            <button className="mt-switch" aria-pressed={shelf} onClick={() => showShelf(!shelf)}>
+              {shelf ? "Volver al resumen" : "Mi isla"}
+            </button>
+            {shelf ? (
+              <Board
+                state={state}
+                clock={clock}
+                act={(kind, ...args) =>
+                  kind === "activate" && mobile
+                    ? restore(() => act(kind, ...args))
+                    : act(kind, ...args)
+                }
+                launch={visit}
+                go={(name) => () => restore(() => open(name))}
+                detail={pick}
+              />
+            ) : (
+              <Overview {...{ state, clock, pick }} />
+            )}
+          </>
         ) : (
           <HomeDashboard
             state={{
